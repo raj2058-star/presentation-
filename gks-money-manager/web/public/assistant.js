@@ -50,6 +50,8 @@ async function readFile(f, on) {
 const ram = () => (info && info.ram ? info.ram / 1e9 : navigator.deviceMemory || 4), room = () => (ram() >= 5.5 ? 4096 : 2048);
 const list = () => { const own = Object.keys((info || {}).files || {}).filter(f => /\.gguf$/.test(f) && !MODELS.some(m => m.file === f)).map(f => ({ id: f, name: f.replace(/\.gguf$/, ''), by: 'your own file', file: f, size: info.files[f], ram: info.files[f] / 1e9 * 1.3 + 1.5, note: '', own: true })); return [...MODELS.filter(m => native || !m.native), ...own]; };
 const has = m => ((info || {}).files || {})[m.file] >= m.size, best = () => [...MODELS].filter(m => (native || !m.native) && m.ram <= ram() + .6).pop();
+// What is installed must be known before the app says that something is missing.
+const known = async () => { if (native && !info) await refreshInfo(); if (!native && !asked) await webListen(); };
 async function refreshInfo() { try { info = await engine('info'); } catch (e) { info = { files: {}, error: e.message }; } if (native) voice = info.voice || {}; }
 async function useModel(id) {
   if (set.server && !native) { work.load = 'Connecting to the model on this computer…'; draw(); try { const a = await engine('server', { url: set.server }); model = { id: 'server', name: a.name || 'Local server', ...a, family: a.family || B.familyOf(a.arch) }; } catch (e) { model = null; note = e.message; } delete work.load; return draw(); }
@@ -164,7 +166,7 @@ async function utter(parts, lang, on = () => {}) {
 }
 const noVoice = l => { note = 'There is no offline ' + LANGS[l] + ' voice on this device yet. See Set-up.'; draw(); };
 async function speak(text, lang) {
-  lang = lang || B.langOf(text); if (!canSpeak(lang)) return noVoice(lang); quiet(); const id = speaking = 's' + (++calls); draw();
+  lang = lang || B.langOf(text); await known(); if (!canSpeak(lang)) return noVoice(lang); quiet(); const id = speaking = 's' + (++calls); draw();
   try { await utter(sentences(R.plain(text, lang)), lang); } catch (e) { note = e.message; } if (speaking !== id) return; speaking = ''; draw();
 }
 function hush() { if (native) engine('hush').catch(() => {}); else if (window.speechSynthesis) speechSynthesis.cancel(); }
@@ -184,7 +186,7 @@ const hearNow = () => { if (native) engine('endListen').catch(() => {}); else if
 const talkLang = () => (set.lang === 'auto' ? 'en' : set.lang);
 // The microphone button writes down what is said. It is shown first and sent by the user.
 async function listen() {
-  const lang = talkLang(); if (listening) return hearNow(); if (busy) stop(); quiet(); if (!native && !asked) await webListen(); if (!canHear(lang)) { note = missing(lang); return draw(); }
+  const lang = talkLang(); if (listening) return hearNow(); if (busy) stop(); quiet(); await known(); if (listening) return; if (!canHear(lang)) { note = missing(lang); return draw(); }
   const mine = listening = {}; note = ''; draw(); let text = '';
   try { text = await hear(lang, (x, words) => { if (listening !== mine) return; const e = $('aiHear'); if (typeof x === 'number') return bounce(x); if (e) e.textContent = x === 'reading' ? 'Understanding…' : x === 'words' ? words : 'Listening in ' + LANGS[lang] + '…'; }); } catch (e) { if (listening === mine) note = e.message; }
   if (listening !== mine) return; listening = false; if (!text) { note = note || 'I did not hear anything.'; return draw(); } const e = $('aiText'); note = 'Check what I heard, then press Send.'; if (e) { e.value = (e.value.trim() ? e.value.trim() + ' ' : '') + text; } draw(); if (e) { grow(); e.focus(); }
@@ -204,13 +206,13 @@ function face(state, x = {}) {
   VS().show({ state: V.paused ? 'still' : f[0], word: V.paused ? 'Paused' : f[1], hint: V.paused ? 'Press Resume to go on.' : V.hint ?? f[2], tap: V.paused ? 'Resume' : f[3], you: V.you && '“' + V.you + '”', say: V.say, ask: V.paused ? '' : V.ask, lang: V.lang, mic: !V.off, mute: V.mute, paused: V.paused });
 }
 async function openVoice() {
-  if (busy) stop(); quiet(); unlisten(); tab = 'Chat'; side = false; note = ''; draw(); V = { state: 'start', turn: 0, lang: talkLang(), you: '', say: '', off: false, mute: false, paused: false, quiet: 0 }; const mine = V; VS().open(voiceDo, I); face('start'); keepAwake(true);
-  if (!native && !asked) await webListen(); if (V === mine) listenTurn();
+  if (busy) stop(); quiet(); unlisten(); tab = 'Chat'; side = false; note = ''; draw(); V = { state: 'start', turn: 0, lang: talkLang(), you: '', say: '', off: false, mute: false, paused: false, quiet: 0 }; VS().open(voiceDo, I); face('start'); keepAwake(true);
+  listenTurn();
 }
 function keepAwake(on) { if (native) return engine('awake', { on }).catch(() => {}); try { if (on && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { V ? wake = l : l.release(); }, () => {}); else if (wake) { wake.release(); wake = null; } } catch (e) { } }
 function endVoice() { if (!V) return; const s = V.state; V.turn++; V = null; hush(); hearNot(); if (busy) stop(); VS().close(); keepAwake(false); draw(true); }
 async function listenTurn() {
-  if (!V) return; const turn = ++V.turn, lang = V.lang; if (V.paused) return face('idle'); if (V.off) return face('off'); if (!canHear(lang)) return face('blocked', { hint: missing(lang), ask: btn('Open Set-up', 'voiceSetup') }); let text = '', bad = ''; face('start');
+  if (!V) return; const turn = ++V.turn, lang = V.lang; await known(); if (!V || V.turn !== turn) return; if (V.paused) return face('idle'); if (V.off) return face('off'); if (!canHear(lang)) return face('blocked', { hint: missing(lang), ask: btn('Open Set-up', 'voiceSetup') }); let text = '', bad = ''; face('start');
   try { text = await hear(lang, (x, words) => { if (!V || V.turn !== turn) return; if (typeof x === 'number') { if (V.state === 'start') face('listening'); return VS().level(x); } if (x === 'words') { V.you = words; return face(); } if (x === 'listening') { V.say = V.mute ? V.say : ''; V.you = ''; } face(x === 'reading' ? 'reading' : 'listening'); }); } catch (e) { bad = e.message; }
   if (!V || V.turn !== turn) return; if (bad) return face('idle', { hint: bad });
   if (!text) { if (++V.quiet > 1) { V.quiet = 0; return face('idle', { hint: 'It was quiet, so I stopped listening.' }); } return listenTurn(); }
@@ -229,7 +231,7 @@ function voiceDo(what, k) {
   if (!V) return; const s = V.state;
   if (what === 'end') return endVoice();
   if (what === 'lang') { if (V.lang === k) return; V.lang = k; set.lang = k === 'en' ? 'auto' : k; keepSet(); if (['start', 'listening', 'reading', 'idle', 'blocked', 'check', 'off'].includes(s)) { hearNot(); V.you = ''; V.paused = false; listenTurn(); } return face(); }
-  if (what === 'mic') { V.off = !V.off; if (V.off && ['start', 'listening', 'reading'].includes(s)) { V.turn++; hearNot(); return face('off'); } if (!V.off && ['off', 'idle', 'blocked'].includes(s) && !V.paused) return listenTurn(); return face(); }
+  if (what === 'mic') { V.off = !V.off; if (V.off && !V.paused && ['start', 'listening', 'reading', 'idle', 'blocked'].includes(s)) { V.turn++; hearNot(); return face('off'); } if (!V.off && ['off', 'idle', 'blocked'].includes(s) && !V.paused) return listenTurn(); return face(); }
   if (what === 'mute') { V.mute = !V.mute; if (V.mute && s === 'speaking') { const all = msgs[msgs.length - 1]; pauseVoice(false); hush(); if (all && !all.me && !busy) V.say = R.plain(all.text, V.lang); } return face(); }
   if (what === 'pause' || (what === 'orb' && V.paused)) { V.paused = !V.paused; if (s === 'speaking') pauseVoice(V.paused); else if (['start', 'listening', 'reading'].includes(s)) { if (V.paused) { V.turn++; hearNot(); V.state = 'idle'; } } else if (s === 'idle' && !V.paused) return listenTurn(); return face(); }
   if (what === 'orb') { if (s === 'listening') return hearNow(); if (s === 'start' || s === 'reading') return; if (s === 'off') V.off = false; if (s === 'speaking' || s === 'thinking') { V.turn++; hush(); if (busy) stop(); } return listenTurn(); }
