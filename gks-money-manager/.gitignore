@@ -5,3 +5,7 @@ signing/
 local.properties
 .idea/
 *.iml
+node_modules/
+*.log
+.firebase/
+.firebaserc

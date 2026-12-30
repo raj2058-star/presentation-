@@ -5,15 +5,31 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CredentialManagerCallback
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.ClearCredentialException
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import org.json.JSONObject
 import java.io.IOException
 
 /** Hosts the bundled web app and supplies the browser features a bare WebView lacks. */
@@ -22,9 +38,11 @@ class MainActivity : Activity() {
     private var openCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: String? = null
 
-    @SuppressLint("SetJavaScriptEnabled") // Only the bundled page is ever loaded; the app has no internet access.
+    @SuppressLint("SetJavaScriptEnabled") // Only the bundled page is ever loaded.
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        // Off in the app that is installed: only the emulatorTest build is debuggable.
+        WebView.setWebContentsDebuggingEnabled(applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
         web = WebView(this).apply {
             setBackgroundColor(0xFFF5F7FA.toInt())
             settings.javaScriptEnabled = true
@@ -32,6 +50,7 @@ class MainActivity : Activity() {
             settings.allowContentAccess = false
             addJavascriptInterface(Bridge(), "AndroidApp")
             webChromeClient = Chrome()
+            webViewClient = BundledPageOnly()
         }
         setContentView(web)
         // Keep this address: localStorage belongs to it, so changing it would hide existing data.
@@ -89,11 +108,67 @@ class MainActivity : Activity() {
         startActivityForResult(intent, request)
         true
     } catch (e: ActivityNotFoundException) {
-        toast("No file manager is available on this phone.")
+        toast("No file manager is available on this device.")
         false
     }
 
+    /**
+     * Google does not allow sign-in inside a WebView, so Android's own account picker is used.
+     * The resulting one-time token goes straight to Firebase Authentication in the page.
+     */
+    private fun signIn(clientId: String) {
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(GetSignInWithGoogleOption.Builder(clientId).build())
+            .build()
+        CredentialManager.create(this).getCredentialAsync(
+            this, request, CancellationSignal(), mainExecutorCompat(),
+            object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+                override fun onResult(result: GetCredentialResponse) {
+                    val credential = result.credential
+                    if (credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                        report("googleToken", GoogleIdTokenCredential.createFrom(credential.data).idToken)
+                    } else {
+                        report("googleFailed", "Google did not return an account.")
+                    }
+                }
+
+                override fun onError(e: GetCredentialException) {
+                    when (e) {
+                        is GetCredentialCancellationException -> Unit
+                        is NoCredentialException -> report("googleFailed", "No Google account could be used. Add your account in Android settings, and check that this app's SHA-1 is registered in Firebase.")
+                        else -> report("googleFailed", "Google sign-in failed: ${e.message}")
+                    }
+                }
+            },
+        )
+    }
+
+    private fun mainExecutorCompat() = java.util.concurrent.Executor { runOnUiThread(it) }
+
+    private fun report(function: String, value: String) =
+        web.evaluateJavascript("window.GKSCloud && GKSCloud.$function(${JSONObject.quote(value)})", null)
+
+    /** Links can never replace the bundled page, which has access to the user's records. */
+    private class BundledPageOnly : WebViewClient() {
+        override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?) =
+            request?.url?.toString()?.startsWith("file:///android_asset/") != true
+    }
+
     private inner class Bridge {
+        @JavascriptInterface
+        fun googleSignIn(clientId: String) = runOnUiThread { signIn(clientId) }
+
+        @JavascriptInterface
+        fun googleSignOut() = runOnUiThread {
+            CredentialManager.create(this@MainActivity).clearCredentialStateAsync(
+                ClearCredentialStateRequest(), null, mainExecutorCompat(),
+                object : CredentialManagerCallback<Void?, ClearCredentialException> {
+                    override fun onResult(result: Void?) = Unit
+                    override fun onError(e: ClearCredentialException) = Unit // Firebase is signed out either way
+                },
+            )
+        }
+
         /** Called by download() in index.html, because a WebView cannot download blob: URLs. */
         @JavascriptInterface
         fun saveFile(name: String, content: String, mime: String) = runOnUiThread {

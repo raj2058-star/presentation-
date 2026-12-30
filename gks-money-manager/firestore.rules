@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Only one Google account can use this database: the first one that connects.
+// Every record is stored under users/{uid} and no other account can read or change it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function google() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function owner(uid) {
+      return google() && request.auth.uid == uid
+        && get(/databases/$(database)/documents/app/owner).data.uid == uid;
+    }
+
+    match /app/owner {
+      allow get: if google() && (resource == null || resource.data.uid == request.auth.uid);
+      allow create: if google() && request.resource.data.keys().hasOnly(['uid', 'since'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /users/{uid} {
+      allow get, create, update: if owner(uid);
+
+      // Synced records. "rev" must go up by exactly one, so a device that has not seen the latest
+      // version cannot overwrite it. Deleting only marks a record, so it can be recovered.
+      match /{kind}/{id} {
+        function synced() {
+          return kind in ['income', 'budgets', 'transactions', 'savingsContributions', 'remittances',
+            'reimbursements', 'ownTransfers', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings'];
+        }
+        function stamped() {
+          return request.resource.data.updatedAt is int
+            && request.resource.data.deleted is bool
+            && request.resource.data.syncedAt == request.time;
+        }
+        allow read: if owner(uid);
+        allow create: if owner(uid) && synced() && stamped() && request.resource.data.rev == 1;
+        allow update: if owner(uid) && synced() && stamped()
+          && request.resource.data.rev == resource.data.rev + 1
+          && request.resource.data.updatedAt >= resource.data.updatedAt;
+        allow create, update: if owner(uid) && kind in ['annualReports', 'devices', 'migrations'];
+        // History can be added to but never changed.
+        allow create: if owner(uid) && kind in ['backups', 'replacedVersions'];
+      }
+      match /backups/{id}/parts/{part} {
+        allow get, create: if owner(uid);
+      }
+    }
+  }
+}

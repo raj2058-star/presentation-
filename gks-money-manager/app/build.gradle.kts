@@ -15,8 +15,8 @@ android {
         applicationId = "kr.gks.moneymanager"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 4
+        versionName = "4.0"
     }
 
     signingConfigs {
@@ -39,6 +39,13 @@ android {
         release {
             signingConfigs.findByName("personal")?.let { signingConfig = it }
         }
+        // For sync tests against the Firebase emulators on a computer. Never installed on a real phone.
+        create("emulatorTest") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".test"
+            isDebuggable = true
+            matchingFallbacks += "debug"
+        }
     }
 
     compileOptions {
@@ -48,12 +55,21 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+    // The phone app and the web app are the same files.
+    sourceSets {
+        getByName("debug").assets.srcDir("../web/public")
+        getByName("release").assets.srcDir("../web/public")
+        getByName("emulatorTest").assets.srcDir("../web/build/test")
+    }
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
 }
 
 dependencies {
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
 }

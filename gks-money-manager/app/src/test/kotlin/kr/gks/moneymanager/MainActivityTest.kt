@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Looper
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -36,6 +37,20 @@ class MainActivityTest {
         assertEquals("file:///android_asset/index.html", shadowOf(web).lastLoadedUrl)
         assertTrue(web.settings.javaScriptEnabled && web.settings.domStorageEnabled)
         assertTrue(activity.assets.open("index.html").reader().readText().contains("GKS Money Manager 2027"))
+    }
+
+    @Test
+    fun keepsOtherPagesOutAndIncludesSync() {
+        fun blocked(url: String) = shadowOf(web).webViewClient.shouldOverrideUrlLoading(web, object : WebResourceRequest {
+            override fun getUrl() = Uri.parse(url)
+            override fun isForMainFrame() = true
+            override fun isRedirect() = false
+            override fun hasGesture() = true
+            override fun getMethod() = "GET"
+            override fun getRequestHeaders() = emptyMap<String, String>()
+        })
+        assertTrue(blocked("https://example.com/") && blocked("file:///sdcard/x.html") && !blocked("file:///android_asset/index.html"))
+        assertTrue(activity.assets.open("cloud.js").readBytes().size > 100_000)
     }
 
     @Test
