@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Local file reader</title>
+<!-- Reads files on this device. The rule below lets this page load only its own parts, so a file can never be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src blob: data:; font-src 'self' blob: data:; style-src 'unsafe-inline'">
+</head><body><script src="files/fflate.js"></script><script src="files/tesseract.min.js"></script><script type="module" src="files.js"></script></body></html>

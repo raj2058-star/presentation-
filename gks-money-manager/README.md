@@ -4,6 +4,7 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 
 - **Set up sync:** [SETUP.md](SETUP.md)
 - **Install on Android:** `GKS-Money-Manager-2027.apk`
+- **Offline assistant:** [ASSISTANT.md](ASSISTANT.md)
 
 | Path | What it is |
 |---|---|
@@ -11,8 +12,14 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 | `web/public/pay.js` | Every pay and 주휴수당 calculation, without screens or storage |
 | `web/public/stats.js` | Every analytics calculation, without screens or storage |
 | `web/public/pdf.js` | Writes the PDF report on the device |
+| `web/public/assistant.js` | The Assistant page: chat, voice, files, models |
+| `web/public/brain.js` | Understands questions and calculates the answers from the records. Checks every number an AI model writes |
+| `web/public/library.js` | The offline finance library, with sources and dates |
+| `web/public/docs.js` | Finds records in the text of receipts, slips and statements |
+| `web/public/ai/` | File reader and, for browsers, the AI engine. `web/vendor.sh` fetches the open-source parts again |
 | `web/src/` | Source of `cloud.js`: `cloud.js` (account and sync), `merge.js` (conflict rules) |
 | `app/` | Kotlin Android app: a WebView plus Google sign-in and file saving |
+| `app/src/main/kotlin/.../ai/`, `app/src/main/cpp/` | The assistant on Android: llama.cpp, voices, microphone, downloads |
 | `firestore.rules` | Who may read and write what |
 
 ## Build and test
@@ -23,6 +30,8 @@ npm test                                       # conflict, pay and analytics rul
 npm run build:test && npm run build:v5         # test pages, including version 5 from the git history
 npm run test:cloud                             # security rules, several devices, version 5 beside version 6
 ```
+The Android build needs NDK 28.2.13676358 and CMake 3.22.1 or newer, and downloads llama.cpp and sherpa-onnx in fixed, checked versions.
+`MODEL=/path/model.gguf node test/assistant.test.js` also runs a real AI model in the browser test.
 `test:cloud` needs Java 21 and Playwright. `assembleEmulatorTest` builds a separate test app that talks to the emulators.
 To make updates that install over the existing app, put `release.jks` and `password.txt` in `signing/`. Never commit them.
 
@@ -58,6 +67,10 @@ Everything is under `users/{uid}`, and only the account named in `app/owner` can
 - Recipients are never combined unless "All recipients together" is chosen, and amounts in different currencies are never added.
 - Bank totals are totals of records, not balances.
 - Version 5 ignores records from other years and never deletes them, so devices can be updated one at a time.
+
+## When income arrived
+- Every payment keeps the exact date it arrived. `forMonth` is stored only when the payment was for another month, such as a late scholarship.
+- It counts as income in the month it arrived. The table "When your income arrived" lists it under the month it was for.
 
 ## How sync works
 - The copy on the device is what the screens use, so everything works offline. Whatever differs from the last cloud version seen is a waiting change.

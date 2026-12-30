@@ -26,6 +26,7 @@ summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14p
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#526174;margin-top:6px}.vb{display:flex;gap:3px;height:180px;margin-top:8px}.vb button{flex:1;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#66758a;cursor:pointer;white-space:nowrap}.vb .plot{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;border-bottom:1px solid #dce3eb;margin-bottom:4px}.vb i{flex:1;max-width:24px;min-width:0;border-radius:4px 4px 0 0}.vb button:hover .plot{background:#f0f4f8}
 .ln{display:block;width:100%;height:170px;margin:8px 0 4px}.ln rect{fill:transparent;cursor:pointer}.ln rect:hover{fill:#17365d14}.pie{display:grid;gap:12px;align-items:center;margin-top:10px}.pie svg{width:190px;margin:auto;transform:none}.pie circle{cursor:pointer}.lrow{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid #eef1f4;background:none;padding:10px 0;font-size:12px;color:inherit;text-align:left;cursor:pointer}.lrow b{white-space:nowrap}.lnk{border:0;background:none;padding:6px 0;color:#1d4f82;font-weight:700;text-decoration:underline;cursor:pointer;text-align:inherit;font-size:inherit}.tile{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.tile>span{display:block}
 #tip{position:fixed;z-index:30;pointer-events:none;background:#1d2c3d;color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;white-space:pre-line;max-width:240px}@media(min-width:700px){.three{grid-template-columns:repeat(3,1fr)}.tabs.four{grid-template-columns:repeat(8,1fr)}.tabs.four button{font-size:12px}.pie{grid-template-columns:190px 1fr}}
+.bub{border:1px solid #e3e9f0;border-radius:14px 14px 14px 4px;padding:11px 13px;margin:0 32px 10px 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.bub.me{background:#17365d;color:#fff;border:0;border-radius:14px 14px 4px 14px;margin:0 0 10px auto;width:fit-content;max-width:85%}.bub .row{font-size:12px}.small{min-height:36px;padding:6px 12px;font-size:12px}.composer{position:sticky;bottom:0;background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;box-shadow:0 -4px 18px #0000000f;z-index:2}label.btn:focus-within{outline:3px solid #6aa5e0}
 </style>
 </head>
 <body>
@@ -38,6 +39,10 @@ summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14p
 <script src="pay.js"></script>
 <script src="stats.js"></script>
 <script src="pdf.js"></script>
+<script src="brain.js"></script>
+<script src="library.js"></script>
+<script src="docs.js"></script>
+<script src="assistant.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -95,7 +100,7 @@ const bankFor=c=>BANK_FOR[c]||'KakaoPay';
  remit         money sent to Nepal, with its fee; never repeated in tx
  kpass         K-Pass reimbursements the user received
  transfers     moves between own accounts; never part of any total
- inc           income that was really received, one record per payment
+ inc           income that was really received, one record per payment; forMonth is the month it was for, when that differs
  more          plans for months after 2027, by 'YYYY-MM'. Months before 2027 have records but no plan.
  jobs, terms, schedules, shifts, adjust, pay   the part-time job, see below */
 const num=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?n:0};
@@ -107,6 +112,7 @@ const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
 const newId=()=>Date.now()+'-'+[...crypto.getRandomValues(new Uint8Array(8))].map(n=>(n%36).toString(36)).join('');
 const cleanId=v=>String(v).replace(/[^\w-]/g,'_').replace(/^__/,'_').slice(0,100);
 const isDate=d=>/^(199|20\d)\d-\d\d-\d\d$/.test(d)&&!isNaN(new Date(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const isYm=v=>/^(199|20\d)\d-(0[1-9]|1[0-2])$/.test(v);
 const inYear=d=>isDate(d)&&d.slice(0,4)===String(year);
 const monthOf=e=>Number(e.date.slice(5,7))-1;
 const incomeOf=p=>p.gks+p.job+p.other;
@@ -196,6 +202,7 @@ function normalise(d){
   o.kpass=dated(d.kpass).map(k=>({...k,amount:num(k.amount),eligible:num(k.eligible)}));
   o.transfers=dated(d.transfers).map(t=>({...t,amount:num(t.amount)}));
   o.inc=dated(d.inc).map(e=>({...e,id:e.id.startsWith('r-')?e.id:'r-'+e.id,amount:num(e.amount),kind:INCOME.includes(e.kind)?e.kind:'Other income'}));
+  o.inc.forEach(e=>{if('forMonth' in e&&!isYm(e.forMonth))delete e.forMonth});
   o.goals=(Array.isArray(d.goals)?list(d.goals):f.goals).map((g,i)=>({id:goalId(g.id),name:String(g.name||'Goal'),target:num(g.target),start:num(g.start),emergency:!!g.emergency,order:Number.isFinite(g.order)?g.order:i})).sort((a,b)=>a.order-b.order||(a.id<b.id?-1:1));
   let em=o.goals.find(g=>g.emergency)||o.goals.find(g=>/emergency/i.test(g.name));
   if(!em){em={id:'emergency',name:'Emergency fund',target:1000000,start:0,order:-1};o.goals.unshift(em)}
@@ -371,12 +378,12 @@ function jobNotices(j,r){
 function payTab(j){
   const r=payOf(j.id,payMonth),p=data.pay.find(x=>x.id===j.id+'-'+payMonth),e=p?p.calc:r,diff=p?p.amount-e.net:0,moved=p&&r.net!==e.net;
   const typed=typedMonths();
-  const state=p&&!e.gross?{k:'ok',t:'✓ Received'}:p?diff<0?{k:'over',t:'Short by '+money(-diff)}:diff>0?{k:'ok',t:'✓ Received, '+money(diff)+' more'}:{k:'ok',t:'✓ Received in full'}:todayIso()>=r.due&&r.gross?{k:'near',t:'Waiting for payment'}:{k:'info',t:'Due '+r.due};
+  const state=p&&!e.gross?{k:'ok',t:'✓ Received'}:p?diff<0?{k:'over',t:'Short by '+money(-diff)}:diff>0?{k:'ok',t:'✓ Received, '+money(diff)+' more'}:{k:'ok',t:'✓ Received in full'}:todayIso()>=r.due&&r.gross?{k:'near',t:'Waiting for payment'}:{k:'info',t:'Due '+dateText(r.due)};
   return jobNotices(j,r)+(typed.length&&data.jobs.length?alertBox('info',`<b>A typed job income still counts in ${typed.length} month${typed.length>1?'s':''}</b><br>For example ${money(planAt(typed[0]).job)} in ${ymName(typed[0])}.`,btn('Count only confirmed','confirmedOnly')):'')+
   `<div class="pair"><div class="panel"><div class="muted">EXPECTED SALARY · ${ymName(payMonth).toUpperCase()}</div><div class="big" id="expected">${money(e.net)}</div><div class="muted">${r.from} to ${r.to}. ${p?'Kept as it was when you confirmed.':'A forecast. It is not counted as income yet.'}</div>
   <div style="margin-top:10px">${row('Regular wages',money(e.regular))}${row('Overtime extra pay',money(e.overtime))}${e.night?row('Night work extra pay',money(e.night)):''}${row('주휴수당 (weekly holiday pay)',money(e.holiday))}${row('Other allowances',money(e.allowance))}${row('<b>Gross salary</b>',money(e.gross))}${row('− Deductions',money(e.deduction))}${row('<b>Estimated net salary</b>',money(e.net))}</div>
   ${!p&&r.holidayOpen?`<p class="muted">${money(r.holidayOpen)} of the 주휴수당 still needs verification.</p>`:''}${!p?`<p class="muted">From your work log so far: ${money(r.recorded)}</p>`:''}${moved?alertBox('info',`Your records now give ${money(r.net)}.`,btn('Use this','recalc')):''}</div>
-  <div class="panel keep"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Expected and received</b>${tag(state)}</div>${row('Expected',money(e.net))}${row('Received',p?money(p.amount):'Not confirmed')}${row('<b>Difference</b>',p?money(diff):'')}<div style="height:10px"></div>
+  <div class="panel keep"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Expected and received</b>${tag(state)}</div>${row('Expected',money(e.net))}${row('Received'+(p?`<div class="muted">${dateText(p.date)}</div>`:''),p?money(p.amount):'Not confirmed')}${row('<b>Difference</b>',p?money(diff):'')}<div style="height:10px"></div>
   ${field('Salary received (₩)','payAmount',p?p.amount:'')}${field('Payment date','payDate',p?p.date:r.due,'date','min="1990-01-01" max="2099-12-31"')}${select('Received in','payBank',banks,p?p.bank:j.bank)}${field('Notes (optional)','payNote',p?p.note:'','text')}${wide(p?'Save changes':'Confirm salary received','confirmPay')}${p?wide('Remove this payment','delete','pay','soft').replace('data-act',`data-id="${esc(p.id)}" data-act`):''}
   <p class="muted" style="margin-bottom:0">Confirming adds it to your income in the month it was paid and updates your budgets. It replaces any typed job income for that month.</p></div></div>
   <div class="pair"><div class="panel"><b>Hours in ${ymName(payMonth)}</b>${row('Days worked',r.workDays+' of '+r.plannedDays+' planned')}${row('Scheduled hours',H(r.scheduled))}${row('Actual hours, breaks included',H(r.actual))}${row('Actual paid hours',H(r.actualPaid))}${row('Unpaid breaks',H(r.rest))}${row('Paid hours in the forecast',H(r.paid))}${row('Overtime hours',H(r.over))}${r.unrecorded?alertBox('near',`<b>${r.unrecorded} past shift${r.unrecorded>1?'s are':' is'} not recorded</b>`,btn('Record','jobTab','Calendar')):''}</div>
@@ -476,6 +483,12 @@ function readTerms(job,from){
   const on=from>='2026-11-01'&&from<START?'2027-01-01':from,min=Pay.minimumOn(on);if(t.wage<min&&!confirm(money(t.wage)+' is under the '+on.slice(0,4)+' minimum wage of '+money(min)+'. Save it anyway?'))return null;
   return {id:job+'-'+from,job,from,...t};
 }
+// One salary per workplace and month, whichever page it is entered on.
+function paySalary(job,ym,x){
+  const id=job+'-'+ym,was=data.pay.find(p=>p.id===id);if(was&&!confirm('The salary for '+fullYm(ym)+' is already recorded: '+money(was.amount)+' on '+dateText(was.date)+'. Replace it?'))return false;
+  put('pay',{id,job,month:ym,...x,calc:was?{...was.calc,edited:Date.now()}:{...Pay.snapshot(payOf(job,ym)),entered:Date.now()}});
+  month=monthOf(x);year=Number(x.date.slice(0,4));save();render();toast('Salary for '+fullYm(ym)+' arrived '+dateText(x.date)+'.');return true;
+}
 const jobActions={
   jobTab(v){jobTab=v;page='Job';render(true)},
   openPay(ym,id){jobId=id;payMonth=ym;if(ym>=String(year)){year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1}jobTab='Pay';page='Job';render(true)},
@@ -566,20 +579,43 @@ function dashboard(){
 // The forecast beside the confirmed income, never inside it.
 function jobLine(m){
   const due=dueInto(m).filter(x=>!x.pay),got=paidInto(m);if(!data.jobs.length)return '';
-  return got.map(p=>row('✓ Salary for '+ymName(p.month)+', paid '+p.date.slice(5),money(p.amount))).join('')+due.map(x=>row('Expected salary for '+ymName(x.ym)+' <span class="muted">not counted yet</span>',money(x.r.net))).join('')+`<div style="margin:10px 0 12px">${go('Open job and salary','Job','soft')}</div>`;
+  return got.map(p=>row('✓ Salary for '+ymName(p.month)+`<div class="muted">Arrived ${dateText(p.date)}</div>`,money(p.amount))).join('')+due.map(x=>row('Expected salary for '+ymName(x.ym)+' <span class="muted">not counted yet</span>',money(x.r.net))).join('')+`<div style="margin:10px 0 12px">${go('Open job and salary','Job','soft')}</div>`;
 }
 const applyTo=()=>select('Apply to','applyTo',[['one',months[month]+' only'],['all',months[month]+' and later months']]);
 const incomeFields=p=>`${field('GKS scholarship (₩)'+(gotIn(YM(month)).gks.length?' · confirmed':''),'gks',p.gks,'number',gotIn(YM(month)).gks.length?'readonly':'')}${field('Part-time job salary (₩)'+(jobState(month)?' · '+jobState(month):''),'job',p.job,'number',gotIn(YM(month)).job.length?'readonly':'')}${field('Other income (₩)'+(gotIn(YM(month)).other.length?' · recorded':''),'other',p.other,'number',gotIn(YM(month)).other.length?'readonly':'')}`;
 const LABEL={savings:'Savings',remit:'Family remittance to Nepal',reserve:'Emergency reserve'};
 const pctText=(a,inc)=>inc?String(Number(share(a,inc).toFixed(2))):'0';
 function incomePage(){
-  const p=planOf(month),inc=incomeOf(p),mine=entries(inMonth(data.inc,month),x=>incLine(x)),got=`<div class="panel"><b>Income received in ${months[month]} ${year}</b><p class="muted">${past()?'':'A payment recorded here replaces the typed amount of the same kind for this month.'}</p>${mine}${paidInto(month).map(x=>row('Salary for '+ymName(x.month),money(x.amount))).join('')}${btn('＋ Record income received','record','Income','','width:100%;margin-top:10px')}</div>`;
-  if(past())return head('Income management',months[month]+' '+year)+`<div class="panel"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b">${money(inc)}</b><p class="muted" style="margin-bottom:0">Months before 2027 count only income you recorded. They have no budgets.</p></div>`+got;
-  return head('Income management','Enter actual income received. Each month is separate.')+`<div class="panel">${incomeFields(p)}${jobLine(month)}<div style="background:#edf5f1;border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b" id="incomePreview">${money(inc)}</b></div>${applyTo()}${wide('Save income','saveIncome')}<p class="muted">Budgets you have not edited are recalculated from the new income.</p>${year>Number(START)&&!inc?wide('Copy income and budgets from '+ymName(lastPlan()),'copyPlan','','soft'):''}</div>
-  ${got}  <div class="panel"><b>Allocation percentages</b><p class="muted">Edit how your income for ${months[month]} is divided. If the total passes 100%, the app offers to reduce the spending budgets to fit.</p>${Object.keys(REC).map(k=>`<div class="row"><span>${esc(LABEL[k]||k)}<div class="muted">${money(p.amt[k])}</div></span><label class="right"><input class="pct" data-k="${esc(k)}" data-was="${pctText(p.amt[k],inc)}" aria-label="${esc(LABEL[k]||k)} percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="${pctText(p.amt[k],inc)}" style="width:74px;padding:9px;border:1px solid #dce3eb;border-radius:7px"> %</label></div>`).join('')}<div class="row"><b>Total allocation</b><b id="pctTotal"></b></div>${wide('Save allocation','savePct')}</div>`;
+  const p=planOf(month),inc=incomeOf(p),mine=entries(inMonth(data.inc,month),x=>incLine(x)),got=`<div class="panel"><b>Income received in ${months[month]} ${year}</b><p class="muted">${past()?'':'A payment recorded here replaces the typed amount of the same kind for this month.'}</p>${mine}${paidInto(month).map(x=>`<div class="row"><div><b>Salary for ${fullYm(x.month)}</b><div class="muted">${esc([dateText(x.date),(data.jobs.find(j=>j.id===x.job)||{}).name,x.bank].filter(Boolean).join(' · '))}</div></div><div class="right"><b>${money(x.amount)}</b><div><button class="edit" data-act="openPay" data-v="${x.month}" data-id="${esc(x.job)}">Open</button></div></div></div>`).join('')}</div>`+arrivalsPanel(),quick=quickIncome();
+  if(past())return head('Income management',months[month]+' '+year)+`<div class="panel"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b">${money(inc)}</b><p class="muted" style="margin-bottom:0">Months before 2027 count only income you recorded. They have no budgets.</p></div>`+quick+got;
+  return head('Income management','Enter actual income received. Each month is separate.')+quick+got+`<div class="panel"><b>Monthly plan</b><p class="muted">What you expect in ${months[month]}. A payment recorded above replaces it.</p>${incomeFields(p)}${jobLine(month)}<div style="background:#edf5f1;border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b" id="incomePreview">${money(inc)}</b></div>${applyTo()}${wide('Save income','saveIncome')}<p class="muted">Budgets you have not edited are recalculated from the new income.</p>${year>Number(START)&&!inc?wide('Copy income and budgets from '+ymName(lastPlan()),'copyPlan','','soft'):''}</div>
+  <div class="panel"><b>Allocation percentages</b><p class="muted">Edit how your income for ${months[month]} is divided. If the total passes 100%, the app offers to reduce the spending budgets to fit.</p>${Object.keys(REC).map(k=>`<div class="row"><span>${esc(LABEL[k]||k)}<div class="muted">${money(p.amt[k])}</div></span><label class="right"><input class="pct" data-k="${esc(k)}" data-was="${pctText(p.amt[k],inc)}" aria-label="${esc(LABEL[k]||k)} percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="${pctText(p.amt[k],inc)}" style="width:74px;padding:9px;border:1px solid #dce3eb;border-radius:7px"> %</label></div>`).join('')}<div class="row"><b>Total allocation</b><b id="pctTotal"></b></div>${wide('Save allocation','savePct')}</div>`;
+}
+/* ----- when income arrived ----- The scholarship has no fixed pay day, so every payment keeps its real date and the month it was for. */
+let qKind='GKS scholarship';
+const ymChoices=ym=>[1,0,-1,-2,-3,-4,-5,-6].map(n=>Pay.shiftMonth(ym,n)).map(x=>[x,fullYm(x)]);
+const defaultFor=(kind,date)=>kind===INCOME[1]&&data.jobs.length&&(data.jobs[data.jobs.length-1].payNext)?Pay.shiftMonth(date.slice(0,7),-1):date.slice(0,7);
+function quickIncome(){
+  const d=dateIn(month),works=qKind===INCOME[1]&&data.jobs.length;
+  return `<div class="panel keep"><b>Record a payment that arrived</b><div style="height:10px"></div>${select('What arrived','qKind',INCOME,qKind)}${works&&data.jobs.length>1?select('Workplace','qJob',data.jobs.map(j=>[j.id,j.name]),data.jobs[data.jobs.length-1].id):''}
+  <div class="twocol" style="margin:0">${field('Amount (₩)','qAmount',qKind===INCOME[0]?planAt(YM(month)).gks||'':'')}${dateField('Date it arrived','qDate')}</div><p class="muted" id="qDay" style="margin:-4px 0 10px">${dateText(d)}</p>
+  <div class="twocol" style="margin:0">${select(works?'Salary for the work of':'Payment for the month of','qFor',ymChoices(d.slice(0,7)),defaultFor(qKind,d))}${select('Bank account','qBank',[['','Not recorded'],...banks],works?data.jobs[data.jobs.length-1].bank:'iM Bank')}</div>${wide('Save payment','quickInc')}</div>`;
+}
+function qDates(){if(!$('qDate')||!isDate($('qDate').value))return;const d=$('qDate').value;$('qDay').textContent=dateText(d);fillYm($('qFor'),ymChoices(d.slice(0,7)),defaultFor(qKind,d))}
+function patternText(name,list){
+  const p=Stats.payPattern(list);if(!p)return '';
+  return row(name+` <span class="muted">${p.n} payment${p.n>1?'s':''}</span>`,p.n>1?`usually around day ${p.middle}<div class="muted">earliest ${p.first}, latest ${p.latest}</div>`:'')+row('<span class="muted">Last one</span>',`${dateText(p.last.date)}<div class="muted">for ${fullYm(p.last.ym)}${p.gap===null?'':' · '+p.gap+' days after the one before'}</div>`);
+}
+function arrivalsPanel(){
+  const all=Stats.arrivals(data),g=all.filter(x=>x.kind===INCOME[0]),w=all.filter(x=>x.kind===INCOME[1]),cell=(l,ym)=>l.filter(x=>x.ym===ym).map(x=>`<b>${dateText(x.date).replace(' '+x.date.slice(0,4),'')}</b><br>${money(x.won)}`).join('<br>')||'<span class="muted">–</span>',yms=months.map((_,i)=>YM(i));
+  return `<div class="panel" id="arrivals"><b>When your income arrived · ${year}</b><p class="muted">Each row is the month the payment was for. The date is the day the money came in.</p>${table(['For','GKS scholarship','Part-time salary'],yms.map(ym=>[short(ym),cell(g,ym),cell(w,ym)]))}
+  ${patternText('Scholarship',g)}${patternText('Salary',w)}</div>`;
 }
 const lastPlan=()=>[...months.map((_,i)=>YM(i,Number(START))),...Object.keys(data.more).sort()].filter(ym=>ym<YM(month)&&incomeOf(planAt(ym))).pop()||START+'-12';
-const incLine=x=>entry(x.kind,[x.date,x.desc,x.bank,x.note],money(x.amount),x.cur?curText(x.cur,x.orig):'','inc',x.id);
+// The full date with its weekday: "Tue, 17 March 2027".
+const dateText=d=>isDate(d)?DN[Pay.dow(d)]+', '+Number(d.slice(8))+' '+fullYm(d):'';
+const forText=x=>x.forMonth&&x.forMonth!==x.date.slice(0,7)?'for '+fullYm(x.forMonth):'';
+const incLine=x=>entry(x.kind,[dateText(x.date),forText(x),x.desc,x.bank,x.note],money(x.amount),x.cur?curText(x.cur,x.orig):'','inc',x.id);
 const curText=(c,v)=>c+' '+Number(Number(v||0).toFixed(2)).toLocaleString('en-US');
 const allItems=()=>Object.entries(cats).flatMap(([c,subs])=>Object.entries(subs).flatMap(([sub,items])=>items.map(item=>({c,sub,item}))));
 const keyOf=x=>x.c+'|'+x.sub+'|'+x.item;
@@ -618,15 +654,20 @@ function typeFields(){
   const goals=[['','General savings'],...data.goals.map(g=>[g.id,g.name])],last=data.remit.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]||{},desc=field('Description (optional)','txDesc','','text');
   $('txFields').innerHTML={
     'Expense':()=>select('Category','txCat',CATS)+select('Subcategory','txItem',[])+field('Number of trips','txTrips',1)+desc+`<div class="twocol" style="margin:0">${select('Payment method','txMethod',methods)}${select('Bank account','txBank',banks)}</div><label class="label"><input type="checkbox" id="txEssential" checked> Essential expense</label>`,
-    'Income':()=>select('Kind of income','iKind',INCOME)+desc+select('Bank account','iBank',[['','Not recorded'],...banks],'iM Bank')+'<p class="muted">Only income that has really arrived.</p>',
+    'Income':()=>select('Kind of income','iKind',INCOME)+desc+select('Bank account','iBank',[['','Not recorded'],...banks],'iM Bank')+select('For which month','iFor',ymChoices(formYm()),formYm())+'<p class="muted">Only income that has really arrived.</p>',
     'K-Pass reimbursement':()=>field('Eligible transportation amount (₩)','kOk'),
     'Savings':()=>select('Save towards','txGoal',goals,emergencyGoal().id)+desc+select('Bank account','txBank',banks,'KakaoBank'),
     'Savings withdrawal':()=>select('Take from','txGoal',goals,emergencyGoal().id)+desc+select('Bank account','txBank',banks,'KakaoBank')+'<p class="muted">If you buy something with this money, record that purchase as an expense too.</p>',
     'Family remittance':()=>`<p class="muted">The amount above is without the fee.</p>${field('Transfer fee (₩)','rFee',0)}${select('Currency received','rCur',['NPR',...CURS.filter(c=>c!=='NPR')])}${field('Exchange rate: <span class="rc">NPR</span> for ₩1','rRate','','number','placeholder="e.g. 0.098"')}${field('Amount received (<span class="rc">NPR</span>)','rNpr')}<p class="muted">Enter the rate or the amount received. The other is worked out for you.</p>${field('Receiving person','rPerson',last.person||'','text','list="people"')}${field('Transfer service','rService',last.service||'','text','list="services"')}${select('Paid from','rBank',[['','Not recorded'],...banks],last.bank||'')}${datalist('people',data.remit.map(r=>r.person))}${datalist('services',[...data.remit.map(r=>r.service),...services])}`+desc,
     'Own account transfer':()=>`<div class="twocol" style="margin:0">${select('From','oFrom',banks,'iM Bank')}${select('To','oTo',banks,'KakaoPay')}</div>${desc}<p class="muted">This is a log only. It does not count as spending or savings.</p>`
   }[txType]();
-  nprTyped=false;fillItems();txInfo();
+  nprTyped=false;if($('iFor'))$('iFor').dataset.was=formYm();fillItems();txInfo();
 }
+// "For which month" follows the date until another month is chosen by hand.
+function forFollows(){
+  const s=$('iFor'),ym=formYm();if(!s)return;const own=s.value!==s.dataset.was?s.value:'';fillYm(s,ymChoices(ym),own||ym);s.dataset.was=own?'':ym;
+}
+function fillYm(s,list,v){if(!list.some(x=>x[0]===v))list=[...list,[v,fullYm(v)]];s.innerHTML=list.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');s.value=v}
 function fillItems(){
   if(!$('txCat'))return;
   const c=$('txCat').value,all=Object.entries(cats[c]).map(([s,a])=>[s,a.filter(i=>!LEDGER_ITEMS.includes(i))]),mine=all.flatMap(([s,a])=>a.filter(i=>isOn(keyOf({c,sub:s,item:i})))),o=i=>`<option>${esc(i)}</option>`;
@@ -639,7 +680,7 @@ const formYm=()=>{const d=$('txDate').value;return isDate(d)?d.slice(0,7):YM(mon
 const curLabel=()=>document.querySelectorAll('.rc').forEach(x=>x.textContent=$('rCur').value);
 function txInfo(){
   if(!$('txInfo'))return;
-  const ym=formYm(),y=Number(ym.slice(0,4)),m=Number(ym.slice(5))-1,P=planOf(m,y),inc=incomeOf(P),n=num($('txAmount').value)+(txType==='Family remittance'?num($('rFee').value):0);let h='';
+  const ym=formYm(),y=Number(ym.slice(0,4)),m=Number(ym.slice(5))-1,P=planOf(m,y),inc=incomeOf(P),n=num($('txAmount').value)+(txType==='Family remittance'?num($('rFee').value):0);let h=isDate($('txDate').value)?`<div class="muted">${dateText($('txDate').value)}</div>`:'';
   if(n&&!['Own account transfer','Income','K-Pass reimbursement'].includes(txType))h+=`<div style="background:#edf5f1;border-radius:10px;padding:10px;margin-bottom:6px"><b style="font-size:18px">${money(n)}</b><div class="muted">${inc?pc(n,inc)+' of monthly income':'No income recorded for '+ymName(ym)}</div></div>`;
   if(txType==='Expense'&&planTotal(P)){
     const c=$('txCat').value,was=editing&&editing.kind==='tx'&&isEditing(),mine=was&&was.category===c&&was.date.startsWith(ym)?was.amount:0,left=P.amt[c]-costIn(m,c,y)+mine;
@@ -729,7 +770,7 @@ const pick2=(label,f,opts,val)=>`<label class="label">${label}<select class="fie
 const uniq=a=>[...new Set(a.filter(Boolean))].sort();
 function recLine(r){
   const e=r.e,name=r.type==='Remittance'?remitName(e):r.type==='Expense'?r.text||r.sub:r.type==='Reimbursement'?'K-Pass reimbursement':r.cat,on=enteredOn(e),ch=changedOn(e);
-  const meta=[r.date,r.type,r.type==='Expense'?r.cat:'',r.text&&r.sub,r.type!=='Expense'&&r.text,r.method,r.type!=='Own transfer'&&r.bank!==r.method&&r.bank,r.note],times=[on&&'Entered '+dayText(on),ch&&'changed '+dayText(ch),e.firstDate&&'first dated '+e.firstDate];
+  const meta=[r.type==='Income'?dateText(r.date):r.date,r.type,r.k==='pay'?'for '+fullYm(e.month):r.k==='inc'?forText(e):'',r.type==='Expense'?r.cat:'',r.text&&r.sub,r.type!=='Expense'&&r.text,r.method,r.type!=='Own transfer'&&r.bank!==r.method&&r.bank,r.note],times=[on&&'Entered '+dayText(on),ch&&'changed '+dayText(ch),e.firstDate&&'first dated '+e.firstDate];
   return `<div class="row"><div><b>${esc(name)}</b><div class="muted">${esc(meta.filter(Boolean).join(' · '))}</div>${times.some(Boolean)?`<div class="muted" style="font-size:11px">${esc(times.filter(Boolean).join(', '))}</div>`:''}</div><div class="right"><b>${r.type==='Savings withdrawal'?'−':''}${money(Stats.cost(r))}</b><div class="muted" style="margin-bottom:4px">${[r.cur!=='KRW'&&curText(r.cur,r.orig),r.got&&curText(r.rcur,r.got),r.fee&&'incl. fee '+money(r.fee)].filter(Boolean).map(esc).join('<br>')}</div>${r.k==='pay'?`<button class="edit" data-act="openPay" data-v="${e.month}" data-id="${esc(e.job)}">Open</button>`:edit(r.k,r.id)+del(r.k,r.id)}</div></div>`;
 }
 function histRows(){
@@ -990,7 +1031,7 @@ const settingsActions={
   resetSetup(){if(confirm('Remove the cloud project from this device? Your records stay here.'))GKSCloud.resetSetup()},
   async copyCode(){const c=$('code');c.select();try{await navigator.clipboard.writeText(c.value)}catch(e){document.execCommand('copy')}toast('Code copied.')}
 };
-const PAGES={Dashboard:dashboard,Income:incomePage,Job:jobPage,Expenses:expensesPage,Transactions:txPage,History:historyPage,Analytics:analyticsPage,Transport:transportPage,Nepal:nepalPage,Savings:savingsPage,Accounts:accountsPage,Reports:reportsPage,Settings:settingsPage};
+const PAGES={Dashboard:dashboard,Assistant:()=>GKSAssistant.html(),Income:incomePage,Job:jobPage,Expenses:expensesPage,Transactions:txPage,History:historyPage,Analytics:analyticsPage,Transport:transportPage,Nepal:nepalPage,Savings:savingsPage,Accounts:accountsPage,Reports:reportsPage,Settings:settingsPage};
 function render(top){
   books={};flat=null;const p=planOf(month);draft=null;shown=copy(p);syncChip();
   $('nav').innerHTML=Object.keys(PAGES).map(n=>`<button class="${page===n?'active':''}" data-page="${n}">${n}</button>`).join('');
@@ -1038,6 +1079,7 @@ function csvOut(list,name){
     download(name,csvText([['Date','Month','Type','Category','Subcategory or goal','Description','Amount KRW','% of monthly income','Payment method or service','Account','Trips','Fee KRW','NPR for 1 KRW','Received NPR','Receiving person','K-Pass eligible KRW','Essential','Notes','Currency','Original amount','Received currency','Received amount','Entered on','Last changed','First date entered'],...rows]),'text/csv;charset=utf-8');
 }
 const actions={
+  ai:(v,id)=>GKSAssistant.act(v,id),
   ...settingsActions,
   ...jobActions,
   ...historyActions,
@@ -1055,7 +1097,7 @@ const actions={
     if(kind==='tx'){pick('txCat',e.category);fillItems();pick('txItem',e.item);itemChanged();set('txTrips',e.trips);if(!e.method)$('txMethod').add(new Option('Not recorded',''));pick('txMethod',e.method);pick('txBank',e.bank);$('txEssential').checked=!!e.essential}
     if(kind==='savings'){$('txGoal').value=data.goals.some(g=>g.id===e.goal)?e.goal:'';pick('txBank',e.bank)}
     if(kind==='remit'){set('rFee',e.fee);set('rRate',e.rate||'');set('rCur',e.rcur||'NPR');curLabel();set('rNpr',(e.rcur?e.got:e.npr)||'');set('rPerson',e.person);pick('rBank',e.bank);set('rService',e.service)}
-    if(kind==='inc'){pick('iKind',e.kind);pick('iBank',e.bank)}if(kind==='kpass')set('kOk',e.eligible);
+    if(kind==='inc'){pick('iKind',e.kind);pick('iBank',e.bank);const ym=e.date.slice(0,7);fillYm($('iFor'),ymChoices(ym),e.forMonth||ym);$('iFor').dataset.was=e.forMonth?'':ym}if(kind==='kpass')set('kOk',e.eligible);
     if(kind==='transfers'){pick('oFrom',e.from);pick('oTo',e.to)}
     txInfo();$('txForm').scrollIntoView();
   },
@@ -1084,12 +1126,20 @@ const actions={
   },
   copyPlan(){const from=lastPlan(),p=copy(planAt(from));target().forEach(i=>setPlan(YM(i),copy(p)));save();render();toast('Copied from '+ymName(from)+'.')},
   gotGks(ym){editing=null;year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1;page='Transactions';txType='Income';render();$('txAmount').value=planAt(ym).gks;txInfo();$('txForm').scrollIntoView();toast('Check the amount and the date, then save.')},
+  quickInc(){
+    const amount=num($('qAmount').value),date=$('qDate').value,ym=$('qFor').value,bank=$('qBank').value;if(!amount)return alert('Enter the amount that arrived.');if(!isDate(date))return alert('Choose the date it arrived.');
+    if(date>todayIso()&&!confirm(dateText(date)+' has not come yet. Has this money really arrived?'))return;
+    const j=qKind===INCOME[1]&&(data.jobs.find(j=>$('qJob')?j.id===$('qJob').value:j===data.jobs[data.jobs.length-1])),job=j&&j.start.slice(0,7)<=ym?j.id:''; // older salaries than the workplace stay ordinary income
+    if(job)return paySalary(job,ym,{amount,date,bank,note:''});
+    if(data.inc.some(x=>x.date===date&&x.kind===qKind&&x.amount===amount)&&!confirm('You already recorded this income on this date. Record it again?'))return;
+    editing=null;added('inc',{id:newId(),amount,date,kind:qKind,bank,note:'',desc:'',...(ym!==date.slice(0,7)?{forMonth:ym}:{})});toast(qKind+' for '+fullYm(ym)+' arrived '+dateText(date)+'.');
+  },
   resetSmart(){draft.custom=[];smart()},
   addTx(){
     const e=checked('txAmount','txDate');if(!e)return;const v=id=>$(id).value.trim(),ym=e.date.slice(0,7),m=monthOf(e),y=Number(ym.slice(0,4)),said=t=>toast(page==='History'?'Saved, '+e.date+'.':t);
     e.note=v('txNote');e.desc=$('txDesc')?v('txDesc'):'';
     if(txType==='Income'){
-      Object.assign(e,{kind:v('iKind'),bank:v('iBank')});
+      Object.assign(e,{kind:v('iKind'),bank:v('iBank')});if(v('iFor')!==ym)e.forMonth=v('iFor');
       if(e.kind===INCOME[1]&&data.pay.some(p=>p.date.startsWith(ym))&&!confirm('A salary confirmed on the Job page already counts in '+ymName(ym)+'. Is this a different payment?'))return;
       if(data.inc.some(x=>x.id!==(editing||{}).id&&x.date===e.date&&x.kind===e.kind&&x.amount===e.amount)&&!confirm('You already recorded this income on this date. Record it again?'))return;
       added('inc',e);return said('Income recorded for '+ymName(ym)+'.');
@@ -1137,7 +1187,7 @@ const actions={
   csv:()=>csvOut(allRows(),'GKS_transactions.csv')
 };
 document.addEventListener('click',ev=>{
-  const p=ev.target.closest('[data-page]');if(p){page=p.dataset.page;editing=null;histOpen=false;drill=null;offer=null;recovery=null;adding=false;termEdit='';render(true);return}
+  const p=ev.target.closest('[data-page]');if(p){if(page==='Assistant')GKSAssistant.leave();page=p.dataset.page;editing=null;histOpen=false;drill=null;offer=null;recovery=null;adding=false;termEdit='';render(true);return}
   const b=ev.target.closest('[data-act]');if(b)Promise.resolve(actions[b.dataset.act](b.dataset.v,b.dataset.id)).catch(e=>alert(e.message||String(e)));
 });
 // The value under the pointer or the keyboard focus
@@ -1157,6 +1207,8 @@ document.addEventListener('input',ev=>{
     else $('rNpr').value=k&&dec($('rRate').value)?Math.round(k*dec($('rRate').value)):''}
   if(/^l[A-Z]/.test(id))logInfo();
   if(/^s[A-D]\d$/.test(id))scheduleInfo();
+  if(id==='qDate')qDates();
+  if(id==='txDate'&&isDate(e.value))forFollows();
   if(id==='txDate'&&isDate(e.value)&&$('txMonth'))$('txMonth').value=monthOf({date:e.value});
   if(['txOrig','txFx','txAmount'].includes(id)&&$('txCur').value!=='KRW'){const o=dec($('txOrig').value),x=dec($('txFx').value),k=num($('txAmount').value);if(id==='txAmount'){if(o&&k)$('txFx').value=Number((k/o).toFixed(6))}else if(o&&x)$('txAmount').value=Math.round(o*x)}
   if(['txAmount','txDate','rFee','txOrig','txFx'].includes(id))txInfo();
@@ -1176,10 +1228,11 @@ document.addEventListener('change',async ev=>{
   if(id==='jobPick'){jobId=e.value;planWeek='';render()}
   if(id==='compareWith'){compareWith=e.value;render()}
   if(id==='planWeek'&&isDate(e.value)){planWeek=Pay.monday(e.value);render()}
+  if(id==='qKind'){qKind=e.value;render()}
   if(id==='lStatus')logInfo();
   if(/^s([A-D]|On)\d$/.test(id))scheduleInfo();
   if(id==='txType')typeFields();
-  if(id==='txMonth'){const m=Number(e.value),d=Number(($('txDate').value||'').slice(8))||1;const y=Number(($('txDate').value||'').slice(0,4))||year;$('txDate').value=YM(m,y)+'-'+String(Math.min(d,new Date(y,m+1,0).getDate())).padStart(2,'0');txInfo()}
+  if(id==='txMonth'){const m=Number(e.value),d=Number(($('txDate').value||'').slice(8))||1;const y=Number(($('txDate').value||'').slice(0,4))||year;$('txDate').value=YM(m,y)+'-'+String(Math.min(d,new Date(y,m+1,0).getDate())).padStart(2,'0');forFollows();txInfo()}
   if(id==='txCat'){fillItems();txInfo()}
   if(id==='txItem'){itemChanged();txInfo()}
   if(id==='txMethod'){if(e.value==='Cash'||e.value==='KakaoPay')$('txBank').value=e.value;if(e.value===KPASS)$('txBank').value='KakaoBank'}
@@ -1193,7 +1246,7 @@ function download(name,content,type){
   if(window.AndroidApp)return AndroidApp.saveFile(name,content,type.split(';')[0]);
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
-window.appBack=()=>{editing=null;offer=null;if(page==='Dashboard')return false;page='Dashboard';render(true);return true};
+window.appBack=()=>{editing=null;offer=null;if(page==='Assistant'&&GKSAssistant.back())return true;if(page==='Dashboard')return false;page='Dashboard';render(true);return true};
 /* ---------- cloud documents ----------
  cloud.js sees the data as one small document per record, month, goal, bank or category. */
 function toDocs(d){
@@ -1237,7 +1290,38 @@ function refresh(){
   if(focus){const e=box.querySelector(focus);if(e)e.focus({preventScroll:true})}
 }
 let lastStatus='';
+/* ---------- what the assistant may read and do ----------
+ It reads through these functions only. Every change is asked about on the screen first, and uses the same rules as the forms. */
+const inMonthOf=(ym,f)=>{const was=[year,month];year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1;try{return f(month)}finally{[year,month]=was}};
+const lastRate=c=>{const r=data.remit.filter(x=>(x.rcur||'NPR')===c&&x.krw&&(x.rcur?x.got:x.npr)).sort((a,b)=>b.date.localeCompare(a.date))[0];if(r)return {per:r.rate||(r.rcur?r.got:r.npr)/r.krw,date:r.date,from:'your last recorded transfer'};
+  const e=[...data.tx,...data.inc].filter(x=>x.cur===c&&x.orig&&x.amount).sort((a,b)=>b.date.localeCompare(a.date))[0];return e?{per:e.orig/e.amount,date:e.date,from:'your last record in '+c}:null};
+const assistant={
+  today:todayIso,data:()=>data,lists:()=>({cats:CATS,income:INCOME,service:(data.remit.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]||{}).service||''}),people:()=>[...new Set(data.remit.map(r=>r.person.trim()))],
+  ctx(rates={}){const job=()=>data.jobs.find(j=>!j.end||j.end>=todayIso())||data.jobs[data.jobs.length-1];return {data,rows:allRows(),today:todayIso(),job,
+    calc:ym=>inMonthOf(ym,m=>({...calc(m),cost:c=>costIn(m,c)})),income:ym=>inMonthOf(ym,m=>incomeOf(planOf(m))),recommend,savedTotal:totalSaved,goals:()=>data.goals.map(g=>({name:g.name,target:g.target,saved:goalSaved(g)})),
+    week:(id,d)=>Pay.week(book(id),Pay.monday(d),todayIso()),month:payOf,wage(){const j=job(),t=j&&Pay.termOn(book(j.id),todayIso());return t?t.wage:0},rate:c=>rates[c]||lastRate(c)}},
+  // Returns what is missing, or an empty text after adding. Nothing is filled in that the user or the file did not give.
+  add(kind,r,more){
+    const t=v=>String(v||'').trim().slice(0,300),amount=num(kind==='remit'?r.krw:r.amount),base={id:newId(),date:r.date,note:t(r.note),desc:t(r.desc),created:Date.now()};
+    if(!isDate(r.date))return 'Enter the date.';if(!amount)return 'Enter the amount in won.';if(r.date>todayIso())return 'This date has not come yet.';
+    if(kind==='tx'){const c=CATS.includes(r.category)?r.category:'Miscellaneous',ok=allItems().some(x=>x.c===c&&x.item===r.item&&!LEDGER_ITEMS.includes(x.item)),item=ok?r.item:c==='Miscellaneous'?'Other expenses':c==='Food & groceries'?'Restaurant':Object.values(cats[c])[0].find(i=>!LEDGER_ITEMS.includes(i)),bank=r.bank||bankFor(c);
+      data.tx.push({...base,amount,category:c,item,desc:base.desc||(ok?'':'Added by the assistant'),method:t(r.method)||(bank==='KakaoPay'||bank==='Cash'?bank:''),bank,essential:c!=='Personal & lifestyle',trips:c===TR&&RIDES.includes(item)?1:0})}
+    else if(kind==='pay'||(kind==='inc'&&r.kind===INCOME[1]&&r.month)){if(!isYm(r.month))return 'Enter the month this salary was for.';const j=data.jobs.filter(j=>j.start.slice(0,7)<=r.month&&(!j.end||j.end.slice(0,7)>=r.month)).pop();
+      if(j){if(data.pay.some(p=>p.id===j.id+'-'+r.month))return 'The salary for '+fullYm(r.month)+' is already recorded. Change it on the Job page.';put('pay',{id:j.id+'-'+r.month,job:j.id,month:r.month,amount,date:r.date,bank:t(r.bank)||j.bank,note:base.note,calc:{...Pay.snapshot(payOf(j.id,r.month)),entered:Date.now()}})}
+      else data.inc.push({...base,id:'r-'+base.id,amount,kind:INCOME[1],bank:t(r.bank),...(r.month!==r.date.slice(0,7)?{forMonth:r.month}:{})})}
+    else if(kind==='inc')data.inc.push({...base,id:'r-'+base.id,amount,kind:INCOME.includes(r.kind)?r.kind:'Other income',bank:t(r.bank)});
+    else if(kind==='savings'){if(r.type==='out'&&r.date>=START&&amount>generalSaved())return 'Only '+money(generalSaved())+' is in General savings.';data.savings.push({...base,type:r.type==='out'?'out':'in',amount,goal:r.type==='out'?'':r.goal||(more?'':emergencyGoal().id),bank:t(r.bank)||'KakaoBank'})}
+    else if(kind==='remit'){const got=dec(r.rcur?r.got:r.npr)||(dec(r.rate)?Math.round(amount*r.rate):0);if(!t(r.person))return 'Enter who received the money.';if(!t(r.service))return 'Enter the transfer service.';if(!got)return 'Enter the amount received.';
+      data.remit.push({...base,krw:amount,fee:num(r.fee),npr:r.rcur?0:got,rate:dec(r.rate)||Number((got/amount).toFixed(6)),person:t(r.person),service:t(r.service),bank:t(r.bank),...(r.rcur?{rcur:r.rcur,got}:{})})}
+    else return 'This cannot be added here.';
+    books={};flat=null;if(!more)save();return '';
+  },
+  saved(){save()},remove(kind,id){if(!['tx','inc','savings','remit'].includes(kind)||!data[kind].some(e=>e.id===id))return false;data[kind]=data[kind].filter(e=>e.id!==id);forget(kind,[id]);save();return true},
+  edit(kind,id){actions.edit(kind,id)},budget(ym,amt){const p=planAt(ym);setPlan(ym,{gks:p.gks,job:p.job,other:p.other,amt:Object.fromEntries(Object.keys(REC).map(k=>[k,num(amt[k])])),custom:Object.keys(REC)});save()},
+  open(p){page=PAGES[p]?p:'Dashboard';render(true)},redraw(){if(page==='Assistant')refresh()}
+};
 window.GKSApp={
+  ai:assistant,
   docs:()=>toDocs(data),standardDocs:()=>toDocs(normalise(fresh())),count:o=>Object.keys(o).filter(p=>LEDGERS.some(k=>p.startsWith(FOLDER[k]+(k==='inc'?'/r-':'/')))).length,
   // Two devices' budget edits combined: the untouched budgets are worked out again so the total fits the income.
   fitBudget(path,c){const p=build(planOf(Number(path.slice(-2))-1,Number(path.slice(8,12))),c.amt,Object.keys(REC).filter(k=>c.custom[k]));return {amt:p.amt,custom:c.custom}},
@@ -1254,14 +1338,14 @@ window.GKSApp={
   renameRecords(map){const o=toDocs(data);for(const [from,to] of Object.entries(map)){o[to]={...o[from],id:to.split('/')[1]};delete o[from]}data=fromDocs(o,data.notice);keep()},
   // Always the 2027 report, whatever year is open on the screen, plus the totals of every year.
   report(){const shown=year;year=2027;books={};try{const m=months.map((n,i)=>{const c=calc(i);return {month:n,income:c.income,saved:c.saved,remitted:c.remitted,spent:c.spent,kpass:c.reimb,remaining:c.left}});const t=k=>sum(m,x=>x[k]);return {months:m,totals:{income:t('income'),saved:t('saved'),remitted:t('remitted'),spent:t('spent'),kpass:t('kpass'),remaining:t('remaining')},savedOverall:totalSaved(),years:Object.fromEntries([...Stats.group(allRows(),Stats.yearOf)].map(([y,l])=>[y,Stats.totals(l)])),payroll:data.jobs.map(j=>{const all=jobMonths(j).map(x=>payOf(j.id,x)),w=new Map();all.forEach(r=>r.weeks.forEach(x=>w.set(x.from,x)));return {workplace:j.name,months:all.map(r=>({month:r.ym,...Pay.snapshot(r),weeks:null,scheduled:r.scheduled,actualPaid:r.actualPaid,rest:r.rest})),weeks:[...w.values()].filter(x=>x.gross).map(x=>({from:x.from,scheduled:x.scheduled,paid:x.paid,regular:x.regular,overtime:x.overtime,night:x.night,holidayHours:x.holiday.minutes/60,holidayPay:x.holiday.amount,holidayStatus:x.holiday.status,allowance:x.allowance,gross:x.gross}))}})}}finally{year=shown;books={}}},
-  erase(){data=normalise(fresh());localStorage.removeItem(STORE);['-before-v3','-before-cloud','-unreadable'].forEach(x=>localStorage.removeItem(STORE+x));wasReset=true;page='Dashboard';render(true)},
+  erase(){data=normalise(fresh());localStorage.removeItem(STORE);['-before-v3','-before-cloud','-unreadable'].forEach(x=>localStorage.removeItem(STORE+x));wasReset=true;page='Dashboard';render(true);GKSAssistant.erase()},
   toast,alert:m=>alert(m),
   cloudChanged(){syncChip();const s=cloud(),k=JSON.stringify({...s,lastSync:0,lastBackup:0});if(page==='Settings'&&k!==lastStatus&&!offer){refresh()}lastStatus=k}
 };
 // Two open tabs would overwrite each other's copy, so only the newest one stays active.
 const tab=newId();localStorage.setItem(STORE+'-tab',tab);
 addEventListener('storage',e=>{if(e.key===STORE+'-tab'&&e.newValue!==tab&&!$('cover')){window.GKSCloud=null;document.body.insertAdjacentHTML('beforeend','<div id="cover"><div><b style="font-size:19px">Open in another tab</b><p>To keep your records safe, only one tab works at a time.</p><button class="btn" onclick="location.reload()">Use this tab</button></div></div>')}});
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.png">')}
 render();
 })();
 </script>

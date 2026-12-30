@@ -59,7 +59,7 @@ npx -y firebase-tools@14 deploy --only hosting --project YOUR-PROJECT-ID
 
 4. After **Deploy complete!**, reload the web app twice.
 
-`--only hosting` replaces the web page only. Version 6 needs no new security rules. When a later version does, its notes will say so.
+`--only hosting` replaces the web page only. Versions 6 and 7 need no new security rules. When a later version does, its notes will say so.
 
 If it asks you to log in, run `npx -y firebase-tools@14 login --no-localhost` first. If the folder is not there, use the folder you published from last time.
 

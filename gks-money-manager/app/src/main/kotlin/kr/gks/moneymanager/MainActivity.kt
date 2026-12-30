@@ -4,8 +4,10 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
+import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -15,6 +17,7 @@ import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
@@ -29,7 +32,9 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import kr.gks.moneymanager.ai.LocalAi
 import org.json.JSONObject
+import java.io.ByteArrayInputStream
 import java.io.IOException
 
 /** Hosts the bundled web app and supplies the browser features a bare WebView lacks. */
@@ -37,6 +42,7 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private var openCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: String? = null
+    private var ai: LocalAi? = null
 
     @SuppressLint("SetJavaScriptEnabled") // Only the bundled page is ever loaded.
     override fun onCreate(state: Bundle?) {
@@ -52,6 +58,7 @@ class MainActivity : Activity() {
             webChromeClient = Chrome()
             webViewClient = BundledPageOnly()
         }
+        ai = LocalAi(this, web, REQUEST_MODEL, REQUEST_MICROPHONE).also { web.addJavascriptInterface(it, "GKSLocal") }
         setContentView(web)
         // Keep this address: localStorage belongs to it, so changing it would hide existing data.
         web.loadUrl("file:///android_asset/index.html")
@@ -64,7 +71,23 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onRequestPermissionsResult(request: Int, permissions: Array<out String>, results: IntArray) {
+        if (request == REQUEST_MICROPHONE) ai?.microphoneAnswered(results.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+    }
+
+    /** The assistant never speaks or listens while the app is not on the screen. */
+    override fun onStop() {
+        ai?.leave()
+        super.onStop()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) ai?.giveMemoryBack()
+    }
+
     override fun onDestroy() {
+        ai?.close()
         (web.parent as? ViewGroup)?.removeView(web)
         web.destroy()
         super.onDestroy()
@@ -82,6 +105,7 @@ class MainActivity : Activity() {
                 if (uri != null) writePending(uri)
                 pendingSave = null
             }
+            REQUEST_MODEL -> ai?.picked(uri)
         }
     }
 
@@ -149,9 +173,33 @@ class MainActivity : Activity() {
         web.evaluateJavascript("window.GKSCloud && GKSCloud.$function(${JSONObject.quote(value)})", null)
 
     /** Links can never replace the bundled page, which has access to the user's records. */
-    private class BundledPageOnly : WebViewClient() {
+    private inner class BundledPageOnly : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?) =
-            request?.url?.toString()?.startsWith("file:///android_asset/") != true
+            request?.url?.toString()?.startsWith("file:///android_asset/") != true &&
+                !(request?.isForMainFrame == false && request.url?.host == FILE_READER)
+
+        /** The assistant's file reader needs a web address to start its workers. It is answered from the app itself, never from the internet. */
+        override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+            val url = request?.url ?: return null
+            if (url.host != FILE_READER) return null
+            val name = url.path.orEmpty().removePrefix("/")
+            // Android's build tools store .gz files unpacked and without their ending.
+            val content = if (name.startsWith("ai/files") && ".." !in name) asset(name) ?: asset(name.removeSuffix(".gz")) else null
+            val type = when (name.substringAfterLast('.')) {
+                "html" -> "text/html"
+                "js", "mjs" -> "text/javascript"
+                "wasm" -> "application/wasm"
+                else -> "application/octet-stream"
+            }
+            return if (content == null) WebResourceResponse("text/plain", "utf-8", 404, "Not Found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
+            else WebResourceResponse(type, if (type.startsWith("text/")) "utf-8" else null, content)
+        }
+
+        private fun asset(name: String) = try {
+            assets.open(name)
+        } catch (e: IOException) {
+            null
+        }
     }
 
     private inner class Bridge {
@@ -215,5 +263,8 @@ class MainActivity : Activity() {
     private companion object {
         const val REQUEST_OPEN = 1
         const val REQUEST_SAVE = 2
+        const val REQUEST_MODEL = 3
+        const val REQUEST_MICROPHONE = 4
+        const val FILE_READER = "appassets.androidplatform.net"
     }
 }

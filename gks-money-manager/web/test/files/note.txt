@@ -1,0 +1,8 @@
+Remittance receipt
+Date 2027-03-20
+Service Hanpass
+Sending amount 300,000 KRW
+Service fee 5,000 KRW
+Exchange rate 0.0975
+Received amount NPR 29,250
+Receiver Sita Example

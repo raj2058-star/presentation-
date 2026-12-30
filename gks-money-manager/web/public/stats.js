@@ -101,5 +101,16 @@ function banks(list) {
   }
   return [...m.values()].sort((a, b) => (a.name === NONE) - (b.name === NONE) || b.in + b.out - a.in - a.out);
 }
-root.GKSStats = { TYPES, SCHOLARSHIP, SALARY, NONE, rows, filter, totals, group, cost, coverage, insights, breakdown, recipients, banks, monthsBetween, monday, add, daysIn, sum, ymOf, yearOf };
+// Every payment with the date it arrived and the month it was for. A payment without its own month counts for the month it arrived in.
+function arrivals(data) {
+  return [...data.inc.map(e => ({ k: 'inc', id: e.id, kind: e.kind, ym: e.forMonth || e.date.slice(0, 7), date: e.date, won: e.amount })), ...data.pay.map(e => ({ k: 'pay', id: e.id, job: e.job, kind: SALARY, ym: e.month, date: e.date, won: e.amount }))]
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.id < b.id ? -1 : 1));
+}
+// On which days of the month payments of one kind usually arrive.
+function payPattern(list) {
+  if (!list.length) return null;
+  const d = list.map(x => +x.date.slice(8)).sort((a, b) => a - b), n = d.length, last = list[n - 1];
+  return { n, first: d[0], latest: d[n - 1], middle: d[(n - 1) >> 1], last, gap: n > 1 ? Math.round((at(last.date) - at(list[n - 2].date)) / 864e5) : null };
+}
+root.GKSStats = { arrivals, payPattern, TYPES, SCHOLARSHIP, SALARY, NONE, rows, filter, totals, group, cost, coverage, insights, breakdown, recipients, banks, monthsBetween, monday, add, daysIn, sum, ymOf, yearOf };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -4,10 +4,11 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/cloud.js --bundle --minify --format=iife --target=chrome80,safari15,firefox80 --define:TEST=false --outfile=public/cloud.js",
-    "build:test": "esbuild src/cloud.js --bundle --format=iife --target=chrome80 --define:TEST=true --outfile=build/test/cloud.js && cp public/index.html public/pay.js public/stats.js public/pdf.js public/sw.js build/test/",
+    "build:test": "esbuild src/cloud.js --bundle --format=iife --target=chrome80 --define:TEST=true --outfile=build/test/cloud.js && cp -r public/index.html public/pay.js public/stats.js public/pdf.js public/brain.js public/library.js public/docs.js public/assistant.js public/sw.js public/app.webmanifest public/icon.png public/ai build/test/",
     "build:v5": "rm -rf build/v5 build/test/v5 && mkdir -p build/v5 build/test/v5 && git -C .. archive b0c0b5d web/src web/public | tar -x -C build/v5 && esbuild build/v5/web/src/cloud.js --bundle --format=iife --target=chrome80 --define:TEST=true --outfile=build/test/v5/cloud.js && cp build/v5/web/public/index.html build/v5/web/public/pay.js build/v5/web/public/sw.js build/test/v5/",
-    "test": "node --test test/merge.test.js test/pay.test.js test/stats.test.js && node test/job.test.js && node test/history.test.js",
-    "test:cloud": "firebase emulators:exec --config ../firebase.json --project demo-gks --only auth,firestore 'node test/rules.test.js && node test/linking.test.js && node test/devices.test.js && node test/update.test.js'"
+    "build:v6": "rm -rf build/v6 build/test/v6 && mkdir -p build/v6 build/test/v6 && git -C .. archive a7b1c7b web/src web/public | tar -x -C build/v6 && esbuild build/v6/web/src/cloud.js --bundle --format=iife --target=chrome80 --define:TEST=true --outfile=build/test/v6/cloud.js && cp build/v6/web/public/index.html build/v6/web/public/pay.js build/v6/web/public/stats.js build/v6/web/public/pdf.js build/v6/web/public/sw.js build/test/v6/",
+    "test": "node --test test/merge.test.js test/pay.test.js test/stats.test.js test/brain.test.js test/docs.test.js && node test/job.test.js && node test/history.test.js && node test/income.test.js && node test/assistant.test.js",
+    "test:cloud": "firebase emulators:exec --config ../firebase.json --project demo-gks --only auth,firestore 'node test/rules.test.js && node test/linking.test.js && node test/devices.test.js && node test/update.test.js && node test/update7.test.js'"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

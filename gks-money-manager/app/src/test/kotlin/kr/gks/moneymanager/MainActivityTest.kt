@@ -81,4 +81,77 @@ class MainActivityTest {
         shadowOf(activity).receiveResult(shadowOf(activity).nextStartedActivityForResult.intent, Activity.RESULT_CANCELED, null)
         assertNull(chosen)
     }
+
+    @Test
+    fun answersTheFileReaderFromTheAppOnly() {
+        fun request(url: String, main: Boolean = false) = object : WebResourceRequest {
+            override fun getUrl() = Uri.parse(url)
+            override fun isForMainFrame() = main
+            override fun isRedirect() = false
+            override fun hasGesture() = false
+            override fun getMethod() = "GET"
+            override fun getRequestHeaders() = emptyMap<String, String>()
+        }
+        val client = shadowOf(web).webViewClient
+        val site = "https://appassets.androidplatform.net/"
+        fun answer(name: String) = client.shouldInterceptRequest(web, request(site + name))!!
+        assertEquals(200, answer("ai/files.html").let { if (it.mimeType == "text/html") 200 else it.statusCode })
+        assertEquals("text/javascript", answer("ai/files/pdf.min.mjs").mimeType)
+        assertTrue(answer("ai/files/kor.traineddata.gz").data.readBytes().size > 1_000_000)
+        for (other in listOf("index.html", "ai/files/../../index.html", "ai/files/none.js", "x")) assertEquals(404, answer(other).statusCode)
+        assertNull(client.shouldInterceptRequest(web, request("https://example.com/ai/files.html")))
+        assertTrue(client.shouldOverrideUrlLoading(web, request(site + "ai/files.html", main = true)))
+        assertTrue(!client.shouldOverrideUrlLoading(web, request(site + "ai/files.html")))
+    }
+
+    @Test
+    fun microphoneIsAskedForOnlyWhenListening() {
+        assertNull(shadowOf(activity).lastRequestedPermission)
+        val local = shadowOf(web).getJavascriptInterface("GKSLocal") as kr.gks.moneymanager.ai.LocalAi
+        local.call("c1", "listen", "{\"lang\":\"en\"}")
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(listOf(android.Manifest.permission.RECORD_AUDIO), shadowOf(activity).lastRequestedPermission.requestedPermissions.toList())
+        activity.onRequestPermissionsResult(shadowOf(activity).lastRequestedPermission.requestCode, emptyArray(), intArrayOf(-1))
+        shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(shadowOf(web).lastEvaluatedJavascript.contains("'error'"))
+    }
+
+    @Test
+    fun listeningEndsAfterTheSpeakerIsSilent() {
+        fun run(sound: List<Double>): Pair<Int, Boolean> {
+            val end = kr.gks.moneymanager.ai.SpeechEnd()
+            val n = sound.indexOfFirst { end.finished(it) }
+            return n to end.spoke
+        }
+        val quiet = List(400) { 40.0 }
+        assertEquals(79 to false, run(quiet))
+        assertEquals(33 to true, run(List(10) { 40.0 } + List(5) { 3000.0 } + List(6) { 60.0 } + List(5) { 2500.0 } + List(20) { 50.0 }).let { it.first - 5 to it.second })
+        assertEquals(279 to true, run(List(5) { 40.0 } + List(400) { 3000.0 }))
+        assertEquals(false, run(List(400) { 900.0 }).second)
+    }
+
+    @Test
+    fun aDownloadIsKeptOnlyWhenItsChecksumIsRight() {
+        val folder = java.nio.file.Files.createTempDirectory("pack").toFile()
+        val archive = java.io.File(folder, "a.tar.bz2")
+        org.apache.commons.compress.archivers.tar.TarArchiveOutputStream(
+            org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream(archive.outputStream()),
+        ).use { tar ->
+            for (name in listOf("top/model.onnx", "top/sub/data", "top/skip.wav")) {
+                val body = name.toByteArray()
+                tar.putArchiveEntry(org.apache.commons.compress.archivers.tar.TarArchiveEntry(name).apply { size = body.size.toLong() })
+                tar.write(body)
+                tar.closeArchiveEntry()
+            }
+        }
+        val tools = kr.gks.moneymanager.ai.Downloads({ false }) { _, _ -> }
+        tools.unpack(archive, java.io.File(folder, "out")) { !it.endsWith(".wav") }
+        assertEquals("top/sub/data", java.io.File(folder, "out/sub/data").readText())
+        assertTrue(java.io.File(folder, "out/model.onnx").exists() && !java.io.File(folder, "out/skip.wav").exists())
+
+        val target = java.io.File(folder, "m.gguf")
+        java.io.File(folder, "m.gguf.part").writeText("GGUF damaged")
+        val problem = runCatching { tools.fetch("https://127.0.0.1:1/x", null, "0".repeat(64), 12, target) }.exceptionOrNull()
+        assertTrue(problem!!.message!!.contains("damaged") && !target.exists() && !java.io.File(folder, "m.gguf.part").exists())
+    }
 }

@@ -1,0 +1,5 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Local AI model</title>
+<!-- Runs the AI model inside this browser. It may only contact the site that model files are downloaded from, and a model server on this same computer if you set one up. Questions and records are never sent. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' blob: https://huggingface.co https://*.huggingface.co https://*.hf.co http://127.0.0.1:* http://localhost:*; style-src 'unsafe-inline'">
+</head><body><script type="module" src="llm.js"></script></body></html>
