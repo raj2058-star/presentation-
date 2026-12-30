@@ -90,7 +90,9 @@ function stamp() {
   persist();
   return list;
 }
-const createdAt = path => MERGED.includes(col(path)) ? 0 : Number((/^\d{13}(?=-)/.exec(path.slice(path.indexOf('/') + 1)) || [0])[0]);
+// Income that was received is one record per payment (income/r-...), beside the monthly plans in the same collection.
+const isRecord = path => !MERGED.includes(col(path)) || path.startsWith('income/r-');
+const createdAt = path => !isRecord(path) ? 0 : Number((/^\d{13}(?=-)/.exec(path.slice(path.indexOf('/') + 1).replace(/^r-/, '')) || [0])[0]);
 
 /* ---------- sending ---------- */
 // Job records go last and apart: if the published security rules are older than the app, everything else still syncs.
@@ -239,7 +241,7 @@ async function connect() {
     const cloud = await readAll();
     const local = App.docs(), empty = !Object.keys(cloud).length;
     const own = ownDocs();
-    linkInfo = { cloud, empty, records: App.count(local), cloudRecords: Object.keys(cloud).filter(p => !MERGED.includes(col(p)) && !cloud[p].deleted).length, copies: Object.keys(findCopies(own, cloud)).length, own };
+    linkInfo = { cloud, empty, records: App.count(local), cloudRecords: Object.keys(cloud).filter(p => isRecord(p) && !cloud[p].deleted).length, copies: Object.keys(findCopies(own, cloud)).length, own };
     if (!Object.keys(own).length) return link(true);
     phase = 'link'; changed();
   } catch (e) {
@@ -370,7 +372,7 @@ window.GKSCloud = {
     const n = state && phase === 'ready' ? waiting().length : 0;
     const connected = phase === 'ready', s = { phase, email: user && user.email, project: config && config.projectId, native: !!native, waiting: n, error, link: linkInfo && { ...linkInfo, cloud: null, own: null },
       lastSync: state && state.lastSync, lastBackup: state && state.lastBackup, snapshotAt: state && state.snapshotAt, device: deviceName, hasSetupCode: !!(config && config.clientId),
-      total: state ? Object.keys(state.base).filter(p => !state.base[p].d && !MERGED.includes(col(p))).length : 0 };
+      total: state ? Object.keys(state.base).filter(p => !state.base[p].d && isRecord(p)).length : 0 };
     s.key = error ? 'error' : phase === 'link' ? 'required' : !connected ? (phase === 'connecting' || phase === 'starting' ? (online ? 'syncing' : 'offline') : 'required')
       : !online || !navigator.onLine ? 'offline' : busy || n || live.size < COLLECTIONS.length ? 'syncing' : 'synced';
     s.label = { error: 'Synchronization error', required: 'Backup required', offline: 'Offline', syncing: 'Synchronizing', synced: 'Synced' }[s.key];

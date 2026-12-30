@@ -9,6 +9,8 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 |---|---|
 | `web/public/` | The whole app. The Android app and the website use the same files. `cloud.js` is generated. |
 | `web/public/pay.js` | Every pay and 주휴수당 calculation, without screens or storage |
+| `web/public/stats.js` | Every analytics calculation, without screens or storage |
+| `web/public/pdf.js` | Writes the PDF report on the device |
 | `web/src/` | Source of `cloud.js`: `cloud.js` (account and sync), `merge.js` (conflict rules) |
 | `app/` | Kotlin Android app: a WebView plus Google sign-in and file saving |
 | `firestore.rules` | Who may read and write what |
@@ -17,8 +19,9 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 ```bash
 ./gradlew assembleDebug testDebugUnitTest      # Android app
 cd web && npm install && npm run build         # after changing web/src
-npm test                                       # conflict rules, pay rules, job screens
-npm run build:test && npm run test:cloud       # security rules and several devices, on Firebase emulators
+npm test                                       # conflict, pay and analytics rules, job and history screens
+npm run build:test && npm run build:v5         # test pages, including version 5 from the git history
+npm run test:cloud                             # security rules, several devices, version 5 beside version 6
 ```
 `test:cloud` needs Java 21 and Playwright. `assembleEmulatorTest` builds a separate test app that talks to the emulators.
 To make updates that install over the existing app, put `release.jks` and `password.txt` in `signing/`. Never commit them.
@@ -28,7 +31,7 @@ Everything is under `users/{uid}`, and only the account named in `app/owner` can
 
 | Collection | One document per |
 |---|---|
-| `income`, `budgets` | month |
+| `income`, `budgets` | month (`2027-03`), and in `income` also one per payment received (`r-…`) |
 | `transactions`, `savingsContributions`, `remittances`, `reimbursements`, `ownTransfers` | record |
 | `savingsGoals`, `bankAccounts`, `expenseCategories`, `settings` | goal, bank, category, group of settings |
 | `employment`, `wageHistory` | workplace, wage and contract terms by start date |
@@ -44,6 +47,17 @@ Everything is under `users/{uid}`, and only the account named in `app/owner` can
 - With five or more employees, 50% is added for hours beyond 8 a day, 40 a week or the agreed hours, and for 22:00 to 06:00. Pay for working on a holiday is not calculated; enter it as an allowance.
 - Months use real dates. 주휴수당 and allowances count once, in the period that contains the Sunday of the week.
 - A forecast is never income. A confirmed salary replaces the typed job income of the month it was paid in, and keeps its calculation.
+
+## History and analytics
+- Records can have any date. 2027 is the first year with a plan (income, budgets, goals). Earlier years hold records only, and later years start with an empty plan.
+- Savings from before 2027 are not added to the current savings total, because "Saved before" already covers them.
+- A record keeps its transaction date, the day it was entered (`created`), the day it was last changed (`edited`) and, if the date was edited, the first one (`firstDate`). Older records take the entry day from their id.
+- Confirmed income is recorded income plus confirmed salaries. Typed plan amounts and expected salaries are shown apart and never added.
+- Own transfers and savings are never income, expenses or remittances. K-Pass money back is a reimbursement, not income.
+- Averages use only months that have records. Months without records are named as incomplete.
+- Recipients are never combined unless "All recipients together" is chosen, and amounts in different currencies are never added.
+- Bank totals are totals of records, not balances.
+- Version 5 ignores records from other years and never deletes them, so devices can be updated one at a time.
 
 ## How sync works
 - The copy on the device is what the screens use, so everything works offline. Whatever differs from the last cloud version seen is a waiting change.

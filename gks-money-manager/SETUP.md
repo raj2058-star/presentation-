@@ -46,16 +46,21 @@ It ends with **Deploy complete!** and your web address, `https://YOUR-PROJECT-ID
 | The free daily limit was reached | Nothing is lost. Waiting changes are sent the next day. |
 
 ## Update to a newer version
-Update the web app **before** the phone and tablet, because this also publishes the security rules the new version needs.
+Your Firebase project, link and sign-in stay the same. You do not connect anything again.
 
-1. Open <https://shell.cloud.google.com> with the account that owns the project.
-2. Paste these lines, with your own project ID:
+1. In the app, open **Settings** and make a cloud backup.
+2. **Phone and tablet:** install the new APK over the old app. Do not uninstall the old one.
+3. **Web app:** open <https://shell.cloud.google.com> with the account that owns the project and paste these lines, with your own project ID:
 
 ```bash
 cd ~/gks && git pull && cd gks-money-manager
-npx -y firebase-tools@14 deploy --project YOUR-PROJECT-ID
+npx -y firebase-tools@14 deploy --only hosting --project YOUR-PROJECT-ID
 ```
 
-3. If it asks you to log in, run `npx -y firebase-tools@14 login --no-localhost` first.
 4. After **Deploy complete!**, reload the web app twice.
-5. Install the new APK over the old app on the phone and the tablet. Do not uninstall the old one.
+
+`--only hosting` replaces the web page only. Version 6 needs no new security rules. When a later version does, its notes will say so.
+
+If it asks you to log in, run `npx -y firebase-tools@14 login --no-localhost` first. If the folder is not there, use the folder you published from last time.
+
+Update every device. A device on version 5 keeps working, but it does not show records from other years.

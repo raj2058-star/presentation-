@@ -4,7 +4,7 @@
 'use strict';
 const DAY = 864e5, WEEK40 = 2400, FULL = 480;
 // Legal hourly minimum by year (Ministry of Employment and Labor notices).
-const MINIMUM = { 2026: 10320, 2027: 10700 };
+const MINIMUM = { 2024: 9860, 2025: 10030, 2026: 10320, 2027: 10700 };
 const at = d => Date.parse(d + 'T00:00:00Z');
 const add = (d, n) => new Date(at(d) + n * DAY).toISOString().slice(0, 10);
 const dow = d => new Date(at(d)).getUTCDay();

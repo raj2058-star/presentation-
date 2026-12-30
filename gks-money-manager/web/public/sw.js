@@ -1,5 +1,5 @@
 // Lets the web app open without internet. Always prefers the newest version when online. Financial data is never cached here.
-const CACHE = 'gks-app-2', FILES = ['./', 'pay.js', 'cloud.js'];
+const CACHE = 'gks-app-3', FILES = ['./', 'pay.js', 'stats.js', 'pdf.js', 'cloud.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
