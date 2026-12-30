@@ -63,4 +63,6 @@ npx -y firebase-tools@14 deploy --only hosting --project YOUR-PROJECT-ID
 
 If it asks you to log in, run `npx -y firebase-tools@14 login --no-localhost` first. If the folder is not there, use the folder you published from last time.
 
-Update every device. A device on version 5 keeps working, but it does not show records from other years.
+Update every device. A device on version 5 keeps working, but it does not show records from other years. Devices on version 6 and 7 work side by side.
+
+Version 7 adds the [offline assistant](ASSISTANT.md). The APK is about 60 MB, because it contains the AI and voice engines and the file reader.

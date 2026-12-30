@@ -52,6 +52,14 @@ In a browser, only voices and recognition that work inside the computer are used
 - Offline, the assistant cannot know today's exchange rates, prices or news.
 - Adding, deleting and budget changes always wait for your confirmation. So does importing from a file.
 
+## What each device needs
+| Device | Works |
+|---|---|
+| Android 8 or newer | Records, calculator, library, voice and AI models. Memory decides which model fits |
+| Android with a WebView from 2022 or newer (version 97) | Also PDF, JPG and PNG files. Update "Android System WebView" in the Play Store if the app says it is too old |
+| Windows, Mac, Linux or Chromebook with Chrome or Edge | Everything except downloadable voice packs. The computer's own offline voices are used |
+| Firefox, Safari, iPhone | Records, calculator, library and files should work. AI models are not tested there |
+
 ## Where things are kept
 Chats, models and voices stay on the device. They are not in backups or cloud sync. **Log out and remove records from this device** also clears the chat.
 
