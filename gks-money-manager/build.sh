@@ -6,8 +6,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION_CODE=1
-VERSION_NAME=1.0
+VERSION_CODE=2
+VERSION_NAME=2.0
 PLATFORM=/usr/lib/android-sdk/platforms/android-23/android.jar
 APK=GKS-Money-Manager-2027.apk
 

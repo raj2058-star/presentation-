@@ -6,20 +6,91 @@
 <meta name="theme-color" content="#142a45">
 <title>GKS Money Manager 2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#26374b;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:900px;margin:auto;min-height:100vh}.hero{background:#142a45;color:white;padding:22px 18px;border-radius:0 0 18px 18px}.muted{color:#8290a1;font-size:12px}.hero .muted{color:#b8c7da}.big{font-size:32px;font-weight:800;letter-spacing:-1px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.heroBox{background:#ffffff18;border-radius:10px;padding:10px;margin-top:15px}.nav{display:flex;gap:5px;overflow:auto;padding:9px;background:#fff;border-bottom:1px solid #e5eaf0;position:sticky;top:0;z-index:3}.nav button{white-space:nowrap;border:0;padding:10px 13px;border-radius:9px;background:white;color:#64748b;font-size:12px}.nav button.active{background:#17365d;color:white}.main{padding:14px}.panel{background:white;border:1px solid #e7ebf0;border-radius:14px;padding:14px;margin-bottom:12px}.title{font-size:19px;font-weight:800;margin-bottom:4px}.field{width:100%;border:1px solid #dce3eb;border-radius:9px;padding:10px;background:white;color:#26374b;margin-top:5px}.label{display:block;font-size:12px;font-weight:650;color:#526174;margin-bottom:10px}.btn{border:0;padding:11px 14px;border-radius:9px;background:#17365d;color:white;font-size:12px;font-weight:700;cursor:pointer}.soft{background:#edf3f8;color:#17365d}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eef1f4;font-size:12px}.tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#e9f3ee;color:#16835b}.line{height:7px;background:#e9eef3;border-radius:8px;overflow:hidden}.line span{display:block;height:100%;background:#239b72;border-radius:8px}.hide{display:none!important}.pill{font-size:10px;border-radius:20px;background:#edf3f8;padding:4px 8px;color:#365b7e}input[type=checkbox]{accent-color:#16835b;width:16px;height:16px}.small{font-size:11px}.danger{background:#fff0ef;color:#b94a48;border:0;padding:5px 8px;border-radius:6px}.footer{text-align:center;color:#98a3b1;font-size:10px;padding:15px}@media(min-width:700px){.main{padding:20px}.panel{padding:18px}.hero{padding:28px}.nav{border-radius:0 0 12px 12px}}
+:root{--navy:#142a45;--ink:#26374b;--mut:#64748b;--line:#e5eaf0;--save:#16835b;--nepal:#2f78c4;--spend:#b0721a;--bad:#b3322f;--track:#e9eef3}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;font-size:14px;line-height:1.45}
+.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:84px}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hero{background:var(--navy);color:#fff;padding:16px 18px 18px;border-radius:0 0 18px 18px}
+.hero small,.hero .muted{color:#b8c7da}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.brand{font-weight:800;font-size:16px}
+.step{display:flex;align-items:center;background:#ffffff18;border-radius:10px}
+.step button{border:0;background:none;color:#fff;width:40px;height:40px;font-size:20px}
+.step button:disabled{opacity:.3}
+.step b{min-width:84px;text-align:center;font-size:13px}
+.big{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1.2}
+.main{padding:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h1{font-size:20px;margin:2px 0 2px}
+h2{font-size:15px;margin:0 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--mut);font-size:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two>*{min-width:0}
+.field{width:100%;border:1px solid #cfd8e2;border-radius:9px;padding:10px;min-height:44px;background:#fff;color:var(--ink);margin-top:4px}
+.label{display:block;font-size:12px;font-weight:650;color:#526174;margin-bottom:10px}
+.btn{border:0;padding:11px 14px;min-height:44px;border-radius:9px;background:#17365d;color:#fff;font-size:13px;font-weight:700}
+.btn.wide{width:100%}
+.btn.soft{background:#edf3f8;color:#17365d}
+.btn.green{background:var(--save)}.btn.blue{background:#296bb0}
+.link{border:0;background:none;color:#a33d3b;font-size:12px;padding:8px 0 8px 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eef1f4}
+.row:last-child{border-bottom:0}
+.row>*{min-width:0;overflow-wrap:anywhere}
+.right{text-align:right;flex-shrink:0}
+.meter{position:relative;height:8px;background:var(--track);border-radius:8px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;border-radius:8px}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.tag{font-size:11px;font-weight:700;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.ok{background:#e6f3ed;color:#0f6a48}.near{background:#fdf1d8;color:#7c4d00}.over{background:#fde9e8;color:#a12a27}
+.alert{border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.alert .btn{flex-shrink:0;background:#fff;color:var(--ink);border:1px solid #cfd8e2}
+.info{background:#e9f1fa;color:#1d4f82}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:12px;color:var(--mut);font-weight:600}
+th,td{padding:9px 4px;text-align:right;border-bottom:1px solid #eef1f4}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+tr.total td{font-weight:800;border-bottom:0;border-top:2px solid #d5dde6}
+.scroll{overflow-x:auto}
+.scroll td,.scroll th{white-space:nowrap;font-size:11px;padding:9px 2px}
+.cols{display:flex;align-items:flex-end;gap:2px;height:128px;margin-top:8px}
+.cols button{flex:1;min-width:0;height:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:10px;color:var(--mut)}
+.cols .plot{position:relative;width:100%;flex:1}
+.cols .plot i{position:absolute;bottom:0;left:22%;right:22%;border-radius:4px 4px 0 0}
+.cols .plot u{position:absolute;left:8%;right:8%;height:2px;background:#5b6b7e}
+.cols .sel{font-weight:800;color:var(--ink)}
+.cols .sel .plot{background:#f0f4f8;border-radius:6px 6px 0 0}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:5}
+.tabs div{max-width:760px;margin:auto;display:flex}
+.tabs button{flex:1;border:0;background:none;padding:8px 0 9px;color:var(--mut);font-size:11px;font-weight:600}
+.tabs svg{display:block;margin:0 auto 2px;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs .active{color:#17365d;font-weight:800}
+.menu{display:block;width:100%;text-align:left;border:1px solid var(--line)}
+.menu b{display:block;font-size:15px}
+.hide{display:none!important}
+input[type=checkbox]{accent-color:var(--save);width:18px;height:18px;flex-shrink:0}
+.open{border:0;background:none;padding:4px 0;width:100%;text-align:left;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+#toast{position:fixed;left:14px;right:14px;bottom:84px;max-width:520px;margin:auto;padding:13px 15px;border-radius:12px;background:#1d2c3d;color:#fff;z-index:9;box-shadow:0 6px 24px #0004}
+#toast.over{background:#a12a27;color:#fff}#toast.near{background:#7c4d00;color:#fff}
+:focus-visible{outline:3px solid #6aa5e0;outline-offset:1px}
 </style>
 </head>
 <body>
-<div class="app" id="app">
-<header class="hero"><div class="muted" style="letter-spacing:2px">YOUR PERSONAL FINANCE SPACE</div><div style="font-size:23px;font-weight:800;margin:5px 0 20px">GKS Money Manager 2027 ◈</div><div class="muted">TOTAL MONTHLY INCOME</div><div class="big" id="heroIncome">₩2,200,000</div><div class="twocol"><div class="heroBox"><div class="muted">GKS scholarship</div><b id="heroGks">₩1,200,000</b></div><div class="heroBox"><div class="muted">Job income</div><b id="heroJob">₩1,000,000</b></div></div></header>
-<nav class="nav" id="nav"></nav><main class="main" id="view"></main><div class="footer">GKS MONEY MANAGER · 2027 · Manual financial tracking · Data stored only on this phone</div>
-</div>
+<div class="app"><header class="hero" id="hero"></header><main class="main" id="view"></main></div>
+<nav class="tabs" aria-label="Main"><div id="tabs"></div></nav>
+<div id="toast" class="hide" role="status" aria-live="polite"></div>
 <script>
 (()=>{
-const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const banks=['iM Bank','Shinhan Bank','KakaoBank','KakaoPay','Cash'];
+'use strict';
+const STORE='gks-money-2027';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const BANKS=['iM Bank','Shinhan Bank','KakaoBank','KakaoPay','Cash'];
+const SERVICES=['GME Remittance','Hanpass','SentBe','E9pay','iM Bank','Shinhan Bank','KakaoBank'];
+const NEAR=0.8; // warn from 80% of a budget
 const cats={
-'Housing & utilities':{'Housing':['Monthly rent','Dormitory fee','Housing deposit savings','Moving expenses','Temporary accommodation','Maintenance fee','Contract fees'],'Utilities':['Electricity','Gas','Water','Heating','Internet','Boiler maintenance']},
+'Housing & utilities':{'Housing':['Monthly rent','Dormitory fee','Moving expenses','Temporary accommodation','Maintenance fee','Contract fees'],'Utilities':['Electricity','Gas','Water','Heating','Internet','Boiler maintenance']},
 'Food & groceries':{'Groceries':['Rice','Eggs','Milk','Soy milk','Yogurt','Tofu','Soy chunks','Vegetables','Fruits','Potatoes','Bread','Oats','Peanut butter','Nuts','Cooking oil','Seasonings','Noodles','Frozen food','Snacks','Water','Coffee','Tea'],'Meals outside':['University cafeteria','Restaurant','Takeout','Food delivery','Convenience store','Cafe','Bakery','Meals with friends']},
 'Transportation':{'Public transport':['Bus','Subway','K-Pass top-up','Taxi','KTX','Intercity bus','Airport transport','Bike rental','Bicycle repair','Parking'],'Travel':['Domestic travel','Flight to Nepal','Baggage','Travel insurance','Accommodation','Travel SIM','Sightseeing']},
 'Communication & digital':{'Telecom':['Mobile phone bill','Mobile data','SIM/eSIM','Device installment','Phone repair'],'Subscriptions':['Cloud storage','AI subscription','Music streaming','Video streaming','Architecture software','Adobe','App purchases','Online courses','Other subscriptions']},
@@ -27,56 +98,394 @@ const cats={
 'Personal care & household':{'Hygiene':['Toothpaste','Toothbrush','Dental floss','Shampoo','Conditioner','Body wash','Soap','Face cleanser','Moisturizer','Sunscreen','Deodorant','Haircut','Hair products','Shaving supplies','Tissues','Wet wipes','Toilet paper','Cotton pads','Personal grooming'],'Laundry & cleaning':['Laundry detergent','Fabric softener','Laundry clips','Dishwashing liquid','Sponges','Cleaning spray','Floor cleaner','Toilet cleaner','Trash bags','Recycling bags','Paper towels','Room deodorizer','Cleaning tools']},
 'Health & fitness':{'Medical':['National health insurance','Hospital','Dental visit','Prescription medicine','OTC medicine','Physiotherapy','Medical supplies','Eye check','Glasses','Vaccination','Health checkup'],'Fitness':['Gym membership','Sports club','Workout clothes','Protein powder','Vitamins','Supplements','Fitness accessories']},
 'Personal & lifestyle':{'Shopping':['Clothing','Shoes','Bags','Seasonal clothing','Umbrella','Bedding','Electronics','Gifts','Birthdays','Personal shopping'],'Hobbies & social':['Guitar strings','Guitar accessories','Music activities','Art supplies','Books','Movies','Study cafe','Social activities','Dates','Games']},
-'Foreign student & administration':{'Immigration & documents':['Visa extension','ARC fee','Passport renewal','Document printing','Document translation','Notarization','Certificate issuance','Document photos','Postal fees','University administration','Bank card replacement'],'International & family':['Family remittance to Nepal','Transfer fees','Currency exchange','Nepal phone support','Emergency flight fund','Family gifts']},
-'Financial planning':{'Savings':['Emergency fund','Long-term savings','Short-term savings','Annual expenses reserve','Technology reserve','Travel reserve','Architecture reserve','Unexpected expense reserve']},
-'Financial obligations':{'Obligations':['Debt repayment','Tax deductions','Scholarship repayment reserve','Late fees','Bank fees','ATM fees','Other obligations']},
+'Foreign student & administration':{'Immigration & documents':['Visa extension','ARC fee','Passport renewal','Document printing','Document translation','Notarization','Certificate issuance','Document photos','Postal fees','University administration','Bank card replacement'],'International & family':['Currency exchange','Nepal phone support','Family gifts']},
+'Financial obligations':{'Obligations':['Debt repayment','Tax deductions','Late fees','Bank fees','ATM fees','Other obligations']},
 'Miscellaneous':{'Small purchases':['Vending machine','Coin laundry','Parcel fees','Stationery','Cash purchases','Lost or damaged items','Donations','Tips','Other expenses']}
 };
-const defaultPct={'Housing & utilities':25,'Food & groceries':18,'Transportation':5,'Communication & digital':4,'Architecture & education':10,'Personal care & household':5,'Health & fitness':5,'Personal & lifestyle':5,'Foreign student & administration':5,'Financial planning':13,'Financial obligations':3,'Miscellaneous':2};
-const fresh=()=>({income:{gks:1200000,job:1000000,other:0},pct:{...defaultPct},items:{},tx:[],limits:{},goals:[{name:'Emergency fund',target:1000000,saved:0},{name:'Travel to Nepal',target:500000,saved:0},{name:'Long-term savings',target:2000000,saved:0}],month:0});
-let data;try{data=JSON.parse(localStorage.getItem('gks-money-2027'))||fresh()}catch(e){data=fresh()}
-let page='Dashboard',catOpen='',month=data.month||0;
-const save=()=>{try{localStorage.setItem('gks-money-2027',JSON.stringify(data))}catch(e){alert('Browser storage is unavailable. Export your transactions regularly.')}};
-const money=n=>'₩'+Math.round(Number(n)||0).toLocaleString('en-US');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const allItems=()=>Object.entries(cats).flatMap(([c,subs])=>Object.entries(subs).flatMap(([sub,items])=>items.map(item=>({c,sub,item}))));
-const key=x=>x.c+'|'+x.sub+'|'+x.item;
-const itemState=x=>data.items[key(x)]||(data.items[key(x)]={on:false,weight:1,bank:x.c.includes('Housing')||x.c.includes('Health')||x.c.includes('Foreign')||x.c.includes('Communication')||x.c.includes('Financial obligations')?'iM Bank':x.c.includes('Architecture')?'Shinhan Bank':x.c.includes('Financial planning')?'KakaoBank':'KakaoPay'});
-const income=()=>Number(data.income.gks||0)+Number(data.income.job||0)+Number(data.income.other||0);
-const defaultDate=()=>{let d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFullYear()===2027&&d.getMonth()===month?`2027-${p(month+1)}-${p(d.getDate())}`:`2027-${p(month+1)}-01`};
-const byCat=c=>data.tx.filter(t=>t.month===month&&t.category===c).reduce((a,t)=>a+Number(t.amount||0),0);
-const totalSpent=()=>data.tx.filter(t=>t.month===month).reduce((a,t)=>a+Number(t.amount||0),0);
-function field(label,id,val,type='number'){return `<label class="label">${label}<input class="field" id="${id}" type="${type}" value="${esc(val)}" ${type==='number'?'min="0"':''}></label>`}
-function select(label,id,opts,val){return `<label class="label">${label}<select class="field" id="${id}">${opts.map(o=>`<option ${o===val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
-function card(label,value,sub=''){return `<div class="panel"><div class="muted">${label}</div><div style="font-size:21px;font-weight:800;margin:5px 0">${value}</div><div class="muted">${sub}</div></div>`}
-function dashboard(){let spent=totalSpent(),inc=income();return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div class="title">Overview</div><div class="muted">${months[month]} 2027 financial snapshot</div></div><select class="field" style="width:auto" id="dashMonth">${months.map((m,i)=>`<option value="${i}" ${i===month?'selected':''}>${m}</option>`).join('')}</select></div><div class="twocol">${card('Total income',money(inc),'Scholarship + job + other')}${card('Actual expenses',money(spent),'Recorded transactions')}${card('Remaining cash',money(inc-spent),'Income less recorded expenses')}${card('Savings recorded',money(byCat('Financial planning')),'Savings-category transactions')}</div><div class="panel"><b>Income composition</b><div class="row"><span>GKS Scholarship</span><b>${money(data.income.gks)}</b></div><div class="line"><span style="width:${inc?data.income.gks/inc*100:0}%"></span></div><div class="row"><span>Part-time salary</span><b>${money(data.income.job)}</b></div><div class="line"><span style="width:${inc?data.income.job/inc*100:0}%;background:#5595ce"></span></div></div><div class="panel"><b>Spending by category</b>${Object.keys(cats).map(c=>`<div style="margin-top:12px"><div class="row"><span>${esc(c)}</span><b>${money(byCat(c))}</b></div><div class="line"><span style="width:${Math.min(100,byCat(c)/Math.max(1,inc)*100)}%"></span></div></div>`).join('')}</div><div class="panel"><b>Quick actions</b><div class="twocol" style="margin-top:12px"><button class="btn" data-page="Transactions">＋ Add expense</button><button class="btn soft" data-page="Income">Edit income</button><button class="btn soft" data-page="Expenses">Choose expenses</button><button class="btn soft" data-page="Accounts">Bank setup</button></div></div>`}
-function incomePage(){return `<div class="title">Income management</div><p class="muted">Enter actual income received. Your dashboard updates automatically.</p><div class="panel">${field('GKS scholarship (₩)','gks',data.income.gks)}${field('Part-time job salary (₩)','job',data.income.job)}${field('Other income (₩)','other',data.income.other)}<div style="background:#edf5f1;border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b" id="incomePreview">${money(income())}</b></div><button class="btn" id="saveIncome" style="width:100%">Save income</button></div><div class="panel"><b>Allocation percentages</b><p class="muted">Edit how your total income is divided. Aim for 100%.</p>${Object.keys(cats).map(c=>`<div class="row"><span>${esc(c)}</span><label><input class="pct" data-cat="${esc(c)}" type="number" min="0" max="100" value="${data.pct[c]}" style="width:55px;padding:7px;border:1px solid #dce3eb;border-radius:7px"> %</label></div>`).join('')}<div class="row"><b>Total allocation</b><b id="pctTotal">${Object.values(data.pct).reduce((a,b)=>a+b,0)}%</b></div><button class="btn" id="savePct" style="width:100%">Save allocation</button></div>`}
-function expensesPage(){return `<div class="title">Expense library</div><p class="muted">Activate the expense options you want to track. Unselected options remain available.</p><div class="panel"><b>${allItems().filter(x=>itemState(x).on).length} selected items</b><input id="searchExpense" class="field" placeholder="Search rent, acrylic, groceries..."></div><div id="expenseList">${Object.entries(cats).map(([c,subs])=>`<div class="panel"><button data-catopen="${esc(c)}" style="border:0;background:none;padding:0;width:100%;text-align:left;font-weight:750;display:flex;justify-content:space-between">${esc(c)} <span>${allItems().filter(x=>x.c===c&&itemState(x).on).length} selected　⌄</span></button><div class="${catOpen===c?'':'hide'}" data-sublist="${esc(c)}">${Object.entries(subs).map(([sub,items])=>`<div style="font-size:11px;font-weight:750;color:#8290a1;margin-top:13px">${esc(sub)}</div>${items.map(item=>{let x={c,sub,item},s=itemState(x);return `<div class="row expense-row" data-search="${esc((c+' '+sub+' '+item).toLowerCase())}"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" class="toggleExpense" data-key="${esc(key(x))}" ${s.on?'checked':''}>${esc(item)}</label><span class="muted">${esc(s.bank)}</span></div>`}).join('')}`).join('')}</div></div>`).join('')}</div>`}
-function txPage(){return `<div class="title">Record a transaction</div><p class="muted">Record each purchase once. Choose its category and payment account.</p><div class="panel">${field('Date','txDate',defaultDate(),'date')}${select('Category','txCat',Object.keys(cats),Object.keys(cats)[0])}<label class="label">Expense item<select class="field" id="txItem"></select></label>${field('Amount (₩)','txAmount','')} ${select('Paid from','txBank',banks,'KakaoPay')}<label class="label"><input type="checkbox" id="txEssential" checked> Essential expense</label>${field('Note (optional)','txNote','','text')}<button class="btn" id="addTx" style="width:100%">＋ Save transaction</button></div><div class="panel"><b>Transactions · ${months[month]}</b>${data.tx.filter(t=>t.month===month).slice().reverse().map(t=>`<div class="row"><div><b>${esc(t.item)}</b><div class="muted">${esc(t.date)} · ${esc(t.bank)}</div></div><div style="text-align:right"><b>${money(t.amount)}</b><br><button class="danger" data-delete="${t.id}">Delete</button></div></div>`).join('')||'<p class="muted">No transactions recorded this month.</p>'}</div>`}
-function accountsPage(){return `<div class="title">Bank & wallet manager</div><p class="muted">Enter your verified personal limits, not estimated limits.</p>${banks.slice(0,4).map((b,i)=>`<div class="panel"><b>${b}</b> <span class="pill">${['Scholarship hub','Salary account','Savings vault','Daily wallet'][i]}</span><p class="muted">${['Receive GKS; rent, utilities, insurance and larger planned transfers.','Receive job salary; direct architecture and work purchases.','Emergency savings and reserves. Verify account restrictions.','Small merchant and online payments. Check linked funding source.'][i]}</p>${field('One-time transfer limit (₩)','lim'+i,data.limits[b]?.once??'')}${field('Daily transfer limit (₩)','day'+i,data.limits[b]?.daily??'')}${field('Verified date','date'+i,data.limits[b]?.date||'','date')}</div>`).join('')}<button class="btn" id="saveLimits" style="width:100%">Save bank limits</button><div class="panel"><b>Recommended money flow</b><p class="muted" style="line-height:2">GKS → iM Bank<br>Job salary → Shinhan<br>Emergency reserves → KakaoBank<br>Small daily payments → KakaoPay</p><p class="muted">KakaoPay may draw from a linked card, bank account or wallet balance. Record the actual funding source to avoid double counting.</p></div>`}
-function savingsPage(){return `<div class="title">Savings goals</div><p class="muted">Build your reserves one month at a time.</p>${data.goals.map((g,i)=>`<div class="panel"><div style="display:flex;justify-content:space-between"><b>${esc(g.name)}</b><span class="pill">${Math.min(100,g.target?g.saved/g.target*100:0).toFixed(0)}%</span></div><div style="font-size:21px;font-weight:800;margin:8px 0">${money(g.saved)} <span class="muted">/ ${money(g.target)}</span></div><div class="line"><span style="width:${Math.min(100,g.target?g.saved/g.target*100:0)}%"></span></div><div class="twocol" style="margin-top:12px">${field('Target (₩)','goalT'+i,g.target)}${field('Saved (₩)','goalS'+i,g.saved)}</div><button class="btn soft" data-goal="${i}">Update goal</button></div>`).join('')}<div class="panel"><b>Add a savings goal</b><input id="newGoal" class="field" placeholder="e.g. Laptop replacement"><input id="newTarget" class="field" type="number" placeholder="Target amount in KRW"><button class="btn" id="addGoal" style="width:100%;margin-top:10px">Add goal</button></div>`}
-function reportsPage(){let vals=months.map((m,i)=>data.tx.filter(t=>t.month===i).reduce((s,t)=>s+Number(t.amount),0)),max=Math.max(1,...vals);return `<div class="title">Financial reports</div><p class="muted">Annual overview from your recorded transactions.</p><div class="panel"><b>Monthly spending</b>${months.map((m,i)=>`<div class="row"><span>${m}</span><div style="display:flex;align-items:center;gap:8px"><div class="line" style="width:65px"><span style="width:${vals[i]/max*100}%"></span></div><b>${money(vals[i])}</b></div></div>`).join('')}</div><div class="panel"><b>Year totals</b><div class="row"><span>Expected income for 12 months</span><b>${money(income()*12)}</b></div><div class="row"><span>Recorded expenses</span><b>${money(data.tx.reduce((s,t)=>s+Number(t.amount),0))}</b></div><div class="row"><span>Transactions</span><b>${data.tx.length}</b></div></div><button class="btn" id="exportCsv" style="width:100%">Export transactions (CSV)</button><button class="btn soft" id="backup" style="width:100%;margin-top:8px">Download full data backup (JSON)</button><label class="label" style="margin-top:14px">Restore data backup<input id="restore" type="file" accept=".json,application/json" class="field"></label></div>`}
-function render(){document.getElementById('nav').innerHTML=['Dashboard','Income','Expenses','Transactions','Accounts','Savings','Reports'].map(p=>`<button class="${page===p?'active':''}" data-page="${p}">${p}</button>`).join('');document.getElementById('heroIncome').textContent=money(income());document.getElementById('heroGks').textContent=money(data.income.gks);document.getElementById('heroJob').textContent=money(data.income.job);document.getElementById('view').innerHTML=({Dashboard:dashboard,Income:incomePage,Expenses:expensesPage,Transactions:txPage,Accounts:accountsPage,Savings:savingsPage,Reports:reportsPage}[page])();wire()}
-function wire(){
-document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{page=b.dataset.page;render()});
-let dm=document.getElementById('dashMonth');if(dm)dm.onchange=()=>{month=Number(dm.value);data.month=month;save();render()};
-let si=document.getElementById('saveIncome');if(si)si.onclick=()=>{['gks','job','other'].forEach(k=>data.income[k]=Math.max(0,Number(document.getElementById(k).value)||0));save();render()};
-let sp=document.getElementById('savePct');if(sp)sp.onclick=()=>{document.querySelectorAll('.pct').forEach(x=>data.pct[x.dataset.cat]=Math.max(0,Number(x.value)||0));save();render()};
-document.querySelectorAll('[data-catopen]').forEach(b=>b.onclick=()=>{catOpen=catOpen===b.dataset.catopen?'':b.dataset.catopen;render()});
-document.querySelectorAll('.toggleExpense').forEach(x=>x.onchange=()=>{let p=x.dataset.key.split('|'),o={c:p[0],sub:p[1],item:p.slice(2).join('|')};let s=data.items[x.dataset.key]||{};data.items[x.dataset.key]={...s,on:x.checked,bank:s.bank||'KakaoPay',weight:s.weight||1};save();render()});
-let search=document.getElementById('searchExpense');if(search)search.oninput=()=>{let q=search.value.toLowerCase();document.querySelectorAll('.expense-row').forEach(r=>r.classList.toggle('hide',!r.dataset.search.includes(q)));if(q)document.querySelectorAll('[data-sublist]').forEach(s=>s.classList.remove('hide'))};
-let tc=document.getElementById('txCat'),ti=document.getElementById('txItem');if(tc&&ti){let fill=()=>ti.innerHTML=Object.entries(cats[tc.value]).flatMap(([s,a])=>a.map(i=>`<option>${esc(i)}</option>`)).join('');tc.onchange=fill;fill()}
-let at=document.getElementById('addTx');if(at)at.onclick=()=>{let amount=Number(document.getElementById('txAmount').value);if(!amount||amount<0)return alert('Enter a valid amount.');let date=document.getElementById('txDate').value;if(!/^2027-\d\d-\d\d$/.test(date))return alert('Choose a date in 2027.');month=Number(date.slice(5,7))-1;data.month=month;data.tx.push({id:Date.now(),date,month,category:tc.value,item:ti.value,amount,bank:document.getElementById('txBank').value,essential:document.getElementById('txEssential').checked,note:document.getElementById('txNote').value});save();render()};
-document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this transaction?')){data.tx=data.tx.filter(t=>String(t.id)!==b.dataset.delete);save();render()}});
-let sl=document.getElementById('saveLimits');if(sl)sl.onclick=()=>{banks.slice(0,4).forEach((b,i)=>data.limits[b]={once:document.getElementById('lim'+i).value,daily:document.getElementById('day'+i).value,date:document.getElementById('date'+i).value});save();alert('Bank limit details saved.')};
-document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{let i=Number(b.dataset.goal);data.goals[i].target=Number(document.getElementById('goalT'+i).value)||0;data.goals[i].saved=Number(document.getElementById('goalS'+i).value)||0;save();render()});
-let ag=document.getElementById('addGoal');if(ag)ag.onclick=()=>{let n=document.getElementById('newGoal').value,t=Number(document.getElementById('newTarget').value);if(!n||!t)return alert('Enter a goal and target.');data.goals.push({name:n,target:t,saved:0});save();render()};
-let ex=document.getElementById('exportCsv');if(ex)ex.onclick=()=>download('GKS_transactions_2027.csv','\ufeff'+[['Date','Month','Category','Item','Amount KRW','Account','Essential','Note'],...data.tx.map(t=>[t.date,months[t.month],t.category,t.item,t.amount,t.bank,t.essential?'Yes':'No',t.note||''])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
-let bk=document.getElementById('backup');if(bk)bk.onclick=()=>download('GKS_money_manager_backup.json',JSON.stringify(data,null,2),'application/json');
-let rs=document.getElementById('restore');if(rs)rs.onchange=async()=>{try{let d=JSON.parse(await rs.files[0].text());if(!d.income||!d.tx)throw Error();data={...fresh(),...d};month=data.month||0;save();render();alert('Backup restored.')}catch(e){alert('This backup file could not be read.')}};
+const CATS=Object.keys(cats);
+// Starter plan for ₩2,200,000 income; the user edits it on the Plan page.
+const STARTER={savings:440000,remit:300000,budgets:{'Housing & utilities':400000,'Food & groceries':290000,'Transportation':80000,'Communication & digital':65000,'Architecture & education':160000,'Personal care & household':80000,'Health & fitness':80000,'Personal & lifestyle':80000,'Foreign student & administration':60000,'Financial obligations':45000,'Miscellaneous':30000}};
+
+/* ---------- data ----------
+ plans[0..11]  income + allocation for each month
+ tx            living expenses only
+ savings       money put into (+) or taken out of (-) savings
+ remit         money sent to Nepal; the fee is stored here, never in tx
+ transfers     moves between own accounts; never part of any total      */
+const num=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?n:0};
+const dec=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0};
+let seq=0;const newId=()=>Date.now()+'-'+(++seq);
+const copy=o=>JSON.parse(JSON.stringify(o));
+const list=v=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
+function fresh(){
+  const plan={gks:1200000,job:1000000,other:0,...copy(STARTER)};
+  return {version:2,plans:MONTHS.map(()=>copy(plan)),planReviewed:false,tx:[],savings:[],remit:[],transfers:[],items:{},limits:{},opening:0,notice:'',
+    goals:[{id:'g1',name:'Emergency fund',target:1000000,start:0},{id:'g2',name:'Travel to Nepal',target:500000,start:0},{id:'g3',name:'Long-term savings',target:2000000,start:0}]};
 }
-function download(name,content,type){if(window.AndroidApp)return AndroidApp.saveFile(name,content,type.split(';')[0]);let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-window.appBack=()=>{if(page==='Dashboard')return false;page='Dashboard';render();return true};
+const inYear=d=>/^2027-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d);
+const monthOf=e=>Number(e.date.slice(5,7))-1;
+
+// Version 1 stored one income, percentages, and counted savings and remittances as expenses.
+function migrateV1(d){
+  const out=fresh(),inc=d.income||{},pct=d.pct||{};
+  const base={gks:num(inc.gks),job:num(inc.job),other:num(inc.other)},total=base.gks+base.job+base.other;
+  const oldDefault={'Housing & utilities':25,'Food & groceries':18,'Transportation':5,'Communication & digital':4,'Architecture & education':10,'Personal care & household':5,'Health & fitness':5,'Personal & lifestyle':5,'Foreign student & administration':5,'Financial planning':13,'Financial obligations':3,'Miscellaneous':2};
+  const customised=Object.keys(oldDefault).some(c=>c in pct&&Number(pct[c])!==oldDefault[c]);
+  const round=n=>Math.round(n/1000)*1000,plan={...base,budgets:{}};
+  if(customised){
+    plan.savings=round(total*dec(pct['Financial planning'])/100);plan.remit=0;
+    CATS.forEach(c=>plan.budgets[c]=round(total*dec(pct[c])/100));
+  }else{
+    const f=total/2200000;plan.savings=round(STARTER.savings*f);plan.remit=round(STARTER.remit*f);
+    CATS.forEach(c=>plan.budgets[c]=round(STARTER.budgets[c]*f));
+  }
+  out.plans=MONTHS.map(()=>copy(plan));
+  out.items=d.items||{};out.limits=d.limits||{};
+  if(Array.isArray(d.goals))out.goals=list(d.goals).map((g,i)=>({id:'g'+(i+1),name:String(g.name||'Goal'),target:num(g.target),start:num(g.saved)}));
+  const wasSaving=['Housing deposit savings','Emergency flight fund','Scholarship repayment reserve'];let moved=0;
+  list(d.tx).forEach(t=>{
+    let date=String(t.date||''),note=String(t.note||'');
+    if(!inYear(date)){const m=Math.min(11,Math.max(0,Number(t.month)||0));if(date)note=(note+' (originally dated '+date+')').trim();date='2027-'+String(m+1).padStart(2,'0')+'-01'}
+    const amount=num(t.amount),bank=t.bank||'';if(!amount)return;
+    if(t.category==='Financial planning'||wasSaving.includes(t.item)){out.savings.push({id:newId(),date,type:'in',amount,goal:'',bank,note:note||t.item});moved++}
+    else if(t.item==='Family remittance to Nepal'){out.remit.push({id:newId(),date,krw:amount,rate:0,npr:0,fee:0,person:'Family',service:bank,note});moved++}
+    else out.tx.push({id:newId(),date,category:cats[t.category]?t.category:'Miscellaneous',item:t.item||'Other expenses',amount,bank,essential:!!t.essential,note});
+  });
+  out.notice='Your earlier data was kept.'+(moved?' '+moved+' savings or family remittance record(s) were moved out of expenses into their own sections. If you had also typed those savings into a goal, lower that goal’s “Already saved” amount on the Savings page.':'');
+  return out;
+}
+// Fills gaps so that an incomplete or hand-edited backup can never stop the app from starting.
+function normalise(d){
+  const f=fresh(),o={...f,...d,version:2};
+  o.plans=MONTHS.map((_,i)=>{const p=(Array.isArray(d.plans)&&d.plans[i])||f.plans[i],b=p.budgets||{};
+    return {gks:num(p.gks),job:num(p.job),other:num(p.other),savings:num(p.savings),remit:num(p.remit),budgets:Object.fromEntries(CATS.map(c=>[c,num(b[c])]))}});
+  const dated=v=>list(v).filter(e=>inYear(String(e.date||''))).map(e=>({...e,id:String(e.id||newId())}));
+  o.tx=dated(d.tx).map(t=>({...t,amount:num(t.amount),category:cats[t.category]?t.category:'Miscellaneous'}));
+  o.savings=dated(d.savings).map(s=>({...s,amount:num(s.amount)}));
+  o.remit=dated(d.remit).map(r=>({...r,krw:num(r.krw),fee:num(r.fee),npr:dec(r.npr),rate:dec(r.rate)}));
+  o.transfers=dated(d.transfers).map(t=>({...t,amount:num(t.amount)}));
+  o.goals=(Array.isArray(d.goals)?list(d.goals):f.goals).map(g=>({id:String(g.id||newId()),name:String(g.name||'Goal'),target:num(g.target),start:num(g.start)}));
+  o.items=d.items&&typeof d.items==='object'?d.items:{};o.limits=d.limits&&typeof d.limits==='object'?d.limits:{};o.opening=num(d.opening);
+  return o;
+}
+function read(d){
+  if(!d||typeof d!=='object')throw Error('empty');
+  if(Array.isArray(d.plans))return normalise(d);
+  if(d.income&&Array.isArray(d.tx))return normalise(migrateV1(d));
+  throw Error('not a backup');
+}
+let data;
+(function load(){
+  let raw=null;
+  try{raw=localStorage.getItem(STORE)}catch(e){}
+  if(!raw){data=fresh();return}
+  try{const d=JSON.parse(raw);data=read(d);if(!Array.isArray(d.plans)){localStorage.setItem(STORE+'-before-v2',raw);localStorage.setItem(STORE,JSON.stringify(data))}}
+  catch(e){try{localStorage.setItem(STORE+'-unreadable',raw)}catch(x){}data=fresh()}
+})();
+function save(){try{localStorage.setItem(STORE,JSON.stringify(data))}catch(e){alert('Your data could not be saved on this phone. Download a backup from Reports now.')}}
+
+/* ---------- calculations ---------- */
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const inMonth=(a,m)=>a.filter(e=>monthOf(e)===m);
+const signed=s=>s.type==='out'?-s.amount:s.amount;
+const sent=r=>r.krw+r.fee;
+const budgetTotal=p=>sum(CATS,c=>p.budgets[c]);
+const incomeOf=p=>p.gks+p.job+p.other;
+function calc(m){
+  const p=data.plans[m],income=incomeOf(p),budget=budgetTotal(p);
+  const spent=sum(inMonth(data.tx,m),t=>t.amount),saved=sum(inMonth(data.savings,m),signed),remitted=sum(inMonth(data.remit,m),sent);
+  return {p,income,budget,spent,saved,remitted,
+    planLeft:income-p.savings-p.remit-budget,
+    left:income-saved-remitted-spent,
+    // Money not needed for savings or family, and still inside the living budget.
+    safe:Math.min(budget-spent,income-Math.max(p.savings,saved)-Math.max(p.remit,remitted)-spent),
+    rate:income?saved/income*100:0};
+}
+const spentIn=(m,c)=>sum(inMonth(data.tx,m).filter(t=>t.category===c),t=>t.amount);
+const goalSaved=g=>g.start+sum(data.savings.filter(s=>s.goal===g.id),signed);
+const generalSaved=()=>data.opening+sum(data.savings.filter(s=>!data.goals.some(g=>g.id===s.goal)),signed);
+const totalSaved=()=>data.opening+sum(data.goals,g=>g.start)+sum(data.savings,signed);
+function status(spent,budget){
+  if(!spent)return {k:'ok',t:budget?'Not used yet':'No budget'};
+  if(!budget)return {k:'over',t:'No budget set'};
+  const r=spent/budget;
+  if(r>1)return {k:'over',t:'Over by '+won(spent-budget)};
+  if(r===1)return {k:'near',t:'Fully used'};
+  if(r>=NEAR)return {k:'near',t:'Close: '+Math.floor(r*100)+'% used'};
+  return {k:'ok',t:'On track'};
+}
+
+/* ---------- small view helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>{n=Math.round(Number(n)||0);return (n<0?'−':'')+'₩'+Math.abs(n).toLocaleString('en-US')};
+const npr=n=>'NPR '+Math.round(Number(n)||0).toLocaleString('en-US');
+const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
+const color={ok:'var(--save)',near:'#d99a1c',over:'var(--bad)'};
+const meter=(a,b,c)=>`<div class="meter"><i style="width:${pct(a,b)}%;background:${c}"></i></div>`;
+const tag=s=>`<span class="tag ${s.k}">${s.k==='over'?'⚠ ':s.k==='near'?'! ':''}${esc(s.t)}</span>`;
+const input=(label,id,val='',type='number',extra='')=>`<label class="label">${label}<input class="field" id="${id}" type="${type}" value="${esc(val)}" ${type==='number'?'min="0" step="any" inputmode="decimal"':''} ${type==='date'?'min="2027-01-01" max="2027-12-31"':''} ${extra}></label>`;
+const select=(label,id,opts,val='')=>`<label class="label">${label}<select class="field" id="${id}">${opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${v===val?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
+const options=(id,vals)=>`<datalist id="${id}">${[...new Set(vals.filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+const btn=(t,act,cls='',v='')=>`<button class="btn ${cls}" data-act="${act}" data-v="${esc(v)}">${t}</button>`;
+const del=(kind,id)=>`<button class="link" data-act="delete" data-v="${kind}" data-id="${esc(id)}">Delete</button>`;
+const line=(key,label,value)=>`<div class="row"><span>${key?`<i class="key" style="background:${key}"></i>`:''}${label}</span><b class="right">${value}</b></div>`;
+const byDate=a=>a.slice().sort((x,y)=>y.date.localeCompare(x.date));
+const today=new Date();
+const dateIn=m=>'2027-'+String(m+1).padStart(2,'0')+'-'+(isNow(m)?String(today.getDate()).padStart(2,'0'):'01');
+const isNow=m=>today.getFullYear()===2027&&today.getMonth()===m;
+// Monthly columns; the dark line is the plan. Tapping a column opens that month.
+function columns(vals,plans,c,name){
+  const max=Math.max(1,...vals,...plans);
+  return `<div class="cols">${vals.map((v,i)=>`<button data-act="month" data-v="${i}" class="${i===month?'sel':''}" aria-label="${MONTHS[i]}: ${name} ${won(v)}, plan ${won(plans[i])}" title="${MONTHS[i]}: ${won(v)} of ${won(plans[i])}"><span class="plot"><i style="height:${Math.max(0,v)/max*100}%;background:${c}"></i>${plans[i]?`<u style="bottom:calc(${plans[i]/max*100}% - 2px)"></u>`:''}</span>${MONTHS[i].slice(0,3)}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">${MONTHS[month]}: ${won(vals[month])} of ${won(plans[month])} planned. The dark line marks the plan. Tap a month to open it.</p>`;
+}
+let timer;
+function toast(t,k=''){const e=$('toast');e.textContent=t;e.className=k;clearTimeout(timer);timer=setTimeout(()=>e.className='hide',k?6500:3500)}
+
+/* ---------- pages ---------- */
+let page='Home',month=today.getFullYear()===2027?today.getMonth():0,openCat='';
+function budgetAlerts(){
+  const c=calc(month),out=[],all=status(c.spent,c.budget);
+  if(all.k!=='ok')out.push({k:all.k,t:`<b>Total living budget</b><br>${esc(all.t)} · ${won(c.spent)} of ${won(c.budget)}`});
+  CATS.map(n=>({n,s:spentIn(month,n),b:c.p.budgets[n]})).map(x=>({...x,st:status(x.s,x.b)})).filter(x=>x.st.k!=='ok')
+    .sort((a,b)=>(b.st.k==='over')-(a.st.k==='over')).forEach(x=>out.push({k:x.st.k,t:`<b>${esc(x.n)}</b><br>${esc(x.st.t)} · ${won(x.s)} of ${won(x.b)}`}));
+  return out;
+}
+const alertBox=(k,t,button='')=>`<div class="alert ${k}"><span>${t}</span>${button}</div>`;
+function home(){
+  const c=calc(month),steps=[],alerts=budgetAlerts();
+  const eaten=c.spent+Math.max(c.p.savings,c.saved)+Math.max(c.p.remit,c.remitted)-c.income;
+  if(data.notice)steps.push(alertBox('info',esc(data.notice),btn('OK','notice')));
+  if(!data.planReviewed)steps.push(alertBox('info','<b>Set your own plan</b><br>The amounts shown are starter suggestions.',btn('Open plan','go','','Plan')));
+  if(eaten>0&&c.planLeft>=0)steps.push(alertBox('over',`<b>Savings or family money at risk</b><br>Spending is ${won(eaten)} more than your income allows after both.`));
+  if(c.planLeft<0)steps.push(alertBox('over',`<b>Plan is over your income</b><br>By ${won(-c.planLeft)}.`,btn('Fix plan','go','','Plan')));
+  if(c.saved<c.p.savings)steps.push(alertBox('ok',`<b>1. Save ${won(c.p.savings-c.saved)}${c.saved>0?' more':''}</b><br>To reach your ${MONTHS[month]} target.`,btn('Add','go','','Savings')));
+  if(c.remitted<c.p.remit)steps.push(alertBox('info',`<b>2. Send ${won(c.p.remit-c.remitted)}${c.remitted>0?' more':''} to Nepal</b><br>Planned for ${MONTHS[month]}, fees included.`,btn('Record','go','','Nepal')));
+  if(c.p.savings+c.p.remit>0&&c.saved>=c.p.savings&&c.remitted>=c.p.remit)steps.push(alertBox('ok','<b>✓ Savings and family are done this month</b>'));
+  const r=(col,n,plan,act)=>`<tr><td><i class="key" style="background:${col}"></i>${n}</td><td>${won(plan)}</td><td>${won(act)}</td></tr>`;
+  return `${steps.join('')}
+  <div class="panel"><h2>Monthly allocation</h2><table><thead><tr><th>${MONTHS[month]}</th><th>Plan</th><th>Actual</th></tr></thead><tbody>
+  ${r('#8a98a8','Income',c.income,c.income)}${r('var(--save)','Savings',c.p.savings,c.saved)}${r('var(--nepal)','Family in Nepal',c.p.remit,c.remitted)}${r('var(--spend)','Living expenses',c.budget,c.spent)}
+  <tr class="total"><td>Remaining</td><td>${won(c.planLeft)}</td><td>${won(c.left)}</td></tr></tbody></table>
+  <button class="btn soft wide" style="margin-top:10px" data-act="go" data-v="Plan">Edit income and plan</button></div>
+  <div class="panel"><h2>Budget warnings</h2>${alerts.length?alerts.map(a=>alertBox(a.k,a.t)).join(''):'<p class="muted" style="margin:0">None. Every category is under 80% of its budget.</p>'}</div>
+  ${btn('＋ Add an expense','go','wide','Spending')}`;
+}
+function hero(){
+  const c=calc(month),box=(n,a,b,col)=>`<div style="margin-top:12px"><div class="top"><small>${n}</small><small><b style="color:#fff">${won(a)}</b> / ${won(b)}</small></div><div class="meter" style="background:#ffffff26"><i style="width:${pct(a,b)}%;background:${col}"></i></div></div>`;
+  let h=`<div class="top"><div class="brand">GKS Money 2027</div><div class="step"><button data-act="month" data-v="${month-1}" ${month?'':'disabled'} aria-label="Previous month">‹</button><b>${MONTHS[month]}</b><button data-act="month" data-v="${month+1}" ${month<11?'':'disabled'} aria-label="Next month">›</button></div></div>`;
+  if(page==='Home'){
+    const days=isNow(month)?new Date(2027,month+1,0).getDate()-today.getDate()+1:0;
+    h+=`<div style="margin-top:14px"><small>${c.safe<0?'OVERSPENT THIS MONTH':'SAFE TO SPEND THIS MONTH'}</small><div class="big">${won(Math.abs(c.safe))}</div><small>${c.safe>0&&days?`About ${won(Math.floor(c.safe/days))} a day for ${days} day${days>1?'s':''}. `:''}Savings and family money are already set aside.</small></div>
+    ${box('Saved',c.saved,c.p.savings,'#4cc79a')}${box('Sent to Nepal',c.remitted,c.p.remit,'#7db4ee')}${box('Living expenses',c.spent,c.budget,c.spent>c.budget?'#ff8f8a':'#e8b45c')}`;
+  }
+  return h;
+}
+const planFields=['gks','job','other','savings','remit'];
+function planPage(){
+  const p=data.plans[month];
+  return `<h1>Monthly plan</h1><p class="muted">Decide savings and family money first, then live on the rest.</p>
+  <div class="panel"><h2>1. Income in ${MONTHS[month]}</h2>${input('GKS scholarship (₩)','p-gks',p.gks)}${input('Part-time job (₩)','p-job',p.job)}${input('Other income (₩)','p-other',p.other)}</div>
+  <div class="panel"><h2>2. Your priorities</h2>${input('Savings (₩)','p-savings',p.savings)}${input('Family in Nepal, including transfer fees (₩)','p-remit',p.remit)}</div>
+  <div class="panel"><h2>3. Budget for each expense category</h2>${CATS.map((c,i)=>input(esc(c)+' (₩)','b-'+i,p.budgets[c])).join('')}</div>
+  <div class="panel"><h2>Result</h2><div id="planSum"></div></div>
+  ${btn(month<11?`Save for ${MONTHS[month]} and later months`:'Save for December','savePlan','wide','all')}
+  ${month<11?'<div style="height:8px"></div>'+btn(`Save for ${MONTHS[month]} only`,'savePlan','wide soft','one'):''}`;
+}
+function readPlan(){const p={budgets:{}};planFields.forEach(k=>p[k]=num($('p-'+k).value));CATS.forEach((c,i)=>p.budgets[c]=num($('b-'+i).value));return p}
+function planSummary(){
+  if(!$('planSum'))return;
+  const p=readPlan(),inc=incomeOf(p),b=budgetTotal(p),left=inc-p.savings-p.remit-b,share=n=>inc?` <span class="muted">${Math.round(n/inc*100)}%</span>`:'';
+  $('planSum').innerHTML=line('#8a98a8','Income',won(inc))+line('var(--save)','Savings',won(p.savings)+share(p.savings))+line('var(--nepal)','Family in Nepal',won(p.remit)+share(p.remit))+line('var(--spend)','Expense budget',won(b)+share(b))+line('','<b>Remaining</b>',won(left))
+    +(left<0?alertBox('over',`<b>⚠ This plan is ${won(-left)} over your income.</b>`):'');
+}
+function spending(){
+  const c=calc(month),tx=byDate(inMonth(data.tx,month));
+  return `<h1>Spending</h1><p class="muted">Living costs only. Savings, money for Nepal and moves between your own accounts have their own pages and are not counted here.</p>
+  <div class="panel"><h2>Add an expense</h2>${input('Amount (₩)','txAmount')}${select('Category','txCat',CATS)}<label class="label">Item<select class="field" id="txItem"></select></label><div id="txHint" style="margin:-2px 0 10px"></div>
+  <div class="two">${input('Date','txDate',dateIn(month),'date')}${select('Paid from','txBank',BANKS,'KakaoPay')}</div>${input('Note (optional)','txNote','','text')}
+  <label class="label" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="txEssential" checked> Essential expense</label>${btn('Save expense','addTx','wide')}</div>
+  <div class="panel"><div class="top"><h2>Budget and actual</h2>${tag(status(c.spent,c.budget))}</div><div class="top"><b>Total</b><span>${won(c.spent)} of ${won(c.budget)}</span></div>${meter(c.spent,c.budget,color[status(c.spent,c.budget).k])}
+  ${CATS.map(n=>{const s=spentIn(month,n),b=c.p.budgets[n],st=status(s,b);return `<div style="padding:10px 0 4px;border-top:1px solid #eef1f4"><div class="top"><b style="font-size:13px">${esc(n)}</b>${tag(st)}</div>${meter(s,b||s,color[st.k])}<div class="top muted"><span>${won(s)} of ${won(b)}</span><span>${s>b?'':won(b-s)+' left'}</span></div></div>`}).join('')}
+  <button class="btn soft wide" style="margin-top:8px" data-act="go" data-v="Plan">Change budgets</button></div>
+  <div class="panel"><h2>${MONTHS[month]} expenses</h2>${tx.map(t=>`<div class="row"><div><b>${esc(t.item)}</b><div class="muted">${esc([t.date,t.bank,t.essential?'':'Not essential',t.note].filter(Boolean).join(' · '))}</div></div><div class="right"><b>${won(t.amount)}</b><br>${del('tx',t.id)}</div></div>`).join('')||'<p class="muted">No expenses recorded this month.</p>'}</div>`;
+}
+function fillItems(){
+  if(!$('txCat'))return;
+  const c=$('txCat').value,all=Object.entries(cats[c]),mine=all.flatMap(([s,a])=>a.filter(i=>(data.items[c+'|'+s+'|'+i]||{}).on));
+  const o=i=>`<option>${esc(i)}</option>`;
+  $('txItem').innerHTML=(mine.length?`<optgroup label="My items">${mine.map(o).join('')}</optgroup>`:'')+all.map(([s,a])=>`<optgroup label="${esc(s)}">${a.filter(i=>!mine.includes(i)).map(o).join('')}</optgroup>`).join('');
+}
+function txHint(){
+  if(!$('txHint'))return;
+  const d=$('txDate').value,m=inYear(d)?monthOf({date:d}):month,c=$('txCat').value,b=data.plans[m].budgets[c],after=spentIn(m,c)+num($('txAmount').value),st=status(after,b);
+  $('txHint').innerHTML=after<=b?`<span class="tag ${st.k}">${won(b-after)} left in this budget${num($('txAmount').value)?' after this':''}</span>`:tag(st);
+}
+function savingsPage(){
+  const c=calc(month),upto=MONTHS.map((_,i)=>i).filter(i=>i<=month),target=sum(data.plans,p=>p.savings),monthly=MONTHS.map((_,i)=>calc(i).saved),year=sum(monthly,x=>x);
+  const incSoFar=sum(upto,i=>incomeOf(data.plans[i])),savedSoFar=sum(upto,i=>monthly[i]),entries=byDate(inMonth(data.savings,month));
+  return `<h1>Savings</h1><p class="muted">Priority 1: save every month.</p>
+  <div class="panel"><div class="muted">TOTAL SAVED SO FAR</div><div class="big" style="color:var(--save)">${won(totalSaved())}</div>
+  <div style="margin-top:12px"><div class="top"><b>${MONTHS[month]} target</b><span>${won(c.saved)} of ${won(c.p.savings)}</span></div>${meter(c.saved,c.p.savings,'var(--save)')}</div>
+  <div style="margin-top:12px"><div class="top"><b>2027 target</b><span>${won(year)} of ${won(target)}</span></div>${meter(year,target,'var(--save)')}</div>
+  ${line('',`Savings rate in ${MONTHS[month]}`,c.rate.toFixed(1)+'%')}${line('',`Savings rate, January to ${MONTHS[month]}`,(incSoFar?savedSoFar/incSoFar*100:0).toFixed(1)+'%')}<p class="muted" style="margin:0">Savings rate is the share of your income that you saved.</p></div>
+  <div class="panel"><h2>Record savings</h2>${select('Type','sType',[['in','Put money into savings'],['out','Take money out of savings']])}${input('Amount (₩)','sAmount')}${select('Goal','sGoal',[['','General savings'],...data.goals.map(g=>[g.id,g.name])])}
+  <div class="two">${input('Date','sDate',dateIn(month),'date')}${select('Account','sBank',BANKS,'KakaoBank')}</div>${input('Note (optional)','sNote','','text')}${btn('Save','addSaving','wide green')}
+  <p class="muted" style="margin:10px 0 0">Saved money is never counted as an expense. If you take money out to buy something, record the purchase on the Spending page too.</p></div>
+  <div class="panel"><h2>Savings by month</h2>${columns(monthly,data.plans.map(p=>p.savings),'var(--save)','saved')}</div>
+  <div class="panel"><h2>${MONTHS[month]} savings records</h2>${entries.map(s=>`<div class="row"><div><b>${esc((data.goals.find(g=>g.id===s.goal)||{name:'General savings'}).name)}</b><div class="muted">${esc([s.date,s.type==='out'?'Taken out':'Put in',s.bank,s.note].filter(Boolean).join(' · '))}</div></div><div class="right"><b>${s.type==='out'?'':'+'}${won(signed(s))}</b><br>${del('savings',s.id)}</div></div>`).join('')||'<p class="muted">No savings recorded this month.</p>'}</div>
+  <div class="panel"><h2>Goals</h2>${data.goals.map((g,i)=>{const s=goalSaved(g);return `<div style="padding:10px 0;border-top:1px solid #eef1f4"><div class="top"><b>${esc(g.name)}</b><span>${won(s)} of ${won(g.target)}</span></div>${meter(s,g.target,'var(--save)')}<div class="two">${input('Target (₩)','gT'+i,g.target)}${input('Already saved before (₩)','gS'+i,g.start)}</div><div class="top">${btn('Update','updateGoal','soft',i)}${del('goals',g.id)}</div></div>`}).join('')}
+  <div style="border-top:1px solid #eef1f4;padding-top:10px">${line('','General savings',won(generalSaved()))}${input('General savings you already had before (₩)','opening',data.opening)}${btn('Update','updateOpening','soft')}</div></div>
+  <div class="panel"><h2>Add a goal</h2>${input('Name','newGoal','','text')}${input('Target (₩)','newTarget')}${btn('Add goal','addGoal','wide')}</div>`;
+}
+function nepalPage(){
+  const c=calc(month),mine=inMonth(data.remit,month),last=byDate(data.remit)[0]||{},all=data.remit;
+  const t=a=>({krw:sum(a,r=>r.krw),fee:sum(a,r=>r.fee),npr:sum(a,r=>r.npr)}),m=t(mine),y=t(all),months=MONTHS.filter((_,i)=>inMonth(all,i).length).length;
+  const tr=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
+  return `<h1>Nepal remittance</h1><p class="muted">Priority 2: send money home consistently.</p>
+  <div class="panel"><div class="top"><b>${MONTHS[month]} plan</b><span>${won(c.remitted)} of ${won(c.p.remit)}</span></div>${meter(c.remitted,c.p.remit,'var(--nepal)')}<p class="muted">${c.remitted>=c.p.remit&&c.p.remit?'✓ Done for this month.':c.p.remit?won(c.p.remit-c.remitted)+' still to send, fees included.':'No remittance planned. Set one on the Plan page.'}</p>
+  <table><thead><tr><th>Totals</th><th>${MONTHS[month]}</th><th>2027</th></tr></thead><tbody>${tr('Sent',won(m.krw),won(y.krw))}${tr('Transfer fees',won(m.fee),won(y.fee))}${tr('Total cost',won(m.krw+m.fee),won(y.krw+y.fee))}${tr('Family received',npr(m.npr),npr(y.npr))}${tr('Transfers',mine.length,all.length)}</tbody></table>
+  <p style="margin:10px 0 0"><b>Sent in ${months} of 12 months</b></p></div>
+  <div class="panel"><h2>Record a remittance</h2>${input('Date sent','rDate',dateIn(month),'date')}${input('Amount sent, without the fee (₩)','rKrw')}${input('Exchange rate: NPR for ₩1','rRate','','number','placeholder="e.g. 0.098"')}${input('Amount received (NPR)','rNpr')}<p class="muted" style="margin-top:-4px">Enter either the rate or the amount received. The other is worked out for you.</p>
+  ${input('Transfer fee (₩)','rFee',0)}${input('Receiving person','rPerson',last.person||'','text','list="people"')}${input('Bank or transfer service','rService',last.service||'','text','list="services"')}${input('Note (optional)','rNote','','text')}${options('people',all.map(r=>r.person))}${options('services',[...all.map(r=>r.service),...SERVICES])}
+  ${btn('Save remittance','addRemit','wide blue')}<p class="muted" style="margin:10px 0 0">Record it only here. The amount and fee count once, as family money, and never as an expense.</p></div>
+  <div class="panel"><h2>Sent by month</h2>${columns(MONTHS.map((_,i)=>calc(i).remitted),data.plans.map(p=>p.remit),'var(--nepal)','sent')}</div>
+  <div class="panel"><h2>All remittances in 2027</h2>${byDate(all).map(r=>`<div class="row"><div><b>${esc(r.person)}</b><div class="muted">${esc([r.date,r.service,r.rate?'₩1 = NPR '+Number(r.rate.toFixed(5)):'',r.note].filter(Boolean).join(' · '))}</div></div><div class="right"><b>${won(r.krw)}</b><div class="muted">${r.npr?npr(r.npr):''}${r.fee?' · fee '+won(r.fee):''}</div>${del('remit',r.id)}</div></div>`).join('')||'<p class="muted">Nothing recorded yet.</p>'}</div>`;
+}
+function more(){
+  const m=(p,t,d)=>`<button class="panel menu" data-act="go" data-v="${p}"><b>${t}</b><span class="muted">${d}</span></button>`;
+  return `<h1>More</h1>`+m('Plan','Monthly plan','Income, savings, family money and category budgets')+m('Accounts','Accounts and own transfers','Move money between your banks without counting it as spending')+m('Reports','Reports and backup','Year overview, CSV export, backup and restore')+m('Library','Expense library','Choose the items you use most');
+}
+function accounts(){
+  const t=byDate(inMonth(data.transfers,month)),roles=['Scholarship hub','Salary account','Savings vault','Daily wallet'];
+  return `<h1>Accounts and own transfers</h1>
+  <div class="panel"><h2>Move money between my accounts</h2><p class="muted">For example, topping up KakaoPay. This is a log only and does not change spending, savings or remaining money. To count money as saved, use the Savings page instead.</p>
+  <div class="two">${select('From','oFrom',BANKS,'iM Bank')}${select('To','oTo',BANKS,'KakaoPay')}</div><div class="two">${input('Amount (₩)','oAmount')}${input('Date','oDate',dateIn(month),'date')}</div>${input('Note (optional)','oNote','','text')}${btn('Save transfer','addOwn','wide')}</div>
+  <div class="panel"><h2>${MONTHS[month]} own transfers</h2>${t.map(x=>`<div class="row"><div><b>${esc(x.from)} → ${esc(x.to)}</b><div class="muted">${esc([x.date,'Not an expense',x.note].filter(Boolean).join(' · '))}</div></div><div class="right"><b>${won(x.amount)}</b><br>${del('transfers',x.id)}</div></div>`).join('')||'<p class="muted">No own transfers this month.</p>'}</div>
+  <div class="panel"><h2>Bank limits</h2><p class="muted">Enter the limits you have checked with each bank.</p>${BANKS.slice(0,4).map((b,i)=>{const l=data.limits[b]||{};return `<div style="padding:10px 0 0;border-top:1px solid #eef1f4"><b>${b}</b> <span class="muted">${roles[i]}</span><div class="two" style="margin-top:6px">${input('One transfer (₩)','lim'+i,l.once)}${input('Per day (₩)','day'+i,l.daily)}</div><label class="label">Date checked<input class="field" type="date" id="chk${i}" value="${esc(l.date)}"></label></div>`}).join('')}${btn('Save bank limits','saveLimits','wide')}</div>`;
+}
+function library(){
+  return `<h1>Expense library</h1><p class="muted">Tick the items you use. They appear first when you add an expense.</p><input id="search" class="field" style="margin-bottom:12px" placeholder="Search rent, acrylic, groceries…" aria-label="Search items">
+  ${Object.entries(cats).map(([c,subs])=>`<div class="panel lib"><button class="open" data-act="cat" data-v="${esc(c)}"><span>${esc(c)}</span><span>⌄</span></button><div class="sub ${openCat===c?'':'hide'}" data-cat="${esc(c)}">${Object.entries(subs).map(([s,items])=>items.map(i=>{const k=c+'|'+s+'|'+i;return `<label class="row item" data-s="${esc((c+' '+s+' '+i).toLowerCase())}"><span>${esc(i)}<br><span class="muted">${esc(s)}</span></span><input type="checkbox" data-key="${esc(k)}" ${(data.items[k]||{}).on?'checked':''}></label>`}).join('')).join('')}</div></div>`).join('')}`;
+}
+function reports(){
+  const r=MONTHS.map((_,i)=>calc(i)),s=k=>sum(r,x=>x[k]);
+  return `<h1>Reports and backup</h1><div class="panel"><h2>2027 month by month</h2><div class="scroll"><table><thead><tr><th>Month</th><th>Saved</th><th>Nepal</th><th>Spent</th><th>Budget</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${MONTHS[i].slice(0,3)}</td><td>${won(x.saved)}</td><td>${won(x.remitted)}</td><td>${won(x.spent)}${x.spent>x.budget?' ⚠':''}</td><td>${won(x.budget)}</td></tr>`).join('')}<tr class="total"><td>Year</td><td>${won(s('saved'))}</td><td>${won(s('remitted'))}</td><td>${won(s('spent'))}</td><td>${won(s('budget'))}</td></tr></tbody></table></div><p class="muted" style="margin:8px 0 0">Nepal includes transfer fees. ⚠ means over budget.</p></div>
+  <div class="panel"><h2>Living expenses by month</h2>${columns(r.map(x=>x.spent),r.map(x=>x.budget),'var(--spend)','spent')}</div>
+  <div class="panel"><h2>Backup</h2><p class="muted">Your data is stored only on this phone. Download a backup every month.</p>${btn('Download full backup (JSON)','backup','wide')}<div style="height:8px"></div>${btn('Export all records (CSV)','csv','wide soft')}<label class="label" style="margin-top:14px">Restore a backup<input id="restore" type="file" accept=".json,application/json" class="field"></label></div>`;
+}
+const PAGES={Home:home,Spending:spending,Savings:savingsPage,Nepal:nepalPage,More:more,Plan:planPage,Accounts:accounts,Library:library,Reports:reports};
+const ICONS={Home:'M3 11l9-8 9 8M5 10v10h14V10',Spending:'M4 6h16v13H4zM4 10h16M8 15h3',Savings:'M12 3v18M6 9l6-6 6 6M5 21h14',Nepal:'M21 3L10 14M21 3l-7 18-4-7-7-4z',More:'M5 7h14M5 12h14M5 17h14'};
+function render(top){
+  $('hero').innerHTML=hero();$('view').innerHTML=PAGES[page]();
+  const tab=ICONS[page]?page:'More';
+  $('tabs').innerHTML=Object.keys(ICONS).map(p=>`<button class="${p===tab?'active':''}" ${p===tab?'aria-current="page"':''} data-act="go" data-v="${p}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[p]}"/></svg>${p}</button>`).join('');
+  planSummary();fillItems();txHint();
+  if(top)scrollTo(0,0);
+}
+
+/* ---------- actions ---------- */
+// Returns a checked amount and date, or null after telling the user what to fix.
+function entry(amountId,dateId){
+  const amount=num($(amountId).value),date=$(dateId).value;
+  if(!amount){alert('Enter an amount in won.');return null}
+  if(!inYear(date)){alert('Choose a date in 2027.');return null}
+  return {id:newId(),amount,date};
+}
+function added(kind,e){data[kind].push(e);month=monthOf(e);save();render(true)}
+const actions={
+  go(v){page=v;render(true)},
+  month(v){month=Math.max(0,Math.min(11,Number(v)));render()},
+  notice(){data.notice='';save();render()},
+  cat(v){openCat=openCat===v?'':v;document.querySelectorAll('.sub').forEach(s=>s.classList.toggle('hide',s.dataset.cat!==openCat))},
+  savePlan(v){
+    const p=readPlan(),over=p.savings+p.remit+budgetTotal(p)-incomeOf(p);
+    if(over>0&&!confirm('This plan is '+won(over)+' over your income. Save it anyway?'))return;
+    for(let i=month;i<(v==='all'?12:month+1);i++)data.plans[i]=copy(p);
+    data.planReviewed=true;save();page='Home';render(true);toast('Plan saved.');
+  },
+  addTx(){
+    const e=entry('txAmount','txDate');if(!e)return;
+    Object.assign(e,{category:$('txCat').value,item:$('txItem').value,bank:$('txBank').value,essential:$('txEssential').checked,note:$('txNote').value.trim()});
+    added('tx',e);
+    const c=calc(month),st=status(spentIn(month,e.category),c.p.budgets[e.category]),all=status(c.spent,c.budget);
+    if(st.k!=='ok')toast(e.category+': '+st.t+'.',st.k);else if(all.k!=='ok')toast('Total living budget: '+all.t+'.',all.k);else toast('Expense saved. '+won(c.p.budgets[e.category]-spentIn(month,e.category))+' left in '+e.category+'.');
+  },
+  addSaving(){
+    const e=entry('sAmount','sDate');if(!e)return;
+    Object.assign(e,{type:$('sType').value,goal:$('sGoal').value,bank:$('sBank').value,note:$('sNote').value.trim()});
+    const g=data.goals.find(x=>x.id===e.goal),have=g?goalSaved(g):generalSaved();
+    if(e.type==='out'&&e.amount>have)return alert('Only '+won(have)+' is saved in '+(g?g.name:'General savings')+'.');
+    added('savings',e);const c=calc(month);
+    toast(e.type==='out'?'Withdrawal recorded.':c.saved>=c.p.savings?'Saved. You reached this month’s target!':'Saved. '+won(c.p.savings-c.saved)+' to go this month.');
+  },
+  addRemit(){
+    const e=entry('rKrw','rDate');if(!e)return;
+    const krw=e.amount;delete e.amount;
+    Object.assign(e,{krw,rate:dec($('rRate').value),npr:dec($('rNpr').value),fee:num($('rFee').value),person:$('rPerson').value.trim(),service:$('rService').value.trim(),note:$('rNote').value.trim()});
+    if(!e.rate&&!e.npr)return alert('Enter the exchange rate or the amount received in NPR.');
+    if(e.rate>1)return alert('The rate should be how many NPR you get for ₩1, for example 0.098. If your service shows won for 1 NPR, enter the amount received instead.');
+    if(!e.person)return alert('Enter who received the money.');
+    if(!e.service)return alert('Enter the bank or transfer service.');
+    if(data.remit.some(r=>r.date===e.date&&r.krw===e.krw&&r.person.toLowerCase()===e.person.toLowerCase())&&!confirm('You already recorded '+won(e.krw)+' to '+e.person+' on this date. Record it again?'))return;
+    added('remit',e);toast('Remittance saved. '+npr(e.npr)+' for '+e.person+'.');
+  },
+  addOwn(){
+    const e=entry('oAmount','oDate');if(!e)return;
+    Object.assign(e,{from:$('oFrom').value,to:$('oTo').value,note:$('oNote').value.trim()});
+    if(e.from===e.to)return alert('Choose two different accounts.');
+    added('transfers',e);toast('Transfer saved. It is not counted as spending.');
+  },
+  delete(kind,id){
+    const goal=kind==='goals'&&data.goals.find(g=>g.id===id);
+    if(!confirm(goal?'Delete the goal “'+goal.name+'”? Its money moves to General savings.':'Delete this record?'))return;
+    if(goal)data.opening+=goal.start;
+    data[kind]=data[kind].filter(e=>e.id!==id);save();render();
+  },
+  updateGoal(i){const g=data.goals[i];g.target=num($('gT'+i).value);g.start=num($('gS'+i).value);save();render();toast('Goal updated.')},
+  updateOpening(){data.opening=num($('opening').value);save();render();toast('General savings updated.')},
+  addGoal(){const name=$('newGoal').value.trim(),target=num($('newTarget').value);if(!name||!target)return alert('Enter a name and a target.');data.goals.push({id:newId(),name,target,start:0});save();render();toast('Goal added.')},
+  saveLimits(){BANKS.slice(0,4).forEach((b,i)=>data.limits[b]={once:$('lim'+i).value,daily:$('day'+i).value,date:$('chk'+i).value});save();toast('Bank limits saved.')},
+  backup(){download('GKS_money_manager_backup.json',JSON.stringify(data,null,2),'application/json')},
+  csv(){
+    const g=id=>(data.goals.find(x=>x.id===id)||{name:'General savings'}).name;
+    const rows=[...data.tx.map(t=>[t.date,'Expense',t.category,t.item,t.amount,'','','',t.bank,t.essential?'Yes':'No',t.note]),
+      ...data.savings.map(s=>[s.date,s.type==='out'?'Savings withdrawal':'Savings','',g(s.goal),s.amount,'','','',s.bank,'',s.note]),
+      ...data.remit.map(r=>[r.date,'Nepal remittance','',r.person,r.krw,r.fee,r.rate||'',r.npr||'',r.service,'',r.note]),
+      ...data.transfers.map(t=>[t.date,'Own transfer (not an expense)','',t.from+' to '+t.to,t.amount,'','','','','',t.note])].sort((a,b)=>a[0].localeCompare(b[0]));
+    download('GKS_records_2027.csv','\ufeff'+[['Date','Type','Category','Item, goal or person','Amount KRW','Fee KRW','NPR for 1 KRW','Received NPR','Account or service','Essential','Note'],...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
+  }
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(b&&!b.disabled)actions[b.dataset.act](b.dataset.v,b.dataset.id)});
+let nprTyped=false;
+document.addEventListener('input',ev=>{
+  const id=ev.target.id;
+  if(page==='Plan')planSummary();
+  if(id==='txAmount'||id==='txDate')txHint();
+  if(id==='rRate'||id==='rNpr')nprTyped=id==='rNpr'&&!!ev.target.value;
+  if(id==='rKrw'||id==='rRate'||id==='rNpr'){
+    const k=num($('rKrw').value);
+    if(nprTyped)$('rRate').value=k&&dec($('rNpr').value)?Number((dec($('rNpr').value)/k).toFixed(6)):'';
+    else $('rNpr').value=k&&dec($('rRate').value)?Math.round(k*dec($('rRate').value)):'';
+  }
+  if(id==='search'){const q=ev.target.value.trim().toLowerCase();
+    document.querySelectorAll('.item').forEach(r=>r.classList.toggle('hide',!r.dataset.s.includes(q)));
+    document.querySelectorAll('.lib').forEach(l=>{const hit=!!l.querySelector('.item:not(.hide)'),s=l.querySelector('.sub');l.classList.toggle('hide',!hit);s.classList.toggle('hide',q?!hit:s.dataset.cat!==openCat)})}
+});
+document.addEventListener('change',async ev=>{
+  const e=ev.target;
+  if(e.id==='txCat'){fillItems();txHint()}
+  if(e.dataset.key){data.items[e.dataset.key]={on:e.checked};save()}
+  if(e.id==='restore'&&e.files[0]){
+    let d;try{d=read(JSON.parse(await e.files[0].text()))}catch(x){e.value='';return alert('This file is not a GKS Money Manager backup.')}
+    if(confirm('Replace everything in the app with this backup?')){data=d;save();page='Home';render(true);toast('Backup restored.')}else e.value='';
+  }
+});
+function download(name,content,type){
+  if(window.AndroidApp)return AndroidApp.saveFile(name,content,type.split(';')[0]);
+  const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+window.appBack=()=>{if(page==='Home')return false;page=ICONS[page]?'Home':'More';render(true);return true};
 render();
 })();
 </script>
