@@ -11,7 +11,7 @@ const LOOK = {
   speaking: { a: [251, 191, 36], b: [244, 63, 94], move: .12, speed: 1.3, size: .98, ring: 0, wave: 1, orbit: 0 },
   still: { a: [148, 163, 184], b: [71, 85, 105], move: .02, speed: .22, size: .8, ring: 0, wave: 0, orbit: 0 }
 };
-let box = null, on = null, look = null, want = LOOK.ready, level = 0, target = 0, hist = new Array(64).fill(0), raf = 0, t0 = 0, clock = 0, back = null;
+let box = null, on = null, look = null, want = LOOK.ready, level = 0, target = 0, hist = new Array(64).fill(0), raf = 0, rest = 0, pause = 0, lag = 16, t0 = 0, clock = 0, back = null;
 const calm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, copy = l => ({ ...l, a: [...l.a], b: [...l.b] });
 function html(I) {
   return `<div class="vo-top"><div class="vo-langs" role="group" aria-label="Language">${[['en', 'English'], ['ko', '한국어'], ['ne', 'नेपाली']].map(([k, t]) => `<button type="button" data-voice-do="lang" data-k="${k}">${t}</button>`).join('')}</div></div>
@@ -20,8 +20,11 @@ function html(I) {
   <div class="vo-bar"><button type="button" data-voice-do="mic"><span></span><em>Mic</em></button><button type="button" data-voice-do="pause"><span></span><em>Pause</em></button><button type="button" data-voice-do="mute"><span></span><em>Mute</em></button><button type="button" class="vo-end" data-voice-do="end" aria-label="End conversation"><span>${I.x}</span><em>End</em></button></div>`;
 }
 function draw(now) {
-  raf = requestAnimationFrame(draw); const cv = box.querySelector('canvas'), slow = calm(), dt = Math.min(.05, (now - (t0 || now)) / 1000); t0 = now;
-  const size = cv.clientWidth, dpr = Math.min(2, devicePixelRatio || 1); if (!size) return; if (cv.width !== Math.round(size * dpr)) cv.width = cv.height = Math.round(size * dpr);
+  const cv = box.querySelector('canvas'), slow = calm(), gap = t0 ? now - t0 - pause : 16, dt = Math.min(.05, (now - (t0 || now)) / 1000); t0 = now;
+  // On a weak device the picture gives way to the sound: the longer a frame takes, the longer the next one waits.
+  lag += (Math.min(400, Math.max(0, gap)) - lag) * .2; pause = Math.max(slow ? 100 : 0, lag > 34 ? lag * 2 : 0);
+  if (pause) rest = setTimeout(() => { raf = requestAnimationFrame(draw); }, pause); else raf = requestAnimationFrame(draw);
+  const size = cv.clientWidth, dpr = lag > 34 ? 1 : Math.min(2, devicePixelRatio || 1); if (!size) return; if (cv.width !== Math.round(size * dpr)) cv.width = cv.height = Math.round(size * dpr);
   // Colours and sizes glide from one state to the next.
   const k = 1 - Math.pow(.02, dt); for (const n of ['move', 'speed', 'size', 'ring', 'wave', 'orbit']) look[n] += (want[n] - look[n]) * k; for (const c of ['a', 'b']) for (let i = 0; i < 3; i++) look[c][i] += (want[c][i] - look[c][i]) * k;
   level += (target - level) * (target > level ? .45 : .14); target *= .93; clock += dt * look.speed * (slow ? .15 : 1); if (!slow || Math.random() < .3) { hist.pop(); hist.unshift(level); }
@@ -42,9 +45,9 @@ const keys = e => { if (!box) return; if (e.key === 'Escape') { e.preventDefault
 window.GKSVoiceView = {
   open(handler, icons) {
     if (box) this.close(true); on = handler; back = document.activeElement; box = document.createElement('div'); box.id = 'aiVoice'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Voice conversation'); box.innerHTML = html(icons); box.icons = icons; box.addEventListener('click', click); document.addEventListener('keydown', keys);
-    look = copy(LOOK.still); want = LOOK.ready; level = target = 0; hist.fill(0); document.body.append(box); t0 = 0; raf = requestAnimationFrame(draw); requestAnimationFrame(() => box && box.classList.add('on')); box.querySelector('.vo-orb').focus({ preventScroll: true });
+    look = copy(LOOK.still); want = LOOK.ready; level = target = 0; hist.fill(0); document.body.append(box); t0 = pause = 0; lag = 16; raf = requestAnimationFrame(draw); requestAnimationFrame(() => box && box.classList.add('on')); box.querySelector('.vo-orb').focus({ preventScroll: true });
   },
-  close(now) { if (!box) return; const b = box; box = null; cancelAnimationFrame(raf); document.removeEventListener('keydown', keys); b.classList.remove('on'); b.style.pointerEvents = 'none'; setTimeout(() => b.remove(), now ? 0 : 320); if (back && back.isConnected) back.focus({ preventScroll: true }); },
+  close(now) { if (!box) return; const b = box; box = null; cancelAnimationFrame(raf); clearTimeout(rest); document.removeEventListener('keydown', keys); b.classList.remove('on'); b.style.pointerEvents = 'none'; setTimeout(() => b.remove(), now ? 0 : 320); if (back && back.isConnected) back.focus({ preventScroll: true }); },
   // s: state, word, hint, you, say, ask (html made by assistant.js), lang, mic, mute, paused
   show(s) {
     if (!box) return; const I = box.icons, $ = q => box.querySelector(q), set = (e, t) => { if (e.textContent !== t) e.textContent = t; };
