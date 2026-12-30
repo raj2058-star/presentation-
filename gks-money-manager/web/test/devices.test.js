@@ -170,6 +170,49 @@ try {
   await computer.signIn(); await computer.data((d, a) => d.tx.length === a, count + 1);
   ok('logging out with removal clears the computer only; signing in brings everything back');
 
+  // ---- part-time job on several devices ----
+  const J = p => p.tab('Job'), T = (p, x) => p.click(`.tabs [data-v="${x}"]`), D = "GKSApp.docs()";
+  const log = async (p, date, o = {}) => { await J(p); await T(p, 'Calendar'); await p.selectOption('#payMonth', date.slice(0, 7)); await p.click(`[data-act=pickDay][data-v="${date}"]`); if (o.status) await p.selectOption('#lStatus', o.status); else { await p.fill('#lStart', o.start || '09:00'); await p.fill('#lEnd', o.end || '18:00'); await p.fill('#lRest', '60'); } await p.fill('#lNote', o.note || ''); await p.click('[data-act=saveLog]'); };
+  const pay = (p, ym) => p.evaluate(ym => { const d = JSON.parse(localStorage['gks-money-2027']); return GKSPay.month(GKSPay.index(d, d.jobs[0].id), ym, '2027-03-20'); }, ym);
+  await J(computer); for (const [k, v] of Object.entries({ jName: 'Cafe', jStart: '2027-03-01', tWage: '10500', tHours: '24', tDays: '3' })) await computer.fill('#' + k, v); await computer.selectOption('#tSize', 'small'); await computer.click('[data-act=saveJob]');
+  for (const k of [1, 2, 3]) { await computer.check('#sOn' + k); for (const [i, v] of [['A', '09:00'], ['B', '18:00'], ['C', '12:00'], ['D', '13:00']]) await computer.fill('#s' + i + k, v); } await computer.click('[data-act=saveSchedule]');
+  for (const d of [phone, tablet]) await d.data(d => d.jobs.length === 1 && d.terms.length === 1 && d.schedules.length === 1, 0);
+  await log(phone, '2027-03-01'); await tablet.data(d => d.shifts.length === 1, 0); await log(tablet, '2027-03-02'); await computer.data(d => d.shifts.length === 2, 0); await log(computer, '2027-03-03'); await phone.data(d => d.shifts.length === 3, 0);
+  for (const d of [phone, tablet, computer]) await d.data(d => d.shifts.length === 3, 0);
+  for (const d of [phone, tablet, computer]) { const m = await pay(d, '2027-03'); assert.equal(m.weeks[0].holiday.amount, 50400); assert.equal(m.weeks[0].holiday.status, 'yes', d.name + ' ' + m.weeks[0].holiday.reasons); assert.equal(m.weeks[0].gross, 302400); }
+  await phone.synced(); const docs = async k => ((await cloud(`${U}/${k}`)).documents || []).filter(d => !d.fields.deleted.booleanValue); assert.equal((await docs('workLogs')).length, 3);
+  ok('TEST 12: workplace, wage, schedule and work days reach every device with the same 주휴수당');
+
+  await all(phone, tablet, computer); await phone.context().setOffline(true); await tablet.context().setOffline(true);
+  await log(phone, '2027-03-08', { note: 'from phone' }); await phone.waitForTimeout(30); await log(tablet, '2027-03-08', { end: '19:00', note: 'from tablet' }); await log(tablet, '2027-03-09');
+  await J(phone); await T(phone, 'Contract'); await phone.fill('#tWage', '11000'); await phone.fill('#tFrom', '2027-03-15'); await phone.click('[data-act=saveTerms]');
+  await phone.until(() => GKSCloud.status().waiting === 2, null, '2 waiting'); assert.equal((await computer.db()).shifts.length, 3);
+  await phone.context().setOffline(false); await tablet.context().setOffline(false);
+  for (const d of [phone, tablet, computer]) await d.data(d => d.shifts.length === 5 && d.terms.length === 2 && d.shifts.find(s => s.date === '2027-03-08').note === 'from tablet', 0);
+  assert.equal((await docs('workLogs')).length, 5); assert.ok((await cloud(`${U}/replacedVersions`)).documents.some(d => JSON.stringify(d).includes('from phone')));
+  for (const d of [phone, tablet, computer]) assert.equal((await pay(d, '2027-03')).weeks[0].gross, 302400);
+  ok('TEST 13: work recorded offline is sent once; the same day on two devices stays one record; a new wage leaves earlier weeks alone');
+
+  await J(phone); await T(phone, 'Pay'); await phone.selectOption('#payMonth', '2027-03'); await phone.fill('#payAmount', '900000'); await phone.fill('#payDate', '2027-04-10'); await phone.click('[data-act=confirmPay]');
+  for (const d of [tablet, computer]) { await d.data(d => d.pay.length === 1, 0); await d.tab('Dashboard'); await d.selectOption('#dashMonth', '3'); assert.equal(await d.innerText('#heroJob'), '₩900,000'); }
+  await all(phone, tablet, computer); await phone.context().setOffline(true); await computer.context().setOffline(true);
+  for (const [d, v] of [[phone, '910000'], [computer, '920000']]) { await J(d); await T(d, 'Pay'); await d.selectOption('#payMonth', '2027-03'); await d.fill('#payAmount', v); await d.click('[data-act=confirmPay]'); await d.waitForTimeout(30); }
+  await phone.context().setOffline(false); await computer.context().setOffline(false);
+  for (const d of [phone, tablet, computer]) { await d.data(d => d.pay.length === 1 && d.pay[0].amount === 920000, 0); await d.tab('Dashboard'); await d.selectOption('#dashMonth', '3'); assert.equal(await d.innerText('#heroJob'), '₩920,000'); }
+  assert.equal((await docs('salaryPayments')).length, 1); await all(phone, tablet, computer);
+  assert.ok(JSON.stringify((await cloud(`${U}/annualReports/2027`))).includes('holidayPay'));
+  ok('a salary confirmed on two devices counts once, everywhere; weekly and monthly payroll are in the cloud report');
+
+  // A device being typed on keeps its text while another device changes the job
+  await J(tablet); await T(tablet, 'Calendar'); await tablet.selectOption('#payMonth', '2027-03'); await tablet.click('[data-act=pickDay][data-v="2027-03-10"]'); await tablet.fill('#lNote', 'half typed'); await tablet.selectOption('#lStatus', 'absent'); await log(phone, '2027-03-11');
+  await tablet.data(d => d.shifts.length === 6, 0); assert.deepEqual([await tablet.inputValue('#lNote'), await tablet.inputValue('#lStatus')], ['half typed', 'absent']); await tablet.tab('Dashboard');
+  // Rules published for version 4 do not know the job records
+  const rules = readFileSync(new URL('../../firestore.rules', import.meta.url), 'utf8'), put = content => fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-gks:securityRules', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content }] } }) }).then(r => assert.ok(r.ok));
+  await all(phone, tablet, computer, second); await put(rules.replace(/,\s*'employment'[^\]]*\]/, ']'));
+  await log(phone, '2027-03-12'); await phone.expense(777, 'old rules'); await phone.until(() => GKSCloud.status().key === 'error', null, 'rules error'); await tablet.data(d => d.tx.some(t => t.note === 'old rules'), 0); assert.equal((await tablet.db()).shifts.length, 6);
+  await put(rules); await tablet.data(d => d.shifts.length === 7, 0); await phone.synced();
+  ok('with outdated security rules money records still sync, the job waits with a clear message, and is sent after publishing');
+
   const states = await Promise.all([phone, tablet, computer, second].map(async d => { await d.synced(); return d.evaluate(() => { const o = GKSApp.docs(); return JSON.stringify(Object.keys(o).sort().map(k => [k, Object.entries(o[k]).sort()])); }); }));
   assert.ok(states.every(s => s === states[0])); assert.deepEqual(errors, []);
   ok('all four devices hold exactly the same data, no page errors');

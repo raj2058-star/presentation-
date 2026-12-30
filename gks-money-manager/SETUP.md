@@ -45,4 +45,17 @@ It ends with **Deploy complete!** and your web address, `https://YOUR-PROJECT-ID
 | The wrong account connected first | In Firestore, delete the document `app/owner`, then sign in with the right account. |
 | The free daily limit was reached | Nothing is lost. Waiting changes are sent the next day. |
 
-To publish a newer version later, run `git pull` in the `gks` folder, then the `deploy` line again.
+## Update to a newer version
+Update the web app **before** the phone and tablet, because this also publishes the security rules the new version needs.
+
+1. Open <https://shell.cloud.google.com> with the account that owns the project.
+2. Paste these lines, with your own project ID:
+
+```bash
+cd ~/gks && git pull && cd gks-money-manager
+npx -y firebase-tools@14 deploy --project YOUR-PROJECT-ID
+```
+
+3. If it asks you to log in, run `npx -y firebase-tools@14 login --no-localhost` first.
+4. After **Deploy complete!**, reload the web app twice.
+5. Install the new APK over the old app on the phone and the tablet. Do not uninstall the old one.

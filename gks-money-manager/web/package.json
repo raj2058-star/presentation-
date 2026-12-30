@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/cloud.js --bundle --minify --format=iife --target=chrome80,safari15,firefox80 --define:TEST=false --outfile=public/cloud.js",
-    "build:test": "esbuild src/cloud.js --bundle --format=iife --target=chrome80 --define:TEST=true --outfile=build/test/cloud.js && cp public/index.html public/sw.js build/test/",
-    "test": "node --test test/merge.test.js",
-    "test:cloud": "firebase emulators:exec --config ../firebase.json --project demo-gks --only auth,firestore 'node test/rules.test.js && node test/devices.test.js'"
+    "build:test": "esbuild src/cloud.js --bundle --format=iife --target=chrome80 --define:TEST=true --outfile=build/test/cloud.js && cp public/index.html public/pay.js public/sw.js build/test/",
+    "test": "node --test test/merge.test.js test/pay.test.js && node test/job.test.js",
+    "test:cloud": "firebase emulators:exec --config ../firebase.json --project demo-gks --only auth,firestore 'node test/rules.test.js && node test/linking.test.js && node test/devices.test.js'"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^6.0.0",

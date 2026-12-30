@@ -18,7 +18,10 @@ button,input,select{font:inherit}.danger{font-size:12px;min-height:30px}.field{m
 summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14px;bottom:18px;max-width:520px;margin:auto;padding:13px 15px;border-radius:12px;background:#1d2c3d;color:#fff;z-index:9;box-shadow:0 6px 24px #0004;font-size:13px}#toast.over{background:#a12a27;color:#fff}#toast.near{background:#7c4d00;color:#fff}:focus-visible{outline:3px solid #6aa5e0;outline-offset:1px}
 #sync{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;display:flex;align-items:center;cursor:pointer;white-space:nowrap;min-height:32px}#sync i{margin-right:7px;width:9px;height:9px;border-radius:50%;background:#a9b4c1;flex-shrink:0}#sync.synced i{background:#4fd1a0}#sync.syncing i{background:#6fb3f2}#sync.offline i{background:#c3ccd6}#sync.required i{background:#f0b849}#sync.error i{background:#ff8a80}
 .edit{background:#edf3f8;color:#17365d;border:0;padding:5px 10px;border-radius:6px;font-size:12px;min-height:30px;margin-right:6px}.code{width:100%;min-height:84px;font:11px/1.5 monospace;word-break:break-all;border:1px solid #dce3eb;border-radius:9px;padding:10px;color:#26374b}#cover{position:fixed;inset:0;background:#142a45f2;color:#fff;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
-@media(min-width:700px){.cards{grid-template-columns:repeat(3,1fr)}.nav button{font-size:13px}}@media(min-width:1000px){.app{max-width:1180px}.cards{grid-template-columns:repeat(5,1fr)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.pair>*{min-width:0}.cols{height:170px}}
+.keep .twocol .label{margin-bottom:4px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 12px;background:#e9eef3;border-radius:11px;padding:4px}.tabs button{flex:1;border:0;background:none;padding:9px 10px;border-radius:8px;font-size:12px;color:#526174;white-space:nowrap;min-height:40px}.tabs .on{background:#fff;color:#17365d;font-weight:800;box-shadow:0 1px 3px #0002}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{position:relative;border:1px solid #e7ebf0;background:#fff;border-radius:9px;min-height:54px;padding:5px 0;font-size:12px;color:#26374b;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.cal .sel{border:2px solid #17365d;background:#f0f4f8}.cal .out{opacity:.55}.cal .tag{padding:2px 4px;font-size:10px}.cal u{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#d99a1c}.more summary{font-size:12px;font-weight:700;color:#365b7e;padding:8px 0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#66758a}
+@media(min-width:700px){.tabs{grid-template-columns:repeat(6,1fr)}.cards{grid-template-columns:repeat(3,1fr)}.nav button{font-size:13px}}@media(min-width:1000px){.app{max-width:1180px}.cards{grid-template-columns:repeat(5,1fr)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.pair>*{min-width:0}.cols{height:170px}}
 </style>
 </head>
 <body>
@@ -27,6 +30,7 @@ summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14p
 <nav class="nav" id="nav"></nav><main class="main" id="view"></main><div class="footer">GKS MONEY MANAGER · 2027 · Manual financial tracking · <span id="where">Data stored only on this device</span></div>
 </div>
 <div id="toast" class="hide" role="status" aria-live="polite"></div>
+<script src="pay.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -81,7 +85,8 @@ const bankFor=c=>BANK_FOR[c]||'KakaoPay';
  savings       money put into (in) or taken out of (out) savings
  remit         money sent to Nepal, with its fee; never repeated in tx
  kpass         K-Pass reimbursements the user received
- transfers     moves between own accounts; never part of any total */
+ transfers     moves between own accounts; never part of any total
+ jobs, terms, schedules, shifts, adjust, pay   the part-time job, see below */
 const num=v=>{const n=Math.round(Number(v));return Number.isFinite(n)&&n>0?n:0};
 const dec=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0};
 const copy=o=>JSON.parse(JSON.stringify(o));
@@ -116,7 +121,7 @@ function build(inc,amt,custom){
 const planTotal=p=>sum(Object.keys(REC),k=>p.amt[k]);
 const emergencyGoal=()=>data.goals.find(g=>g.emergency);
 function fresh(){
-  return {version:3,plans:months.map(()=>build({gks:1200000,job:1000000,other:0},{},[])),tx:[],savings:[],remit:[],kpass:[],transfers:[],items:{},limits:{},opening:0,notice:'',
+  return {version:3,plans:months.map(()=>build({gks:1200000,job:1000000,other:0},{},[])),tx:[],savings:[],remit:[],kpass:[],transfers:[],jobs:[],terms:[],schedules:[],shifts:[],adjust:[],pay:[],items:{},limits:{},opening:0,notice:'',
     goals:[{id:'g1',name:'Emergency fund',target:1000000,start:0,emergency:true},{id:'g2',name:'Travel to Nepal',target:500000,start:0,emergency:false},{id:'g3',name:'Long-term savings',target:2000000,start:0,emergency:false}]};
 }
 const splitReserve=total=>{const reserve=Math.round(total/4);return {savings:total-reserve,reserve}};
@@ -179,8 +184,21 @@ function normalise(d){
   if(!em){em={id:'emergency',name:'Emergency fund',target:1000000,start:0,order:-1};o.goals.unshift(em)}
   o.goals.forEach(g=>g.emergency=g===em);
   o.items=d.items&&typeof d.items==='object'?{...d.items}:{};o.limits=d.limits&&typeof d.limits==='object'?d.limits:{};
+  jobRecords(d,o);
   const bus=TR+'|Public transport|';if(o.items[bus+'Bus']){o.items[bus+'City bus']=o.items[bus+'Bus'];delete o.items[bus+'Bus']}
   return o;
+}
+// Names are rebuilt from workplace and date, so a record can only ever exist once.
+function jobRecords(d,o){
+  const text=v=>typeof v==='string'?v:'',pick=(v,a)=>a.includes(v)?v:a[0],ids=new Set();
+  const day=v=>Array.isArray(v)&&Pay.planned(v)?[0,1,2,3].map(i=>text(v[i])):null;
+  o.jobs=list(d.jobs).map(j=>({id:cleanId(j.id||newId()),name:text(j.name)||'Workplace',position:text(j.position),start:/^\d{4}-\d\d-\d\d$/.test(j.start)?j.start:'2027-01-01',end:/^\d{4}-\d\d-\d\d$/.test(j.end)?j.end:'',payDay:Math.min(31,num(j.payDay)||10),payNext:j.payNext!==false,periodStart:Math.min(28,num(j.periodStart)||1),bank:text(j.bank)||'Shinhan Bank'})).filter(j=>!ids.has(j.id)&&ids.add(j.id)).sort((a,b)=>a.id<b.id?-1:1);
+  const once=(k,name,f)=>{const m=new Map();list(d[k]).forEach(x=>{const job=cleanId(x.job||''),e=f(x);if(!e)return;const id=cleanId(job+'-'+name(e));m.set(id,{id,job,...e})});o[k]=[...m.values()].sort((a,b)=>a.id<b.id?-1:1)};
+  once('terms',e=>e.from,t=>isDate(t.from)&&{from:t.from,wage:num(t.wage),hours:dec(t.hours),days:num(t.days),size:pick(t.size,['','small','five']),ded:Math.min(99,dec(t.ded)),ot:t.ot===''||t.ot===undefined||t.ot===null?'':dec(t.ot)});
+  once('schedules',e=>e.from+(e.once?'-once':''),s=>{if(!isDate(s.from)||!s.days||typeof s.days!=='object')return null;const one=!!s.once,days={};WD.forEach(k=>{if(!one||k in s.days)days[k]=day(s.days[k])});return {from:Pay.monday(s.from),once:one,days}});
+  once('shifts',e=>e.date,s=>isDate(s.date)&&{date:s.date,status:pick(s.status,Object.keys(STATUS)),start:text(s.start),end:text(s.end),rest:num(s.rest),wage:num(s.wage),over:s.over===''||s.over===undefined||s.over===null?'':dec(s.over),note:text(s.note)});
+  once('adjust',e=>e.key,a=>/^\d{4}-\d\d(-\d\d)?$/.test(a.key)&&{key:a.key,allowance:num(a.allowance),deduction:num(a.deduction),note:text(a.note),confirm:pick(a.confirm,['','yes','no'])});
+  once('pay',e=>e.month,p=>/^\d{4}-\d\d$/.test(p.month)&&isDate(p.date)&&{month:p.month,amount:num(p.amount),date:p.date,bank:text(p.bank),note:text(p.note),calc:p.calc&&typeof p.calc==='object'?p.calc:{net:num(p.amount),gross:num(p.amount),regular:0,overtime:0,night:0,holiday:0,allowance:0,deduction:0}});
 }
 function read(d){
   if(!d||typeof d!=='object')throw Error('empty');
@@ -188,6 +206,18 @@ function read(d){
   if(d.income&&Array.isArray(d.tx))return normalise(fromV1(d));
   throw Error('not a backup');
 }
+/* ---------- part-time job ----------
+ pay.js does every calculation. The app stores only what the user enters: workplaces (jobs), wages and contract terms by
+ start date (terms), schedules, work logs (shifts), confirmations and allowances (adjust) and salaries received (pay).
+ Record names come from workplace and date, so two devices can never hold the same shift or salary twice. */
+const Pay=window.GKSPay,WD=[1,2,3,4,5,6,0],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],TEAL='#2b8a96';
+const STATUS={worked:'Worked',absent:'Absent',leave:'Paid leave',closed:'Workplace closed',unpaid:'Agreed unpaid leave'};
+const HOL={yes:{k:'ok',t:'✓ Eligible'},no:{k:'over',t:'Not eligible'},check:{k:'near',t:'Needs verification'}};
+const SIZE=[['','Not sure yet'],['small','Fewer than 5 employees'],['five','5 or more employees']];
+let jobTab='Pay',jobId='',payMonth='',workDay='',planWeek='',compareWith='',termEdit='',adding=false,books={};
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isDate=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d>='2026-11-01'&&d<='2028-01-31'&&!isNaN(new Date(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+const h1=m=>Number((m/60).toFixed(2))+' h',H=m=>Pay.hours(m),ymName=ym=>months[Number(ym.slice(5))-1]+(ym<'2027'?' '+ym.slice(0,4):'');
 let data,wasReset=false;
 (function load(){
   let raw=null;try{raw=localStorage.getItem(STORE)}catch(e){}
@@ -198,7 +228,7 @@ let data,wasReset=false;
   try{if(wasReset)localStorage.setItem(STORE+'-reset','1');else wasReset=!!localStorage.getItem(STORE+'-reset')}catch(e){}
 })();
 const keep=()=>localStorage.setItem(STORE,JSON.stringify(data));
-function save(){try{keep();if(window.GKSCloud)GKSCloud.changed()}catch(e){alert('Your data could not be saved on this device. Download a backup from Reports now.')}}
+function save(){books={};try{keep();if(window.GKSCloud)GKSCloud.changed()}catch(e){alert('Your data could not be saved on this device. Download a backup from Reports now.')}}
 
 /* ---------- calculations ---------- */
 const inMonth=(a,m)=>a.filter(e=>monthOf(e)===m);
@@ -206,7 +236,7 @@ const signed=s=>s.type==='out'?-s.amount:s.amount;
 const amountOf=t=>t.amount;
 const sent=r=>r.krw+r.fee;
 function calc(m){
-  const p=data.plans[m],income=incomeOf(p),em=emergencyGoal().id,tx=inMonth(data.tx,m),sv=inMonth(data.savings,m);
+  const p=planOf(m),income=incomeOf(p),em=emergencyGoal().id,tx=inMonth(data.tx,m),sv=inMonth(data.savings,m);
   const spent=sum(tx,amountOf),reimb=sum(inMonth(data.kpass,m),amountOf),net=spent-reimb,transport=sum(tx.filter(t=>t.category===TR),amountOf);
   const saved=sum(sv,signed),reserve=sum(sv.filter(s=>s.goal===em),signed),remitted=sum(inMonth(data.remit,m),sent);
   const target=p.amt.savings+p.amt.reserve,budget=sum(CATS,c=>p.amt[c]);
@@ -258,19 +288,225 @@ const entry=(title,meta,value,sub,kind,id)=>`<div class="row"><div><b>${esc(titl
 const today=new Date(),isNow=m=>today.getFullYear()===2027&&today.getMonth()===m;
 const dateIn=m=>'2027-'+String(m+1).padStart(2,'0')+'-'+(isNow(m)?String(today.getDate()).padStart(2,'0'):'01');
 // Columns per month; the dark line is the plan. Tapping a column opens that month.
-function columns(vals,plans,c,name){
+function columns(vals,plans,c,name,planName='planned',line='The dark line marks the plan.'){
   const max=Math.max(1,...vals,...plans);
-  return `<div class="cols">${vals.map((v,i)=>`<button data-act="month" data-v="${i}" class="${i===month?'sel':''}" title="${months[i]}: ${money(v)} of ${money(plans[i])}" aria-label="${months[i]}: ${name} ${money(v)}, plan ${money(plans[i])}"><span class="plot"><i style="height:${Math.max(0,v)/max*100}%;background:${c}"></i>${plans[i]?`<u style="bottom:calc(${plans[i]/max*100}% - 2px)"></u>`:''}</span>${months[i].slice(0,3)}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">${months[month]}: ${money(vals[month])} of ${money(plans[month])} planned. The dark line marks the plan. Tap a month to open it.</p>`;
+  return `<div class="cols">${vals.map((v,i)=>`<button data-act="month" data-v="${i}" class="${i===month?'sel':''}" title="${months[i]}: ${money(v)} of ${money(plans[i])}" aria-label="${months[i]}: ${name} ${money(v)}, plan ${money(plans[i])}"><span class="plot"><i style="height:${Math.max(0,v)/max*100}%;background:${c}"></i>${plans[i]?`<u style="bottom:calc(${plans[i]/max*100}% - 2px)"></u>`:''}</span>${months[i].slice(0,3)}</button>`).join('')}</div><p class="muted" style="margin:8px 0 0">${months[month]}: ${money(vals[month])} of ${money(plans[month])} ${planName}. ${line} Tap a month to open it.</p>`;
 }
 let timer;function toast(t,k=''){const e=$('toast');e.textContent=t;e.className=k;clearTimeout(timer);timer=setTimeout(()=>e.className='hide',k?6500:3500)}
 
 /* ---------- pages ---------- */
 let page='Dashboard',month=today.getFullYear()===2027?today.getMonth():0,catOpen='',txType='Expense',day='',editing=null;
 const isEditing=kind=>editing&&(kind==='kpass')===(editing.kind==='kpass')?data[editing.kind].find(e=>e.id===editing.id):null;
+const book=id=>books[id]||(books[id]=Pay.index(data,id));
+const payOf=(id,ym)=>{const D=book(id),k='m'+ym;return D[k]||(D[k]=Pay.month(D,ym,todayIso()))};
+const jobMonths=j=>[...(j&&j.start<'2027-01-01'?['2026-12']:[]),...months.map((_,i)=>'2027-'+String(i+1).padStart(2,'0'))];
+const paidInto=m=>data.pay.filter(p=>inYear(p.date)&&monthOf(p)===m);
+const dueInto=m=>data.jobs.flatMap(j=>jobMonths(j).map(ym=>({j,ym,due:Pay.dueOn(j,ym)})).filter(x=>x.due.startsWith('2027-'+String(m+1).padStart(2,'0'))).map(x=>({...x,r:payOf(j.id,x.ym),pay:data.pay.find(p=>p.id===j.id+'-'+x.ym)}))).filter(x=>x.r.gross||x.pay);
+/* A month's plan as every page uses it. Once a salary is confirmed as received, it replaces the typed job income of the month
+ it arrived in, and budgets adjust. The typed amount stays stored, so nothing is lost and nothing is counted twice. */
+function planOf(m){
+  const p=data.plans[m],got=paidInto(m);
+  return got.length?build({gks:p.gks,job:sum(got,amountOf),other:p.other},p.amt,p.custom):p;
+}
+// What to store when income is edited: a confirmed salary is never written over the typed amount.
+const typedJob=(i,inc)=>paidInto(month).length?{...inc,job:data.plans[i].job}:inc;
+const jobState=m=>paidInto(m).length?'confirmed':data.jobs.length&&data.plans[m].job?'typed, not confirmed':'';
+
+function jobPage(){
+  if(!data.jobs.some(j=>j.id===jobId))jobId=(data.jobs[data.jobs.length-1]||{}).id||'';
+  const j=data.jobs.find(x=>x.id===jobId),title=`<div class="title">Part-time job &amp; salary</div>`;
+  if(!j||adding)return title+'<p class="muted">Add your workplace once. The app then works out your pay and 주휴수당 from your schedule and hours.</p>'+contractTab(null);
+  const list=jobMonths(j);if(!list.includes(payMonth)||(payMonth>='2027'&&payMonth!==list[list.length-12+month]))payMonth=list[list.length-12+month];
+  const top=`<div class="head"><div>${title}<div class="muted">${esc(j.name)}${j.position?' · '+esc(j.position):''}</div></div><select class="field" id="payMonth" aria-label="Pay month">${list.map(x=>`<option value="${x}" ${x===payMonth?'selected':''}>${ymName(x)}</option>`).join('')}</select></div>
+  ${data.jobs.length>1?select('Workplace','jobPick',data.jobs.map(x=>[x.id,x.name]),jobId):''}<div class="tabs" role="tablist">${Object.keys(JOBTABS).map(t=>`<button role="tab" aria-selected="${t===jobTab}" class="${t===jobTab?'on':''}" data-act="jobTab" data-v="${t}">${t}</button>`).join('')}</div>`;
+  return top+JOBTABS[jobTab](j);
+}
+function jobNotices(j,r){
+  const D=book(j.id),t=Pay.termOn(D,r.to),min=Pay.minimumOn(r.to),out=[];
+  if(!D.terms.length)out.push(alertBox('near','<b>Enter your hourly wage</b><br>Nothing can be calculated without it.',btn('Add','jobTab','Contract')));
+  else if(t.wage<min)out.push(alertBox('over',`<b>⚠ ${money(t.wage)} is under the ${r.to.slice(0,4)} minimum wage of ${money(min)}</b><br>Check your contract. Free advice: call 1350.`,btn('Change','jobTab','Contract')));
+  if(!D.standing.length&&!D.once.size)out.push(alertBox('info','<b>Add your weekly schedule</b><br>It is needed for the forecast and for 주휴수당.',btn('Add','jobTab','Schedule')));
+  if(D.terms.length&&!t.size)out.push(alertBox('near','<b>How many people work there?</b><br>Overtime pay and long shifts depend on it.',btn('Set','jobTab','Contract')));
+  return out.join('');
+}
+function payTab(j){
+  const r=payOf(j.id,payMonth),p=data.pay.find(x=>x.id===j.id+'-'+payMonth),e=p?p.calc:r,diff=p?p.amount-e.net:0,moved=p&&r.net!==e.net;
+  const typed=data.plans.map((x,i)=>i).filter(i=>data.plans[i].job&&!paidInto(i).length&&!(today.getFullYear()===2027&&i<today.getMonth()));
+  const state=p?diff<0?{k:'over',t:'Short by '+money(-diff)}:diff>0?{k:'ok',t:'✓ Received, '+money(diff)+' more'}:{k:'ok',t:'✓ Received in full'}:todayIso()>=r.due&&r.gross?{k:'near',t:'Waiting for payment'}:{k:'info',t:'Due '+r.due};
+  return jobNotices(j,r)+(typed.length&&data.jobs.length?alertBox('info',`<b>A typed job income still counts in ${typed.length} month${typed.length>1?'s':''}</b><br>For example ${money(data.plans[typed[0]].job)} in ${months[typed[0]]}.`,btn('Count only confirmed','confirmedOnly')):'')+
+  `<div class="pair"><div class="panel"><div class="muted">EXPECTED SALARY · ${ymName(payMonth).toUpperCase()}</div><div class="big" id="expected">${money(e.net)}</div><div class="muted">${r.from} to ${r.to}. ${p?'Kept as it was when you confirmed.':'A forecast. It is not counted as income yet.'}</div>
+  <div style="margin-top:10px">${row('Regular wages',money(e.regular))}${row('Overtime extra pay',money(e.overtime))}${e.night?row('Night work extra pay',money(e.night)):''}${row('주휴수당 (weekly holiday pay)',money(e.holiday))}${row('Other allowances',money(e.allowance))}${row('<b>Gross salary</b>',money(e.gross))}${row('− Deductions',money(e.deduction))}${row('<b>Estimated net salary</b>',money(e.net))}</div>
+  ${!p&&r.holidayOpen?`<p class="muted">${money(r.holidayOpen)} of the 주휴수당 still needs verification.</p>`:''}${!p?`<p class="muted">From your work log so far: ${money(r.recorded)}</p>`:''}${moved?alertBox('info',`Your records now give ${money(r.net)}.`,btn('Use this','recalc')):''}</div>
+  <div class="panel keep"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>Expected and received</b>${tag(state)}</div>${row('Expected',money(e.net))}${row('Received',p?money(p.amount):'Not confirmed')}${row('<b>Difference</b>',p?money(diff):'')}<div style="height:10px"></div>
+  ${field('Salary received (₩)','payAmount',p?p.amount:'')}${field('Payment date','payDate',p?p.date:r.due,'date','min="2026-12-01" max="2028-01-31"')}${select('Received in','payBank',banks,p?p.bank:j.bank)}${field('Notes (optional)','payNote',p?p.note:'','text')}${wide(p?'Save changes':'Confirm salary received','confirmPay')}${p?wide('Remove this payment','delete','pay','soft').replace('data-act',`data-id="${esc(p.id)}" data-act`):''}
+  <p class="muted" style="margin-bottom:0">Confirming adds it to your income in the month it was paid and updates your budgets. It replaces any typed job income for that month.</p></div></div>
+  <div class="pair"><div class="panel"><b>Hours in ${ymName(payMonth)}</b>${row('Days worked',r.workDays+' of '+r.plannedDays+' planned')}${row('Scheduled hours',H(r.scheduled))}${row('Actual hours, breaks included',H(r.actual))}${row('Actual paid hours',H(r.actualPaid))}${row('Unpaid breaks',H(r.rest))}${row('Paid hours in the forecast',H(r.paid))}${row('Overtime hours',H(r.over))}${r.unrecorded?alertBox('near',`<b>${r.unrecorded} past shift${r.unrecorded>1?'s are':' is'} not recorded</b>`,btn('Record','jobTab','Calendar')):''}</div>
+  <div class="panel keep"><b>This month only</b><div style="height:10px"></div>${field('Other allowances (₩)','mAllow',r.monthAllowance||'')}${field('Other deductions (₩)','mDeduct',r.otherDeduction||'')}${field('What for (optional)','mNote',r.note,'text')}${wide('Save','saveMonthAdjust','','soft')}</div></div>`;
+}
+const dayTone={worked:'ok',planned:'info',absent:'over',leave:'near',closed:'near',unpaid:'near',off:''};
+function calendarTab(j){
+  const D=book(j.id),first=Pay.monday(payMonth+'-01'),end=payMonth+'-'+Pay.lastOf(payMonth),days=[];
+  for(let m=first;m<=end;m=Pay.add(m,7))days.push(...Pay.week(D,m,todayIso()).days);
+  if(!isDate(workDay)||(workDay.slice(0,7)!==payMonth&&!days.some(d=>d.date===workDay)))workDay=todayIso().startsWith(payMonth)?todayIso():payMonth+'-01';
+  const d=Pay.week(D,Pay.monday(workDay),todayIso()).days.find(x=>x.date===workDay),l=d.log||{},s=d.shift||[],plan=d.plan;
+  return jobNotices(j,payOf(j.id,payMonth))+`<div class="pair"><div class="panel"><div class="cal">${WD.map(x=>`<span class="muted">${DN[x]}</span>`).join('')}${days.map(x=>`<button data-act="pickDay" data-v="${x.date}" class="${x.date===workDay?'sel ':''}${x.date.slice(0,7)===payMonth?'':'out'}" aria-label="${x.date}, ${x.status==='off'?'no shift':(STATUS[x.status]||'Planned')+', '+H(x.paid)+', '+money(x.pay)}"><b>${Number(x.date.slice(8))}</b>${x.status==='off'?'':`<span class="tag ${dayTone[x.status]}">${x.status==='worked'||x.status==='planned'||x.status==='leave'?h1(x.paid):x.status==='absent'?'✕':'—'}</span>`}${x.late?'<u title="Not recorded"></u>':''}</button>`).join('')}</div>
+  <p class="muted" style="margin-bottom:0">Green: worked. Blue: planned. A dot means a past shift is not recorded.</p></div>
+  <div class="panel keep" id="logForm"><b>${DN[Pay.dow(workDay)]} ${workDay}</b>${d.log?` ${tag({k:dayTone[d.status],t:STATUS[d.status]})}`:''}${row('Planned',plan?`${s[0]}–${s[1]} · ${H(plan.paid)} paid`:'No shift')}${d.log?row('Actual',H(d.paid)+' paid')+row('Actual − planned',(d.paid-(plan?plan.paid:0)<0?'−':'+')+H(Math.abs(d.paid-(plan?plan.paid:0)))):''}
+  ${plan&&!d.log?wide('✓ Worked as planned','asPlanned'):''}<div style="height:12px"></div>
+  ${select('What happened','lStatus',Object.entries(STATUS),l.status||'worked')}<div id="lTimes"><div class="twocol" style="margin:0">${field('Actual start','lStart',l.start||s[0]||'','time')}${field('Actual end','lEnd',l.end||s[1]||'','time')}</div>${field('Unpaid break (minutes)','lRest',d.log&&l.status==='worked'?l.rest:plan?plan.rest:0)}
+  <details class="more" ${l.wage||l.over!==undefined&&l.over!==''?'open':''}><summary>Change wage or overtime for this day</summary><div style="height:10px"></div>${field('Hourly wage (₩), empty = '+money(Pay.termOn(D,workDay).wage),'lWage',l.wage||'')}${field('Overtime hours, empty = automatic','lOver',l.over??'')}</details></div>
+  ${field('Notes (optional)','lNote',l.note||'','text')}<div id="lInfo"></div>${wide(d.log?'Save changes':'Save work day','saveLog')}${d.log?wide('Delete this work day','delete','shifts','soft').replace('data-act',`data-id="${esc(l.id)}" data-act`):''}
+  <details class="more" style="margin-top:14px"><summary>Change the plan for this day only</summary><p class="muted">The weekly schedule stays the same.</p><div class="twocol" style="margin:0">${field('Start','oStart',s[0]||'','time')}${field('End','oEnd',s[1]||'','time')}${field('Break start','oB1',s[2]||'','time')}${field('Break end','oB2',s[3]||'','time')}</div>${wide('Save plan for this day','planDay','','soft')}${plan?wide('No shift this day','planOff','','soft'):''}</details></div></div>`;
+}
+// Works out the day while it is being typed, with the same rules as the saved result.
+function logInfo(){
+  if(!$('lInfo'))return;
+  const st=$('lStatus').value;$('lTimes').classList.toggle('hide',st!=='worked');
+  const e=readLog(),D=book(jobId);let html='';
+  if(st!=='worked')html=st==='leave'?'<p class="muted">Paid for the hours planned.</p>':st==='absent'?'<p class="muted">An absence on an agreed day removes that week’s 주휴수당.</p>':'';
+  else if(!e.bad){const x={...data,shifts:data.shifts.filter(s=>s.id!==e.id).concat(e)},d=Pay.week(Pay.index(x,jobId),Pay.monday(workDay),todayIso()).days.find(y=>y.date===workDay);
+    html=`<div style="background:#edf5f1;border-radius:10px;padding:10px"><b style="font-size:18px">${money(d.pay)}</b><div class="muted">${H(d.paid)} × ${money(d.wage)}${d.over?' · '+H(d.over)+' overtime'+(d.overtime?', +'+money(d.overtime):''):''}${d.nightPay?' · night +'+money(d.nightPay):''}</div></div>`}
+  $('lInfo').innerHTML=html;
+}
+function readLog(){
+  const v=id=>$(id).value.trim(),e={id:jobId+'-'+workDay,job:jobId,date:workDay,status:v('lStatus'),start:'',end:'',rest:0,wage:0,over:'',note:v('lNote')};
+  if(e.status!=='worked')return e;
+  Object.assign(e,{start:v('lStart'),end:v('lEnd'),rest:num(v('lRest')),wage:num(v('lWage')),over:v('lOver')===''?'':dec(v('lOver'))});
+  const s=Pay.planned([e.start,e.end]);e.bad=Pay.problem([e.start,e.end,'',''])||(e.rest>=s.total?'The break is as long as the shift.':e.over!==''&&e.over*60>s.total-e.rest?'Overtime cannot be more than the hours worked.':'');
+  if(!e.bad)delete e.bad;return e;
+}
+function weekCard(j,w){
+  const h=w.holiday,f=w.from,by=ym=>sum(w.days.filter(d=>{const p=Pay.period(j,ym);return d.date>=p.from&&d.date<=p.to}),d=>d.pay),r=Pay.period(j,payMonth),split=w.from<r.from||w.to>r.to;
+  return `<details class="panel" data-week="${f}" ${f<=todayIso()&&todayIso()<=w.to?'open':''}><summary><span style="display:inline-flex;justify-content:space-between;gap:8px;width:calc(100% - 20px)"><span>${f.slice(5)} to ${w.to.slice(5)}</span><span class="right">${money(w.gross)}</span></span></summary>
+  <div style="margin-top:8px">${row('Working days',w.workDays+' worked, '+w.scheduledDays+' planned')}${row('Scheduled hours',H(w.scheduled))}${row('Actual hours, breaks included',H(w.actual))}${row('Unpaid breaks',H(w.rest))}${row('Paid hours',H(w.paid)+(w.actualPaid!==w.paid?` <span class="muted">${H(w.actualPaid)} recorded</span>`:''))}</div>
+  <table style="margin:8px 0"><tbody>${w.days.filter(d=>d.status!=='off').map(d=>`<tr><td>${DN[Pay.dow(d.date)]} ${d.date.slice(5)}<div class="muted">${STATUS[d.status]||'Planned'}</div></td><td>${H(d.paid)} × ${money(d.wage)}</td><td>${money(d.regular)}</td></tr>`).join('')||'<tr><td>No shifts</td></tr>'}</tbody></table>
+  ${row('Regular wages',money(w.regular))}${row('Overtime extra pay'+(w.over?` <span class="muted">${H(w.over)}</span>`:''),money(w.overtime))}${w.night?row('Night work extra pay',money(w.night)):''}
+  <div class="row"><span>주휴수당 ${tag(HOL[h.status])}<div class="muted">${h.basis?`${h1(h.basis)} ÷ 5 = ${h1(h.minutes)} × ${money(h.wage)}`:''}</div></span><b class="right">${money(h.amount)}</b></div><p class="muted">${h.reasons.map(esc).join('<br>')}${h.capped&&h.status!=='no'?'<br>Agreed hours above 8 a day are not counted here. They are overtime at workplaces with 5 or more employees.':''}</p>
+  ${row('Other allowances',money(w.allowance))}${row('<b>Expected gross wages</b>',money(w.gross))}${split?`<p class="muted">This week touches two pay periods. ${money(by(payMonth))} of the daily pay counts in ${ymName(payMonth)}. 주휴수당 and allowances count once, in the period with ${w.owed}.</p>`:''}
+  <div class="keep" style="margin-top:10px">${select('주휴수당 for this week','wConfirm'+f,[['','Check automatically'],['yes','My employer confirmed it is paid'],['no','My employer does not pay it']],h.confirm)}${field('Other allowances (₩)','wAllow'+f,w.allowance||'')}${field('What for (optional)','wNote'+f,w.note,'text')}${wide('Save','saveWeekAdjust',f,'soft')}</div></details>`;
+}
+const weeksTab=j=>jobNotices(j,payOf(j.id,payMonth))+payOf(j.id,payMonth).weeks.map(w=>weekCard(j,w)).join('');
+function scheduleTab(j){
+  const D=book(j.id),first=D.standing[0];
+  if(!isDate(planWeek))planWeek=Pay.monday(!first?j.start:todayIso()>j.start?todayIso():j.start);
+  const w=Pay.week(D,planWeek,todayIso()),once=D.once.get(planWeek);
+  return `<div class="panel keep"><b>Weekly schedule</b><div style="height:10px"></div>${field('Week','planWeek',planWeek,'date','min="2026-11-02" max="2028-01-31"')}<p class="muted">${planWeek} to ${w.to}${once?' · has its own changes':''}</p>
+  ${WD.map((k,i)=>{const s=w.days[i].shift;return `<div class="smart"><label style="font-weight:700;font-size:13px;display:flex;gap:8px;align-items:center"><input type="checkbox" class="dayOn" id="sOn${k}" ${s?'checked':''}> ${DN[k]} <span class="muted" id="sInfo${k}" style="font-weight:400"></span></label><div id="sBox${k}" class="twocol" style="margin:8px 0 0">${field('Start','sA'+k,s?s[0]:'','time')}${field('End','sB'+k,s?s[1]:'','time')}${field('Break start','sC'+k,s?s[2]:'','time')}${field('Break end','sD'+k,s?s[3]:'','time')}</div></div>`}).join('')}
+  <div id="sTotal" style="margin:12px 0"></div>${select('Use this schedule','sScope',first?[['from','From this week on'],['once','This week only']]:[['from','From this week on']])}${wide('Save schedule','saveSchedule')}${once?wide('Go back to the usual schedule','delete','schedules','soft').replace('data-act',`data-id="${esc(once.id)}" data-act`):''}<p class="muted" style="margin-bottom:0">Earlier weeks keep their own schedule.</p></div>
+  ${D.standing.length>1?`<div class="panel"><b>Schedule history</b>${D.standing.slice().reverse().map(s=>`<div class="row"><span>From ${s.from}<div class="muted">${WD.filter(k=>s.days[k]).map(k=>DN[k]+' '+s.days[k][0]+'–'+s.days[k][1]).join(', ')||'No shifts'}</div></span>${del('schedules',s.id)}</div>`).join('')}</div>`:''}`;
+}
+const readShift=(...ids)=>ids.map(i=>$(i).value);
+function scheduleInfo(){
+  if(!$('sTotal'))return;let t=0,n=0,bad=0;
+  WD.forEach(k=>{const o=$('sOn'+k).checked,s=readShift('sA'+k,'sB'+k,'sC'+k,'sD'+k),why=o?Pay.problem(s):'',p=o&&!why&&Pay.planned(s);$('sBox'+k).classList.toggle('hide',!o);
+    $('sInfo'+k).textContent=!o?'':why?why:H(p.total)+' − '+H(p.rest)+' break = '+H(p.paid)+' paid';if(p){t+=p.paid;n++}if(why)bad++});
+  $('sTotal').innerHTML=row('<b>Agreed hours a week</b>',H(t))+row('Working days',n);
+}
+const termFields=(t,from)=>`${field('Hourly wage, 시급 (₩)','tWage',t.wage||'')}${from===undefined?'':field('These terms apply from','tFrom',from,'date','min="2026-11-01" max="2027-12-31"')}<div class="twocol" style="margin:0">${field('Contract hours a week','tHours',t.hours||'')}${field('Contract days a week','tDays',t.days||'')}</div>${select('Workplace size','tSize',SIZE,t.size)}${field('Deductions from pay (%)','tDed',t.ded||'','number','placeholder="e.g. 3.3, or empty" list="dedList"')}<datalist id="dedList"><option value="3.3">Business income tax<option value="0.9">Employment insurance</datalist>${field('Overtime extra pay (%), empty = by workplace size','tOt',t.ot===undefined?'':t.ot)}<p class="muted">Use the numbers from your contract or payslip. Hours exclude breaks.</p>`;
+function contractTab(j){
+  const n=j||{name:'',position:'',start:todayIso()<'2026-11-01'?'2027-01-01':todayIso(),end:'',payDay:10,payNext:true,periodStart:1,bank:'Shinhan Bank'},D=j&&book(j.id),now=D?Pay.termOn(D,todayIso()):{},has=D&&D.terms.length;
+  const editTerm=has&&D.terms.find(t=>t.id===termEdit),t=editTerm||now;
+  return `<div class="pair"><div class="panel keep"><b>${j?'Workplace':'Your workplace'}</b><div style="height:10px"></div>${field('Workplace name','jName',n.name,'text')}${field('Job position','jPos',n.position,'text')}<div class="twocol" style="margin:0">${field('Start date','jStart',n.start,'date','max="2027-12-31"')}${field('End date (if any)','jEnd',n.end,'date')}${field('Payday (day of month)','jPayDay',n.payDay)}${select('Paid in','jPayNext',[['1','The next month'],['','The same month']],n.payNext?'1':'')}</div>${field('Pay period starts on day','jPeriod',n.periodStart)}<p class="muted">1 means the 1st to the end of the month.</p>${select('Salary account','jBank',banks,n.bank)}${j?'':'<b>Pay</b><div style="height:10px"></div>'+termFields({})}${wide(j?'Save workplace':'Save and add my schedule','saveJob',j?j.id:'')}${j?wide('Delete this workplace','deleteJob','','soft')+wide('Add another workplace','newJob','','soft'):data.jobs.length?wide('Cancel','cancelJob','','soft'):''}</div>
+  ${j?`<div class="panel keep"><b>${editTerm?'Correct these terms':has?'Change wage or terms':'Wage and terms'}</b><p class="muted">Days before the start date keep their old wage.</p>${termFields(t,editTerm?t.from:has?todayIso()>j.start?todayIso():j.start:j.start)}${wide('Save terms','saveTerms')}${editTerm?wide('Cancel','editTerm','','soft'):''}
+  <div style="height:10px"></div><b>Wage history</b>${D.terms.slice().reverse().map(x=>`<div class="row"><span><b>${money(x.wage)}</b><div class="muted">From ${x.from}${x.hours?' · '+x.hours+' h a week':''}${x.ded?' · '+x.ded+'% deducted':''}</div></span><span class="right">${btn('Edit','editTerm',x.id,'edit')}${D.terms.length>1?del('terms',x.id):''}</span></div>`).join('')||'<p class="muted">Nothing yet.</p>'}</div>`:''}</div>`;
+}
+// Small column chart with its values in the tooltip and in the table below it.
+const mini=(items,c,f)=>{const max=Math.max(1,...items.map(x=>x[1]));return `<div class="cols">${items.map(([l,v,on])=>`<span class="col ${on?'sel':''}" title="${l}: ${f(v)}"><span class="plot"><i style="height:${v/max*100}%;background:${c}"></i></span>${l}</span>`).join('')}</div>`};
+function analyticsTab(j){
+  const list=jobMonths(j).filter(x=>x>='2027'),all=list.map(ym=>({ym,...payOf(j.id,ym),p:data.pay.find(x=>x.id===j.id+'-'+ym)})),net=x=>x.p?x.p.calc.net:x.net,hol=x=>x.p?x.p.calc.holiday:x.holiday,s=f=>sum(all,f),cur=payOf(j.id,payMonth),i=all.findIndex(x=>x.ym===payMonth);
+  if(!list.includes(compareWith))compareWith=list[i>0?i-1:1];const A=payMonth<'2027'?{ym:payMonth,...cur,p:data.pay.find(x=>x.id===j.id+'-'+payMonth)}:all[i],B=all.find(x=>x.ym===compareWith),sh=x=>ymName(x.ym).slice(0,3),dash=(p,v)=>p?money(v):'–';
+  const line=(l,f,g=money)=>`<tr><td>${l}</td><td>${g(f(A))}</td><td>${g(f(B))}</td><td>${(f(A)-f(B)<0?'−':'+')+g(Math.abs(f(A)-f(B)))}</td></tr>`;
+  return `<div class="twocol cards">${card('Hours worked in 2027',H(s(x=>x.actualPaid)),'Recorded, without breaks')}${card('Salary received in 2027',money(sum(data.pay.filter(p=>p.job===j.id&&inYear(p.date)),amountOf)),'Confirmed payments')}${card('Expected for the year',money(s(net)),'Forecast, after deductions')}${card('주휴수당 for the year',money(s(hol)),'Included in the forecast')}</div>
+  <div class="pair"><div class="panel"><b>Expected and received salary</b>${columns(all.map(x=>x.p?x.p.amount:0),all.map(net),BLUE,'received','expected','The dark line marks the expected salary.')}</div>
+  <div class="panel"><b>주휴수당 by month</b>${mini(all.map(x=>[sh(x),hol(x),x.ym===payMonth]),GREEN,money)}</div></div>
+  <div class="pair"><div class="panel"><b>Paid hours by month</b><p class="muted">Recorded work and planned shifts.</p>${mini(all.map(x=>[sh(x),x.paid,x.ym===payMonth]),TEAL,H)}</div>
+  <div class="panel"><b>Paid hours by week, ${ymName(payMonth)}</b>${mini(cur.weeks.map(w=>[w.from.slice(5),w.paid]),TEAL,H)}</div></div>
+  <div class="panel"><b>Compare months</b><div style="height:8px"></div>${select('Compare '+ymName(payMonth)+' with','compareWith',list.map(x=>[x,ymName(x)]),compareWith)}<div class="scroll"><table><thead><tr><th></th><th>${sh(A)}</th><th>${sh(B)}</th><th>Change</th></tr></thead><tbody>${line('Paid hours',x=>x.paid,H)}${line('Overtime hours',x=>x.over,H)}${line('Regular wages',x=>(x.p?x.p.calc:x).regular)}${line('주휴수당',hol)}${line('Expected net',net)}${line('Received',x=>x.p?x.p.amount:0)}</tbody></table></div></div>
+  <div class="panel"><b>All months</b><div class="scroll"><table><thead><tr><th>Month</th><th>Days</th><th>Paid hours</th><th>주휴수당</th><th>Expected</th><th>Received</th><th>Difference</th></tr></thead><tbody>${all.map(x=>`<tr><td>${sh(x)}</td><td>${x.workDays}</td><td>${H(x.paid)}</td><td>${money(hol(x))}</td><td>${money(net(x))}</td><td>${dash(x.p,x.p&&x.p.amount)}</td><td>${dash(x.p,x.p&&x.p.amount-net(x))}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="panel"><b>Daily hours, ${ymName(payMonth)}</b><div class="scroll"><table><thead><tr><th>Day</th><th>Planned</th><th>Actual</th><th>Pay</th></tr></thead><tbody>${cur.days.filter(d=>d.plan||d.log).map(d=>`<tr><td>${DN[Pay.dow(d.date)]} ${d.date.slice(5)}</td><td>${d.plan?H(d.plan.paid):'–'}</td><td>${d.log?H(d.paid):'–'}</td><td>${money(d.pay)}</td></tr>`).join('')||'<tr><td>No shifts</td></tr>'}</tbody></table></div></div>${wide('Export work log (CSV)','workCsv','','soft')}`;
+}
+const JOBTABS={Pay:payTab,Calendar:calendarTab,Weeks:weeksTab,Schedule:scheduleTab,Contract:contractTab,Analytics:analyticsTab};
+const put=(kind,e)=>{const i=data[kind].findIndex(x=>x.id===e.id);if(i<0)data[kind].push(e);else data[kind][i]=e};
+const adjusted=(key,o)=>{const id=jobId+'-'+key,was=data.adjust.find(x=>x.id===id)||{};put('adjust',{id,job:jobId,key,allowance:0,deduction:0,note:'',confirm:'',...was,...o})};
+// Changes single days of one week without touching the standing schedule.
+function planOnce(mon,days){const id=jobId+'-'+mon+'-once',was=data.schedules.find(x=>x.id===id);put('schedules',{id,job:jobId,from:mon,once:true,days:{...(was?was.days:{}),...days}})}
+function readTerms(job,from){
+  const t={wage:num($('tWage').value),hours:dec($('tHours').value),days:num($('tDays').value),size:$('tSize').value,ded:dec($('tDed').value),ot:$('tOt').value.trim()===''?'':dec($('tOt').value)};
+  const bad=!t.wage?'Enter your hourly wage.':!isDate(from)?'Choose a start date between November 2026 and December 2027.':t.hours>52||t.days>7?'Check the contract hours and days.':t.ded>=100?'Check the deduction percentage.':'';
+  if(bad){alert(bad);return null}
+  const min=Pay.minimumOn(from<'2027'?'2027-01-01':from);if(t.wage<min&&!confirm(money(t.wage)+' is under the 2027 minimum wage of '+money(min)+'. Save it anyway?'))return null;
+  return {id:job+'-'+from,job,from,...t};
+}
+const jobActions={
+  jobTab(v){jobTab=v;page='Job';render(true)},
+  openPay(ym,id){jobId=id;payMonth=ym;if(ym>='2027')month=Number(ym.slice(5))-1;jobTab='Pay';page='Job';render(true)},
+  pickDay(v){workDay=v;render();if(innerWidth<1000)$('logForm').scrollIntoView({block:'start',behavior:'smooth'})},
+  saveJob(id){
+    const v=k=>$(k).value.trim(),j={id:id||newId(),name:v('jName'),position:v('jPos'),start:v('jStart'),end:v('jEnd'),payDay:num(v('jPayDay')),payNext:!!v('jPayNext'),periodStart:num(v('jPeriod')),bank:v('jBank')};
+    if(!j.name)return alert('Enter the workplace name.');if(!/^\d{4}-\d\d-\d\d$/.test(j.start))return alert('Enter the start date.');if(j.end&&j.end<j.start)return alert('The end date is before the start date.');
+    if(j.payDay<1||j.payDay>31)return alert('The payday must be 1 to 31.');if(j.periodStart<1||j.periodStart>28)return alert('The pay period must start on day 1 to 28.');
+    const t=id?null:readTerms(j.id,j.start<'2026-11-01'?'2026-11-01':j.start);if(!id&&!t)return;
+    const from=today.getFullYear()===2027?today.getMonth():0,typed=!id&&months.map((_,i)=>i).filter(i=>i>=from&&data.plans[i].job&&!paidInto(i).length);
+    put('jobs',j);if(t)put('terms',t);jobId=j.id;adding=false;planWeek='';
+    if(typed&&typed.length&&confirm('Your plan counts a typed job income, for example '+money(data.plans[typed[0]].job)+' in '+months[typed[0]]+'. Count only confirmed salaries from now on? '+(typed.length>1?months[typed[0]]+' to December are':months[typed[0]]+' is')+' set to ₩0 until you confirm a salary. Cancel keeps the typed amounts.'))clearTyped(typed);
+    if(!id)jobTab='Schedule';save();render(true);toast(id?'Workplace saved.':'Saved. Now add your weekly schedule.');
+  },
+  confirmedOnly(){const l=months.map((_,i)=>i).filter(i=>data.plans[i].job&&!paidInto(i).length&&!(today.getFullYear()===2027&&i<today.getMonth()));if(!confirm('Set the typed job income to ₩0 in '+l.map(i=>months[i]).join(', ')+'? Each month then counts only the salary you confirm. Budgets you have not edited are recalculated.'))return;clearTyped(l);save();render();toast('Only confirmed salaries count now.')},
+  newJob(){adding=true;render(true)},
+  cancelJob(){adding=false;render(true)},
+  deleteJob(){
+    if(data.pay.some(p=>p.job===jobId))return alert('This workplace has confirmed salaries, so it cannot be deleted. Set an end date instead.');
+    const kinds=['terms','schedules','shifts','adjust'],n=sum(kinds,k=>data[k].filter(x=>x.job===jobId).length);
+    if(!confirm('Delete this workplace and its '+n+' wage, schedule and work records?'))return;
+    kinds.forEach(k=>{const ids=data[k].filter(x=>x.job===jobId).map(x=>x.id);data[k]=data[k].filter(x=>x.job!==jobId);forget(k,ids)});
+    data.jobs=data.jobs.filter(x=>x.id!==jobId);forget('jobs',[jobId]);jobId='';save();render(true);
+  },
+  editTerm(v){termEdit=v;render()},
+  saveTerms(){
+    const from=$('tFrom').value,t=readTerms(jobId,from);if(!t)return;const old=data.terms.filter(x=>x.job===jobId),was=old.find(x=>x.id===termEdit);
+    if(old.length&&from<todayIso()&&!confirm('This recalculates every day from '+from+'. Salaries you already confirmed keep their calculation. Continue?'))return;
+    if(was&&was.id!==t.id){data.terms=data.terms.filter(x=>x!==was);forget('terms',[was.id])}
+    put('terms',t);termEdit='';save();render();toast('Terms saved. Earlier days keep their wage.');
+  },
+  saveSchedule(){
+    const days={};let bad='';WD.forEach(k=>{if(!$('sOn'+k).checked){days[k]=null;return}const s=readShift('sA'+k,'sB'+k,'sC'+k,'sD'+k),w=Pay.problem(s);if(w)bad=bad||DN[k]+': '+w;days[k]=s});
+    if(bad)return alert(bad);
+    if($('sScope').value==='once')planOnce(planWeek,days);
+    else{const id=jobId+'-'+planWeek;put('schedules',{id,job:jobId,from:planWeek,once:false,days});const o=data.schedules.find(x=>x.id===id+'-once');if(o){data.schedules=data.schedules.filter(x=>x!==o);forget('schedules',[o.id])}}
+    save();render(true);toast('Schedule saved. Pay and 주휴수당 are updated.');
+  },
+  planDay(){const s=readShift('oStart','oEnd','oB1','oB2'),bad=Pay.problem(s);if(bad)return alert(bad);planOnce(Pay.monday(workDay),{[Pay.dow(workDay)]:s});save();render();toast('Plan changed for '+workDay+' only.')},
+  planOff(){planOnce(Pay.monday(workDay),{[Pay.dow(workDay)]:null});save();render();toast('No shift on '+workDay+'.')},
+  asPlanned(){const s=Pay.planOn(book(jobId),workDay);$('lStatus').value='worked';$('lStart').value=s[0];$('lEnd').value=s[1];$('lRest').value=Pay.planned(s).rest;$('lWage').value='';$('lOver').value='';jobActions.saveLog()},
+  saveLog(){
+    const e=readLog();if(e.bad)return alert(e.bad);
+    if(e.status!=='worked'&&!Pay.planOn(book(jobId),workDay))return alert('There is no planned shift on this day.');
+    if(workDay>todayIso()&&e.status==='worked'&&!data.shifts.some(x=>x.id===e.id)&&!confirm('This day has not come yet. Record it as worked anyway?'))return;
+    put('shifts',e);save();render();const d=Pay.week(book(jobId),Pay.monday(workDay),todayIso());toast('Saved. '+money(d.days.find(x=>x.date===workDay).pay)+' for the day, 주휴수당: '+HOL[d.holiday.status].t.replace('✓ ','').toLowerCase()+'.');
+  },
+  saveWeekAdjust(f){adjusted(f,{allowance:num($('wAllow'+f).value),note:$('wNote'+f).value.trim(),confirm:$('wConfirm'+f).value});save();const open=[...document.querySelectorAll('[data-week][open]')].map(x=>x.dataset.week);render();open.forEach(x=>{const e=document.querySelector(`[data-week="${x}"]`);if(e)e.open=true});toast('Week saved.')},
+  saveMonthAdjust(){adjusted(payMonth,{allowance:num($('mAllow').value),deduction:num($('mDeduct').value),note:$('mNote').value.trim()});save();render();toast('Saved.')},
+  confirmPay(){
+    const amount=num($('payAmount').value),date=$('payDate').value,id=jobId+'-'+payMonth,was=data.pay.find(x=>x.id===id),j=data.jobs.find(x=>x.id===jobId);
+    if(!amount)return alert('Enter the salary you received.');if(!isDate(date))return alert('Enter the payment date.');
+    if(date>todayIso()&&!confirm(date+' has not come yet. Has this salary really arrived?'))return;
+    put('pay',{id,job:jobId,month:payMonth,amount,date,bank:$('payBank').value,note:$('payNote').value.trim(),calc:was?was.calc:Pay.snapshot(payOf(jobId,payMonth))});
+    save();render(true);toast(inYear(date)?money(amount)+' added to '+months[monthOf({date})]+' income. Budgets updated.':'Saved. It was not paid in 2027, so it is not in this year’s income.');
+  },
+  recalc(){const p=data.pay.find(x=>x.id===jobId+'-'+payMonth);put('pay',{...p,calc:Pay.snapshot(payOf(jobId,payMonth))});save();render();toast('Expected salary updated.')},
+  workCsv(){
+    const rows=[['Date','Workplace','Status','Planned hours','Start','End','Break minutes','Paid hours','Overtime hours','Hourly wage','Regular wages','Overtime extra','Night extra','Notes']];
+    data.jobs.forEach(j=>{const D=book(j.id);[...D.shifts.keys()].sort().forEach(x=>{const d=Pay.week(D,Pay.monday(x),todayIso()).days.find(y=>y.date===x),n=m=>Number((m/60).toFixed(2));rows.push([x,j.name,STATUS[d.status],d.plan?n(d.plan.paid):'',d.log.start,d.log.end,d.rest,n(d.paid),n(d.over),d.wage,d.regular,d.overtime,d.nightPay,d.log.note])})});
+    download('GKS_work_log_2027.csv',csvText(rows),'text/csv;charset=utf-8');
+  }
+};
+const clearTyped=l=>l.forEach(i=>{const p=data.plans[i];data.plans[i]=build({...p,job:0},p.amt,p.custom)});
+
 function dashboard(){
   const c=calc(month),all=months.map((_,i)=>calc(i)),steps=[],a=c.p.amt;
   if(data.notice)steps.push(alertBox('info',esc(data.notice),btn('OK','notice')));
   if(planTotal(c.p)>c.income)steps.push(alertBox('over',`<b>⚠ Your budgets are ${money(planTotal(c.p)-c.income)} over your income</b>`,go('Fix','Transactions')));
+  dueInto(month).filter(x=>!x.pay&&x.due<=todayIso()).forEach(x=>steps.push(alertBox('info',`<b>Did your ${ymName(x.ym)} salary arrive?</b><br>${money(x.r.net)} expected on ${x.due}. Confirm it to update your budgets.`,`<button class="btn" data-act="openPay" data-v="${x.ym}" data-id="${esc(x.j.id)}">Confirm</button>`)));
   if(c.saved<c.target)steps.push(alertBox('ok',`<b>1. Save ${money(c.target-c.saved)}${c.saved>0?' more':''}</b><br>Savings and emergency reserve for ${months[month]}.`,btn('Add','record','Savings')));
   if(c.remitted<a.remit)steps.push(alertBox('info',`<b>2. Send ${money(a.remit-c.remitted)}${c.remitted>0?' more':''} to Nepal</b><br>Planned for ${months[month]}, fees included.`,btn('Record','record','Family remittance')));
   CATS.map(n=>[n,status(costIn(month,n),a[n])]).filter(x=>x[1].k!=='ok').forEach(([n,s])=>steps.push(alertBox(s.k,`<b>${esc(n)}</b><br>${esc(s.t)} of a ${money(a[n])} budget.`)));
@@ -278,21 +514,26 @@ function dashboard(){
   const dist=CATS.map(n=>[n,paidIn(month,n)]).sort((x,y)=>y[1]-x[1]),top=Math.max(1,dist[0][1]);
   const days=isNow(month)?new Date(2027,month+1,0).getDate()-today.getDate()+1:0;
   return head('Overview',months[month]+' 2027 financial snapshot')+steps.join('')+
-  `<div class="twocol cards">${card('Total income',money(c.income),'Scholarship + job + other')}${card('Total savings',money(c.saved),'Target '+money(c.target))}${card('Total sent to Nepal',money(c.remitted),'Plan '+money(a.remit)+', fees included')}${card('Total expenses',money(c.spent),c.reimb?money(c.net)+' after K-Pass money back':'Everyday spending only')}${card('Transportation expenses',money(c.transport),'Actually paid')}${card('K-Pass reimbursements',money(c.reimb),'Received this month')}${card('Remaining balance',money(c.left),'After savings, Nepal and expenses')}${card(c.safe<0?'Overspent':'Safe to spend',money(Math.abs(c.safe)),c.safe>0&&days?'About '+money(Math.floor(c.safe/days))+' a day, '+days+' day'+(days>1?'s':'')+' left':'Savings and Nepal set aside')}${card('Savings rate',c.saveRate.toFixed(2)+'%','Of monthly income')}${card('Spending rate',c.spendRate.toFixed(2)+'%','Of monthly income, after K-Pass')}</div>
+  `<div class="twocol cards">${card(data.jobs.length&&jobState(month)!=='typed, not confirmed'?'Confirmed income':'Total income',money(c.income),'Scholarship + job + other')}${card('Total savings',money(c.saved),'Target '+money(c.target))}${card('Total sent to Nepal',money(c.remitted),'Plan '+money(a.remit)+', fees included')}${card('Total expenses',money(c.spent),c.reimb?money(c.net)+' after K-Pass money back':'Everyday spending only')}${card('Transportation expenses',money(c.transport),'Actually paid')}${card('K-Pass reimbursements',money(c.reimb),'Received this month')}${card('Remaining balance',money(c.left),'After savings, Nepal and expenses')}${card(c.safe<0?'Overspent':'Safe to spend',money(Math.abs(c.safe)),c.safe>0&&days?'About '+money(Math.floor(c.safe/days))+' a day, '+days+' day'+(days>1?'s':'')+' left':'Savings and Nepal set aside')}${card('Savings rate',c.saveRate.toFixed(2)+'%','Of monthly income')}${card('Spending rate',c.spendRate.toFixed(2)+'%','Of monthly income, after K-Pass')}</div>
   <div class="pair"><div class="panel"><b>Income allocation</b><div class="seg" aria-hidden="true">${parts.filter(x=>x[1]>0).map(x=>`<i style="flex:${x[1]};background:${x[2]}" title="${x[0]}: ${money(x[1])}"></i>`).join('')}</div>${parts.map(x=>row(x[0],money(x[1])+` <span class="muted">${pc(x[1],Math.max(c.income,whole))}</span>`,x[2])).join('')}${c.left<0?alertBox('over','<b>⚠ '+money(-c.left)+' more went out than came in.</b>'):''}</div>
   <div class="panel"><b>Expense distribution</b>${c.spent?dist.map(([n,v])=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span>${esc(n)}</span><b class="right">${money(v)} <span class="muted">${share(v,c.spent).toFixed(0)}%</span></b></div>${bar(v,top,AMBER)}</div>`).join(''):'<p class="muted">No expenses recorded this month.</p>'}</div></div>
   <div class="pair"><div class="panel"><b>Monthly savings progress</b>${columns(all.map(x=>x.saved),all.map(x=>x.target),GREEN,'saved')}</div>
   <div class="panel"><b>Monthly remittance history</b>${columns(all.map(x=>x.remitted),all.map(x=>x.p.amt.remit),BLUE,'sent')}</div></div>
-  <div class="pair"><div class="panel"><b>Income composition</b>${row('GKS Scholarship',money(c.p.gks))}${bar(c.p.gks,c.income,'#239b72')}${row('Part-time salary',money(c.p.job))}${bar(c.p.job,c.income,'#5595ce')}${c.p.other?row('Other income',money(c.p.other))+bar(c.p.other,c.income,GREY):''}</div>
+  <div class="pair"><div class="panel"><b>Income composition</b>${row('GKS Scholarship',money(c.p.gks))}${bar(c.p.gks,c.income,'#239b72')}${row('Part-time salary'+(jobState(month)?` <span class="muted">${jobState(month)}</span>`:''),money(c.p.job))}${bar(c.p.job,c.income,'#5595ce')}${c.p.other?row('Other income',money(c.p.other))+bar(c.p.other,c.income,GREY):''}${jobLine(month)}</div>
   <div class="panel"><b>Quick actions</b><div class="twocol" style="margin-top:12px">${btn('＋ Add expense','record','Expense')}${go('Edit income','Income','soft')}${go('Choose expenses','Expenses','soft')}${go('Bank setup','Accounts','soft')}</div></div></div>`;
 }
+// The forecast beside the confirmed income, never inside it.
+function jobLine(m){
+  const due=dueInto(m).filter(x=>!x.pay),got=paidInto(m);if(!data.jobs.length)return '';
+  return got.map(p=>row('✓ Salary for '+ymName(p.month)+', paid '+p.date.slice(5),money(p.amount))).join('')+due.map(x=>row('Expected salary for '+ymName(x.ym)+' <span class="muted">not counted yet</span>',money(x.r.net))).join('')+`<div style="margin:10px 0 12px">${go('Open job and salary','Job','soft')}</div>`;
+}
 const applyTo=()=>select('Apply to','applyTo',[['one',months[month]+' only'],['all',months[month]+' and later months']]);
-const incomeFields=p=>`${field('GKS scholarship (₩)','gks',p.gks)}${field('Part-time job salary (₩)','job',p.job)}${field('Other income (₩)','other',p.other)}`;
+const incomeFields=p=>`${field('GKS scholarship (₩)','gks',p.gks)}${field('Part-time job salary (₩)'+(jobState(month)?' · '+jobState(month):''),'job',p.job,'number',paidInto(month).length?'readonly':'')}${field('Other income (₩)','other',p.other)}`;
 const LABEL={savings:'Savings',remit:'Family remittance to Nepal',reserve:'Emergency reserve'};
 const pctText=(a,inc)=>inc?String(Number(share(a,inc).toFixed(2))):'0';
 function incomePage(){
-  const p=data.plans[month],inc=incomeOf(p);
-  return head('Income management','Enter actual income received. Each month is separate.')+`<div class="panel">${incomeFields(p)}<div style="background:#edf5f1;border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b" id="incomePreview">${money(inc)}</b></div>${applyTo()}${wide('Save income','saveIncome')}<p class="muted">Budgets you have not edited are recalculated from the new income.</p></div>
+  const p=planOf(month),inc=incomeOf(p);
+  return head('Income management','Enter actual income received. Each month is separate.')+`<div class="panel">${incomeFields(p)}${jobLine(month)}<div style="background:#edf5f1;border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b" id="incomePreview">${money(inc)}</b></div>${applyTo()}${wide('Save income','saveIncome')}<p class="muted">Budgets you have not edited are recalculated from the new income.</p></div>
   <div class="panel"><b>Allocation percentages</b><p class="muted">Edit how your income for ${months[month]} is divided. If the total passes 100%, the app offers to reduce the spending budgets to fit.</p>${Object.keys(REC).map(k=>`<div class="row"><span>${esc(LABEL[k]||k)}<div class="muted">${money(p.amt[k])}</div></span><label class="right"><input class="pct" data-k="${esc(k)}" data-was="${pctText(p.amt[k],inc)}" aria-label="${esc(LABEL[k]||k)} percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="${pctText(p.amt[k],inc)}" style="width:74px;padding:9px;border:1px solid #dce3eb;border-radius:7px"> %</label></div>`).join('')}<div class="row"><b>Total allocation</b><b id="pctTotal"></b></div>${wide('Save allocation','savePct')}</div>`;
 }
 const allItems=()=>Object.entries(cats).flatMap(([c,subs])=>Object.entries(subs).flatMap(([sub,items])=>items.map(item=>({c,sub,item}))));
@@ -304,7 +545,7 @@ function expensesPage(){
 }
 const TYPES=['Expense','Savings','Savings withdrawal','Family remittance','Own account transfer'];
 function txPage(){
-  const p=data.plans[month];
+  const p=planOf(month);
   return head('Transactions',months[month]+' 2027')+btn('＋ Record a transaction','jump','','','width:100%;margin-bottom:12px')+
   `<div class="panel"><b>Smart budget and spending recommendations</b><p class="muted">Savings and family come first. Every spending budget then fits inside what is left. Edit any amount or percentage; the budgets you leave alone adjust to fit.</p>
   ${incomeFields(p)}<div id="smartTop"></div>${GROUPS.map(g=>`<div class="smart" data-g="${g.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${g.name}</b><span data-o="tag"></span></div><div class="muted">Recommended: <b data-o="rec"></b></div><div class="twocol" style="margin:0"><label class="label">${g.save?'Your target':'Your budget'} (₩)<input class="field smartWon" data-id="${g.id}" type="number" min="0" step="any" inputmode="numeric"></label><label class="label">% of income<input class="field smartPct" data-id="${g.id}" type="number" min="0" max="100" step="any" inputmode="decimal"></label></div><div data-o="bar"></div><div class="muted" style="display:flex;justify-content:space-between;gap:8px"><span data-o="act"></span><span data-o="left" class="right"></span></div></div>`).join('')}
@@ -313,7 +554,7 @@ function txPage(){
   <div class="panel"><b>Transactions · ${months[month]}</b>${entries(monthEntries(),x=>x.html)}</div>`;
 }
 function monthEntries(){
-  const inc=incomeOf(data.plans[month]),p=n=>pc(n,inc)+' of income',goal=id=>(data.goals.find(g=>g.id===id)||{name:'General savings'}).name;
+  const inc=incomeOf(planOf(month)),p=n=>pc(n,inc)+' of income',goal=id=>(data.goals.find(g=>g.id===id)||{name:'General savings'}).name;
   return [...inMonth(data.tx,month).map(t=>({date:t.date,html:entry(t.desc||t.item,[t.date,t.category,t.desc&&t.item,t.trips&&t.trips+' trip'+(t.trips>1?'s':''),t.method,t.bank!==t.method&&t.bank,t.note],money(t.amount),p(t.amount),'tx',t.id)})),
     ...inMonth(data.savings,month).map(s=>({date:s.date,html:entry(goal(s.goal),[s.date,s.type==='out'?'Savings withdrawal':'Savings',s.desc,s.bank,s.note],money(signed(s)),p(s.amount),'savings',s.id)})),
     ...inMonth(data.remit,month).map(r=>({date:r.date,html:entry('Nepal: '+r.person,[r.date,'Family remittance',r.service,r.desc,r.note],money(sent(r)),(r.fee?'incl. fee '+money(r.fee)+' · ':'')+p(sent(r)),'remit',r.id)})),
@@ -344,12 +585,12 @@ function itemChanged(){const t=$('txCat').value===TR;$('txTrips').closest('label
 const formMonth=()=>{const d=$('txDate').value;return inYear(d)?monthOf({date:d}):month};
 function txInfo(){
   if(!$('txInfo'))return;
-  const m=formMonth(),inc=incomeOf(data.plans[m]),n=num($('txAmount').value)+(txType==='Family remittance'?num($('rFee').value):0);let h='';
+  const m=formMonth(),inc=incomeOf(planOf(m)),n=num($('txAmount').value)+(txType==='Family remittance'?num($('rFee').value):0);let h='';
   if(n&&txType!=='Own account transfer')h+=`<div style="background:#edf5f1;border-radius:10px;padding:10px;margin-bottom:6px"><b style="font-size:18px">${money(n)}</b><div class="muted">${inc?pc(n,inc)+' of monthly income':'No income entered for '+months[m]}</div></div>`;
   if(txType==='Expense'){
-    const c=$('txCat').value,was=editing&&editing.kind==='tx'&&isEditing(),mine=was&&was.category===c&&monthOf(was)===m?was.amount:0,left=data.plans[m].amt[c]-costIn(m,c)+mine;
+    const c=$('txCat').value,was=editing&&editing.kind==='tx'&&isEditing(),mine=was&&was.category===c&&monthOf(was)===m?was.amount:0,left=planOf(m).amt[c]-costIn(m,c)+mine;
     if(n>left)h+=alertBox('over',`<b>⚠ This is ${money(n-Math.max(0,left))} more than your remaining ${esc(c)} budget.</b><br>Remaining: ${money(left)}`);
-    else h+=`<span class="tag ${status(costIn(m,c)-mine+n,data.plans[m].amt[c]).k}">${money(left-n)} left in ${esc(c)}${n?' after this':''}</span>`;
+    else h+=`<span class="tag ${status(costIn(m,c)-mine+n,planOf(m).amt[c]).k}">${money(left-n)} left in ${esc(c)}${n?' after this':''}</span>`;
     if($('txItem').value==='K-Pass top-up')h+='<p class="muted">Record either the top-up or the rides it pays for, not both.</p>';
   }
   $('txInfo').innerHTML=h;
@@ -364,7 +605,7 @@ const setGroup=(g,total)=>{ // spreads a group total over its categories
 const over=()=>{const inc=incomeOf(draft);return sum(['savings','remit',...LIVING].filter(k=>draft.custom.includes(k)),k=>draft.amt[k])+sum(['savings','remit'].filter(k=>!draft.custom.includes(k)),k=>draft.amt[k])-inc};
 function smart(active){
   if(!$('smartSum'))return;
-  if(!draft)draft=copy(data.plans[month]);
+  if(!draft)draft=copy(planOf(month));
   const inc=readIncome(),income=incomeOf(inc),fit=build(inc,draft.amt,draft.custom);Object.assign(draft,inc);
   Object.keys(REC).forEach(k=>{if(!draft.custom.includes(k))draft.amt[k]=fit.amt[k]});
   const base=recommend(income),rec={...recommend(income,draft.amt.savings,draft.amt.remit),savings:base.savings,remit:base.remit};
@@ -393,7 +634,7 @@ function transportPage(){
 function nepalPage(){
   const c=calc(month),plan=c.p.amt.remit,t=a=>({n:a.length,krw:sum(a,r=>r.krw),fee:sum(a,r=>r.fee),npr:sum(a,r=>r.npr)}),m=t(inMonth(data.remit,month)),y=t(data.remit),r=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
   return head('Nepal remittance','Send money home consistently.')+`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${money(c.remitted)} <span class="muted">/ ${money(plan)}</span></b>${tag(saveStatus(c.remitted,plan))}</div>${bar(c.remitted,plan,BLUE)}<table><thead><tr><th>Totals</th><th>${months[month]}</th><th>2027</th></tr></thead><tbody>${r('Sent',money(m.krw),money(y.krw))}${r('Transfer fees',money(m.fee),money(y.fee))}${r('Total cost',money(m.krw+m.fee),money(y.krw+y.fee))}${r('Family received',npr(m.npr),npr(y.npr))}${r('Transfers',m.n,y.n)}</tbody></table><p style="font-size:12px"><b>Sent in ${months.filter((_,i)=>inMonth(data.remit,i).length).length} of 12 months</b></p>${btn('＋ Record a remittance','record','Family remittance','','width:100%')}<p class="muted" style="margin-bottom:0">Remittances and their fees count once, here, and never as expenses.</p></div>
-  <div class="panel"><b>Sent by month</b>${columns(months.map((_,i)=>calc(i).remitted),data.plans.map(p=>p.amt.remit),BLUE,'sent')}</div>
+  <div class="panel"><b>Sent by month</b>${columns(months.map((_,i)=>calc(i).remitted),months.map((_,i)=>planOf(i).amt.remit),BLUE,'sent')}</div>
   <div class="panel"><b>All remittances in 2027</b>${entries(data.remit,x=>entry(x.person,[x.date,x.service,x.rate&&'₩1 = NPR '+Number(x.rate.toFixed(5)),x.desc,x.note],money(x.krw),[x.npr&&npr(x.npr),x.fee&&'fee '+money(x.fee)].filter(Boolean).join(' · '),'remit',x.id))}</div>`;
 }
 function savingsPage(){
@@ -404,8 +645,12 @@ function savingsPage(){
   <div class="panel"><b>General savings</b><div style="font-size:21px;font-weight:800;margin:8px 0">${money(generalSaved())}</div>${field('Saved before (₩)','opening',data.opening)}${btn('Update','updateOpening','','soft')}</div>
   <div class="panel"><b>Add a savings goal</b><input id="newGoal" class="field" placeholder="e.g. Laptop replacement" aria-label="Goal name"><input id="newTarget" class="field" type="number" placeholder="Target amount in KRW" aria-label="Target amount in KRW">${wide('Add goal','addGoal')}</div>`;
 }
+function salaryIn(bank){
+  const all=data.pay.filter(p=>p.bank===bank&&inYear(p.date)),now=all.filter(p=>monthOf(p)===month);
+  return all.length?row('Salary received in '+months[month],money(sum(now,amountOf)))+row('Salary received in 2027',money(sum(all,amountOf)))+'<div style="height:10px"></div>':'';
+}
 function accountsPage(){
-  return head('Bank & wallet manager','Enter your verified personal limits, not estimated limits.')+`${banks.slice(0,4).map((b,i)=>{const l=data.limits[b]||{};return `<div class="panel"><b>${b}</b> <span class="pill">${['Scholarship hub','Salary account','Savings vault + K-Pass card','Daily wallet'][i]}</span><p class="muted">${['Receive GKS; rent, utilities, insurance and larger planned transfers.','Receive job salary; direct architecture and work purchases.','Emergency savings, reserves and K-Pass transportation. Verify account restrictions.','Small merchant and online payments. Check linked funding source.'][i]}</p>${field('One-time transfer limit (₩)','lim'+i,l.once)}${field('Daily transfer limit (₩)','lday'+i,l.daily)}${field('Verified date','ldate'+i,l.date,'date')}</div>`}).join('')}${btn('Save bank limits','saveLimits','','','width:100%;margin-bottom:12px')}
+  return head('Bank & wallet manager','Enter your verified personal limits, not estimated limits.')+`${banks.slice(0,4).map((b,i)=>{const l=data.limits[b]||{};return `<div class="panel"><b>${b}</b> <span class="pill">${['Scholarship hub','Salary account','Savings vault + K-Pass card','Daily wallet'][i]}</span><p class="muted">${['Receive GKS; rent, utilities, insurance and larger planned transfers.','Receive job salary; direct architecture and work purchases.','Emergency savings, reserves and K-Pass transportation. Verify account restrictions.','Small merchant and online payments. Check linked funding source.'][i]}</p>${salaryIn(b)}${field('One-time transfer limit (₩)','lim'+i,l.once)}${field('Daily transfer limit (₩)','lday'+i,l.daily)}${field('Verified date','ldate'+i,l.date,'date')}</div>`}).join('')}${btn('Save bank limits','saveLimits','','','width:100%;margin-bottom:12px')}
   <div class="panel"><b>Transfers between my own accounts</b><p class="muted">Never counted as expenses.</p>${btn('＋ Record a transfer','record','Own account transfer','soft')}${entries(inMonth(data.transfers,month),t=>entry(t.from+' → '+t.to,[t.date,t.desc,t.note],money(t.amount),'','transfers',t.id))}</div>
   <div class="panel"><b>Recommended money flow</b><p class="muted" style="line-height:2">GKS → iM Bank<br>Job salary → Shinhan<br>Emergency reserves → KakaoBank<br>Transportation → KakaoBank K-Pass card<br>Small daily payments → KakaoPay</p><p class="muted">KakaoPay may draw from a linked card, bank account or wallet balance. Record the actual funding source to avoid double counting.</p></div>`;
 }
@@ -413,13 +658,14 @@ function reportsPage(){
   const r=months.map((_,i)=>calc(i)),s=k=>sum(r,x=>x[k]);
   return `<div class="title">Financial reports</div><p class="muted">Annual overview from your recorded transactions.</p><div class="panel"><b>Monthly spending</b>${columns(r.map(x=>x.spent),r.map(x=>x.budget),AMBER,'spent')}</div>
   <div class="panel"><b>January to December</b><div class="scroll"><table><thead><tr><th>Month</th><th>Income</th><th>Saved</th><th>Nepal</th><th>Spent</th><th>K-Pass back</th><th>Remaining</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${months[i].slice(0,3)}</td>${['income','saved','remitted','spent','reimb','left'].map(k=>`<td>${money(x[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+  ${data.jobs.length?`<div class="panel"><b>Part-time job</b>${row('Salary received in 2027',money(sum(data.pay.filter(p=>inYear(p.date)),amountOf)))}${row('Paid hours recorded',H(sum(data.jobs,j=>sum(jobMonths(j).filter(x=>x>='2027'),x=>payOf(j.id,x).actualPaid))))}${btn('Job analytics','jobTab','Analytics','soft')}</div>`:''}
   <div class="panel"><b>Year totals</b>${row('Expected income for 12 months',money(s('income')))}${row('Recorded expenses',money(s('spent')))}${row('K-Pass reimbursements',money(s('reimb')))}${row('Savings recorded',money(s('saved')))}${row('Family remittances, fees included',money(s('remitted')))}${row('Records',data.tx.length+data.savings.length+data.remit.length+data.kpass.length+data.transfers.length)}</div>${wide('Export transactions (CSV)','csv')}${wide('Download full data backup (JSON)','backup','','soft')}${restoreBox()}`;
 }
 /* ---------- account, cloud and recovery ---------- */
 let offer=null,recovery=null; // a backup waiting for the user's choice; an opened recovery list
 const cloud=()=>window.GKSCloud?GKSCloud.status():null;
 const when=t=>t?new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Not yet';
-const LEDGERS=['tx','savings','remit','kpass','transfers'];
+const LEDGERS=['tx','savings','remit','kpass','transfers','terms','shifts','pay'];
 const countOf=d=>sum(LEDGERS,k=>d[k].length);
 function syncChip(){
   const s=cloud(),b=$('sync');b.classList.toggle('hide',!s||s.phase==='starting');if(!s)return;
@@ -448,7 +694,7 @@ function settingsPage(){
   ${s.native?'':`<div class="panel"><b>Connect a phone or tablet</b>${s.hasSetupCode?`<p class="muted">Copy this code into Settings in the Android app. It only tells the app where your cloud is. It gives no access without your Google sign-in.</p><textarea class="code" id="code" readonly aria-label="Setup code">${esc(GKSCloud.setupCode())}</textarea>${wide('Copy code','copyCode','','soft')}`:'<p class="muted">Log out and sign in again on this computer to show the setup code.</p>'}</div>`}
   ${files}<div class="panel"><b>Log out</b><p class="muted">Your cloud records stay safe either way.</p>${wide('Log out','signOut','','soft')}${wide('Log out and remove records from this device','signOutErase','','soft')}</div>`;
 }
-const nameOf=(path,c)=>{const [k,id]=path.split('/');return {transactions:()=>(c.desc||c.item)+' · '+money(c.amount)+' · '+c.date,savingsContributions:()=>(c.type==='out'?'Savings withdrawal':'Savings')+' · '+money(c.amount)+' · '+c.date,remittances:()=>'Nepal: '+c.person+' · '+money(c.krw)+' · '+c.date,reimbursements:()=>'K-Pass · '+money(c.amount)+' · '+c.date,ownTransfers:()=>c.from+' → '+c.to+' · '+money(c.amount)+' · '+c.date,savingsGoals:()=>'Goal: '+c.name,income:()=>'Income '+id+' · '+money(num(c.gks)+num(c.job)+num(c.other)),budgets:()=>'Budgets '+id}[k]?.()||path};
+const nameOf=(path,c)=>{const [k,id]=path.split('/');return {transactions:()=>(c.desc||c.item)+' · '+money(c.amount)+' · '+c.date,savingsContributions:()=>(c.type==='out'?'Savings withdrawal':'Savings')+' · '+money(c.amount)+' · '+c.date,remittances:()=>'Nepal: '+c.person+' · '+money(c.krw)+' · '+c.date,reimbursements:()=>'K-Pass · '+money(c.amount)+' · '+c.date,ownTransfers:()=>c.from+' → '+c.to+' · '+money(c.amount)+' · '+c.date,savingsGoals:()=>'Goal: '+c.name,employment:()=>'Workplace: '+c.name,wageHistory:()=>'Wage '+money(c.wage)+' from '+c.from,workSchedules:()=>'Schedule from '+c.from,workLogs:()=>'Work day '+c.date+' · '+(STATUS[c.status]||''),payrollAdjustments:()=>'Allowances and checks '+c.key,salaryPayments:()=>'Salary for '+ymName(c.month)+' · '+money(c.amount),income:()=>'Income '+id+' · '+money(num(c.gks)+num(c.job)+num(c.other)),budgets:()=>'Budgets '+id}[k]?.()||path};
 function recoveryList(){
   if(!recovery)return '';
   const line=(t,m,b)=>`<div class="row"><div><b>${esc(t)}</b><div class="muted">${esc(m)}</div></div>${b}</div>`,{kind,rows}=recovery;
@@ -458,8 +704,8 @@ async function restore(all){
   const d=offer.d;
   if(all&&!confirm('Replace everything in the app with this backup?'+((cloud()||{}).phase==='ready'?' This also changes your other devices.':'')))return;
   if(window.GKSCloud)await GKSCloud.safetyBackup();
-  if(all){[...LEDGERS,'goals'].forEach(k=>{const ids=new Set(d[k].map(e=>e.id));forget(k,data[k].filter(e=>!ids.has(e.id)).map(e=>e.id))});data=d}
-  else{[...LEDGERS,'goals'].forEach(k=>{const ids=new Set(data[k].map(e=>e.id)),names=new Set(data.goals.map(g=>g.name.toLowerCase()));data[k].push(...d[k].filter(e=>!ids.has(e.id)&&!(k==='goals'&&names.has(e.name.toLowerCase()))).map(e=>k==='goals'?{...e,emergency:false}:e))});data=normalise(data)}
+  if(all){Object.keys(FOLDER).forEach(k=>{const ids=new Set(d[k].map(e=>e.id));forget(k,data[k].filter(e=>!ids.has(e.id)).map(e=>e.id))});data=d}
+  else{Object.keys(FOLDER).forEach(k=>{const ids=new Set(data[k].map(e=>e.id)),names=new Set(data.goals.map(g=>g.name.toLowerCase()));data[k].push(...d[k].filter(e=>!ids.has(e.id)&&!(k==='goals'&&names.has(e.name.toLowerCase()))).map(e=>k==='goals'?{...e,emergency:false}:e))});data=normalise(data)}
   offer=null;save();page='Dashboard';render(true);toast('Backup restored.');
 }
 const settingsActions={
@@ -477,12 +723,12 @@ const settingsActions={
   resetSetup(){if(confirm('Remove the cloud project from this device? Your records stay here.'))GKSCloud.resetSetup()},
   async copyCode(){const c=$('code');c.select();try{await navigator.clipboard.writeText(c.value)}catch(e){document.execCommand('copy')}toast('Code copied.')}
 };
-const PAGES={Dashboard:dashboard,Income:incomePage,Expenses:expensesPage,Transactions:txPage,Transport:transportPage,Nepal:nepalPage,Savings:savingsPage,Accounts:accountsPage,Reports:reportsPage,Settings:settingsPage};
+const PAGES={Dashboard:dashboard,Income:incomePage,Job:jobPage,Expenses:expensesPage,Transactions:txPage,Transport:transportPage,Nepal:nepalPage,Savings:savingsPage,Accounts:accountsPage,Reports:reportsPage,Settings:settingsPage};
 function render(top){
-  const p=data.plans[month];draft=null;shown=copy(p);syncChip();
+  books={};const p=planOf(month);draft=null;shown=copy(p);syncChip();
   $('nav').innerHTML=Object.keys(PAGES).map(n=>`<button class="${page===n?'active':''}" data-page="${n}">${n}</button>`).join('');
   $('heroIncome').textContent=money(incomeOf(p));$('heroGks').textContent=money(p.gks);$('heroJob').textContent=money(p.job);
-  $('view').innerHTML=PAGES[page]();typeFields();smart();pctSum();
+  $('view').innerHTML=PAGES[page]();typeFields();smart();pctSum();logInfo();scheduleInfo();
   const a=$('nav').querySelector('.active');$('nav').scrollLeft=a.offsetLeft-($('nav').clientWidth-a.offsetWidth)/2;
   if(top)scrollTo(0,0);
 }
@@ -496,7 +742,7 @@ function checked(amountId,dateId){
   return {id:newId(),amount,date};
 }
 const target=()=>$('applyTo').value==='all'?months.map((_,i)=>i).filter(i=>i>=month):[month];
-const FOLDER={tx:'transactions',savings:'savingsContributions',remit:'remittances',kpass:'reimbursements',transfers:'ownTransfers',goals:'savingsGoals'};
+const FOLDER={tx:'transactions',savings:'savingsContributions',remit:'remittances',kpass:'reimbursements',transfers:'ownTransfers',goals:'savingsGoals',jobs:'employment',terms:'wageHistory',schedules:'workSchedules',shifts:'workLogs',adjust:'payrollAdjustments',pay:'salaryPayments'};
 // Tells sync that the user really deleted something; a record that is only missing is never removed from the cloud.
 const forget=(kind,ids)=>{if(window.GKSCloud)GKSCloud.removed(ids.map(id=>FOLDER[kind]+'/'+id))};
 function added(kind,e){
@@ -505,8 +751,10 @@ function added(kind,e){
   else{if(editing&&was>=0){data[editing.kind].splice(was,1);forget(editing.kind,[editing.id])}data[kind].push(e)}
   editing=null;month=monthOf(e);save();render(true);
 }
+const csvText=rows=>'\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
 const actions={
   ...settingsActions,
+  ...jobActions,
   month(v){month=Number(v);render()},
   notice(){data.notice='';save();render()},
   jump(){$('txForm').scrollIntoView()},
@@ -528,23 +776,23 @@ const actions={
   cat(v){catOpen=catOpen===v?'':v;document.querySelectorAll('.sub').forEach(s=>s.classList.toggle('hide',s.dataset.cat!==catOpen))},
   saveIncome(){
     const inc=readIncome();let cut=false;
-    target().forEach(i=>{const old=data.plans[i];data.plans[i]=build(inc,old.amt,old.custom);cut=cut||old.custom.some(k=>data.plans[i].amt[k]<old.amt[k])});
+    target().forEach(i=>{const old=data.plans[i];data.plans[i]=build(typedJob(i,inc),old.amt,old.custom);cut=cut||old.custom.some(k=>data.plans[i].amt[k]<old.amt[k])});
     save();render();toast(cut?'Income saved. Some of your budgets were lowered so they fit your income.':'Income saved. Recommendations updated.',cut?'near':'');
   },
   savePct(){
-    const old=data.plans[month],inc=incomeOf(old),amt={...old.amt},custom=old.custom.slice();
+    const old=planOf(month),typed=data.plans[month].job,inc=incomeOf(old),amt={...old.amt},custom=old.custom.slice();
     document.querySelectorAll('.pct').forEach(x=>{if(x.value!==x.dataset.was){amt[x.dataset.k]=Math.round(inc*dec(x.value)/100);if(!custom.includes(x.dataset.k))custom.push(x.dataset.k)}});
     // Percentages are explicit here, so nothing else is moved behind the user's back.
     const total=sum(Object.keys(REC),k=>amt[k]);
     if(total>inc){
       if(!confirm('This adds up to '+pc(total,inc)+' of your income. Reduce the other spending budgets to fit? Savings and family money are kept first.'))return;
-      data.plans[month]=build(old,amt,custom);save();render();return toast('Allocation saved. Other budgets were reduced to fit.');
+      data.plans[month]={...build(old,amt,custom),job:typed};save();render();return toast('Allocation saved. Other budgets were reduced to fit.');
     }
-    data.plans[month]={...old,amt,custom:custom.length===old.custom.length?old.custom:Object.keys(REC)};save();render();toast('Allocation saved.');
+    data.plans[month]={...old,job:typed,amt,custom:custom.length===old.custom.length?old.custom:Object.keys(REC)};save();render();toast('Allocation saved.');
   },
   saveSmart(){
     const x=over();if(x>0&&!confirm('These amounts are '+money(x)+' over your income. Reduce the spending budgets to fit? Savings and family money are kept first.'))return;
-    const p=build(readIncome(),draft.amt,draft.custom);target().forEach(i=>data.plans[i]=copy(p));save();render();toast('Income and budgets saved.');
+    const p=build(readIncome(),draft.amt,draft.custom);target().forEach(i=>data.plans[i]={...copy(p),job:typedJob(i,p).job});save();render();toast('Income and budgets saved.');
   },
   resetSmart(){draft.custom=[];smart()},
   addTx(){
@@ -552,7 +800,7 @@ const actions={
     e.note=v('txNote');e.desc=v('txDesc');
     if(txType==='Expense'){
       Object.assign(e,{category:v('txCat'),item:v('txItem'),method:v('txMethod'),bank:v('txBank'),essential:$('txEssential').checked,trips:v('txCat')===TR?num(v('txTrips')):0});
-      added('tx',e);const b=data.plans[month].amt[e.category],s=costIn(month,e.category),st=status(s,b);
+      added('tx',e);const b=planOf(month).amt[e.category],s=costIn(month,e.category),st=status(s,b);
       toast(st.k==='ok'?'Saved. '+money(b-s)+' left in '+e.category+'.':(st.k==='over'?'⚠ ':'')+e.category+': '+st.t+'.',st.k==='ok'?'':st.k);
     }else if(txType==='Family remittance'){
       const krw=e.amount;delete e.amount;Object.assign(e,{krw,fee:num(v('rFee')),rate:dec(v('rRate')),npr:dec(v('rNpr')),person:v('rPerson'),service:v('rService')});
@@ -589,18 +837,19 @@ const actions={
   saveLimits(){banks.slice(0,4).forEach((b,i)=>data.limits[b]={once:$('lim'+i).value,daily:$('lday'+i).value,date:$('ldate'+i).value});save();toast('Bank limit details saved.')},
   backup(){download('GKS_money_manager_backup.json',JSON.stringify(data,null,2),'application/json')},
   csv(){
-    const g=id=>(data.goals.find(x=>x.id===id)||{name:'General savings'}).name,p=(e,n)=>pc(n,incomeOf(data.plans[monthOf(e)]));
+    const g=id=>(data.goals.find(x=>x.id===id)||{name:'General savings'}).name,p=(e,n)=>pc(n,incomeOf(planOf(monthOf(e))));
     const line=(e,type,o)=>[e.date,months[monthOf(e)],type,o.cat,o.sub,e.desc,o.amount,o.noPct?'':p(e,o.amount+(e.fee||0)),o.method,o.bank,e.trips||'',e.fee||'',e.rate||'',e.npr||'',e.person,e.eligible||'',o.ess,e.note];
     const rows=[...data.tx.map(t=>line(t,'Expense',{cat:t.category,sub:t.item,amount:t.amount,method:t.method,bank:t.bank,ess:t.essential?'Yes':'No'})),
       ...data.savings.map(s=>line(s,s.type==='out'?'Savings withdrawal':'Savings',{sub:g(s.goal),amount:s.amount,bank:s.bank})),
       ...data.remit.map(r=>line(r,'Family remittance',{amount:r.krw,method:r.service})),
       ...data.kpass.map(k=>line(k,'K-Pass reimbursement',{amount:k.amount,noPct:true})),
+      ...data.pay.filter(x=>inYear(x.date)).map(x=>line(x,'Salary received',{sub:'Salary for '+ymName(x.month),amount:x.amount,bank:x.bank,noPct:true})),
       ...data.transfers.map(t=>line(t,'Own transfer (not an expense)',{sub:t.from+' to '+t.to,amount:t.amount,noPct:true}))].sort((a,b)=>a[0].localeCompare(b[0]));
-    download('GKS_transactions_2027.csv','\ufeff'+[['Date','Month','Type','Category','Subcategory or goal','Description','Amount KRW','% of monthly income','Payment method or service','Account','Trips','Fee KRW','NPR for 1 KRW','Received NPR','Receiving person','K-Pass eligible KRW','Essential','Notes'],...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8');
+    download('GKS_transactions_2027.csv',csvText([['Date','Month','Type','Category','Subcategory or goal','Description','Amount KRW','% of monthly income','Payment method or service','Account','Trips','Fee KRW','NPR for 1 KRW','Received NPR','Receiving person','K-Pass eligible KRW','Essential','Notes'],...rows]),'text/csv;charset=utf-8');
   }
 };
 document.addEventListener('click',ev=>{
-  const p=ev.target.closest('[data-page]');if(p){page=p.dataset.page;editing=null;offer=null;recovery=null;render(true);return}
+  const p=ev.target.closest('[data-page]');if(p){page=p.dataset.page;editing=null;offer=null;recovery=null;adding=false;termEdit='';render(true);return}
   const b=ev.target.closest('[data-act]');if(b)Promise.resolve(actions[b.dataset.act](b.dataset.v,b.dataset.id)).catch(e=>alert(e.message||String(e)));
 });
 let nprTyped=false,typedAt=0;
@@ -614,6 +863,8 @@ document.addEventListener('input',ev=>{
   if($('rRate')&&['txAmount','rRate','rNpr'].includes(id)){const k=num($('txAmount').value);
     if(nprTyped)$('rRate').value=k&&dec($('rNpr').value)?Number((dec($('rNpr').value)/k).toFixed(6)):'';
     else $('rNpr').value=k&&dec($('rRate').value)?Math.round(k*dec($('rRate').value)):''}
+  if(/^l[A-Z]/.test(id))logInfo();
+  if(/^s[A-D]\d$/.test(id))scheduleInfo();
   if(id==='txDate'&&inYear(e.value))$('txMonth').value=monthOf({date:e.value});
   if(['txAmount','txDate','rFee'].includes(id))txInfo();
   if(id==='searchExpense'){const q=e.value.trim().toLowerCase();
@@ -624,6 +875,12 @@ document.addEventListener('change',async ev=>{
   const e=ev.target,id=e.id;
   if(id==='dashMonth'){month=Number(e.value);render()}
   if(id==='day'&&inYear(e.value)){day=e.value;month=monthOf({date:day});render()}
+  if(id==='payMonth'){payMonth=e.value;if(payMonth>='2027')month=Number(payMonth.slice(5))-1;render()}
+  if(id==='jobPick'){jobId=e.value;planWeek='';render()}
+  if(id==='compareWith'){compareWith=e.value;render()}
+  if(id==='planWeek'&&isDate(e.value)){planWeek=Pay.monday(e.value);render()}
+  if(id==='lStatus')logInfo();
+  if(/^s([A-D]|On)\d$/.test(id))scheduleInfo();
   if(id==='txType')typeFields();
   if(id==='txMonth'){const m=Number(e.value),d=Number(($('txDate').value||'').slice(8))||1;$('txDate').value='2027-'+String(m+1).padStart(2,'0')+'-'+String(Math.min(d,new Date(2027,m+1,0).getDate())).padStart(2,'0');txInfo()}
   if(id==='txCat'){fillItems();txInfo()}
@@ -661,30 +918,30 @@ function fromDocs(o,notice){
 }
 function applyDocs(changes){
   const o=toDocs(data);for(const [p,c] of Object.entries(changes)){if(c)o[p]=c;else delete o[p]}
-  data=fromDocs(o,data.notice);
+  data=fromDocs(o,data.notice);books={};
 }
 // Redraws after a change from another device without losing what is being typed here.
 function refresh(){
-  const box=$('view'),key=e=>e.id?'#'+CSS.escape(e.id):e.dataset.k?`.pct[data-k="${e.dataset.k}"]`:'';
+  const box=$('view'),opened=[...box.querySelectorAll('[data-week][open]')].map(x=>x.dataset.week),key=e=>e.id?'#'+CSS.escape(e.id):e.dataset.k?`.pct[data-k="${e.dataset.k}"]`:'';
   const all=[...box.querySelectorAll('input,select,textarea')].filter(e=>e.type!=='file'&&!e.dataset.key&&key(e)&&e.id!=='dashMonth');
   const inForm=e=>!!e.closest('#txForm')||/^k(Eligible|Amount|Date|Note)$/.test(e.id);
-  const kept=all.filter(e=>inForm(e)||(e.defaultValue!==undefined&&e.value!==e.defaultValue)).map(e=>({q:key(e),id:e.id,v:e.value,c:e.checked,box:e.type==='checkbox'}));
+  const kept=all.filter(e=>inForm(e)||(e.closest('.keep')&&e.type==='checkbox'?e.checked!==e.defaultChecked:e.closest('.keep')&&e.options?e.selectedOptions[0]!==([...e.options].find(o=>o.defaultSelected)||e.options[0]):e.defaultValue!==undefined&&e.value!==e.defaultValue)).map(e=>({q:key(e),id:e.id,v:e.value,c:e.checked,box:e.type==='checkbox'}));
   const act=document.activeElement,focus=box.contains(act)?act.classList.contains('smartWon')?`.smartWon[data-id="${act.dataset.id}"]`:act.classList.contains('smartPct')?`.smartPct[data-id="${act.dataset.id}"]`:key(act):'',y=scrollY;
   const mine=draft&&shown&&{amt:Object.keys(REC).filter(k=>draft.amt[k]!==shown.amt[k]&&draft.custom.includes(k)),from:draft};
   render();
   const put=k=>{const e=box.querySelector(k.q);if(!e)return;if(k.box)e.checked=k.c;else e.value=k.v};
   const order=kept.filter(k=>k.id==='txCat').concat(kept.filter(k=>k.id==='txItem'),kept.filter(k=>k.id!=='txCat'&&k.id!=='txItem'&&k.id!=='txType'));
   order.forEach(k=>{put(k);if(k.id==='txCat')fillItems();if(k.id==='txItem')itemChanged()});
-  if($('smartSum')){draft=copy(data.plans[month]);if(mine)mine.amt.forEach(k=>{draft.amt[k]=mine.from.amt[k];if(!draft.custom.includes(k))draft.custom.push(k)});smart()}
+  if($('smartSum')){draft=copy(planOf(month));if(mine)mine.amt.forEach(k=>{draft.amt[k]=mine.from.amt[k];if(!draft.custom.includes(k))draft.custom.push(k)});smart()}
   if($('incomePreview'))$('incomePreview').textContent=money(incomeOf(readIncome()));
-  pctSum();txInfo();scrollTo(0,y);
+  pctSum();txInfo();logInfo();scheduleInfo();opened.forEach(x=>{const e=box.querySelector(`[data-week="${x}"]`);if(e)e.open=true});scrollTo(0,y);
   if(focus){const e=box.querySelector(focus);if(e)e.focus({preventScroll:true})}
 }
 let lastStatus='';
 window.GKSApp={
   docs:()=>toDocs(data),standardDocs:()=>toDocs(normalise(fresh())),count:o=>Object.keys(o).filter(p=>LEDGERS.some(k=>p.startsWith(FOLDER[k]+'/'))).length,
   // Two devices' budget edits combined: the untouched budgets are worked out again so the total fits the income.
-  fitBudget(path,c){const i=Number(path.slice(-2))-1,p=build(data.plans[i],c.amt,Object.keys(REC).filter(k=>c.custom[k]));return {amt:p.amt,custom:c.custom}},
+  fitBudget(path,c){const i=Number(path.slice(-2))-1,p=build(planOf(i),c.amt,Object.keys(REC).filter(k=>c.custom[k]));return {amt:p.amt,custom:c.custom}},
   exportData:()=>JSON.stringify(data),typing:()=>Date.now()-typedAt<1500,wasReset:()=>wasReset,clearReset(){wasReset=false;localStorage.removeItem(STORE+'-reset');keep()},
   apply(changes){if(!Object.keys(changes).length)return;applyDocs(changes);keep();refresh()},
   // Goals that mean the same thing on two devices become one; different goals that share an id are kept apart.
@@ -696,7 +953,7 @@ window.GKSApp={
     keep();
   },
   renameRecords(map){const o=toDocs(data);for(const [from,to] of Object.entries(map)){o[to]={...o[from],id:to.split('/')[1]};delete o[from]}data=fromDocs(o,data.notice);keep()},
-  report(){const m=months.map((n,i)=>{const c=calc(i);return {month:n,income:c.income,saved:c.saved,remitted:c.remitted,spent:c.spent,kpass:c.reimb,remaining:c.left}});const t=k=>sum(m,x=>x[k]);return {months:m,totals:{income:t('income'),saved:t('saved'),remitted:t('remitted'),spent:t('spent'),kpass:t('kpass'),remaining:t('remaining')},savedOverall:totalSaved()}},
+  report(){const m=months.map((n,i)=>{const c=calc(i);return {month:n,income:c.income,saved:c.saved,remitted:c.remitted,spent:c.spent,kpass:c.reimb,remaining:c.left}});const t=k=>sum(m,x=>x[k]);return {months:m,totals:{income:t('income'),saved:t('saved'),remitted:t('remitted'),spent:t('spent'),kpass:t('kpass'),remaining:t('remaining')},savedOverall:totalSaved(),payroll:data.jobs.map(j=>{const all=jobMonths(j).map(x=>payOf(j.id,x)),w=new Map();all.forEach(r=>r.weeks.forEach(x=>w.set(x.from,x)));return {workplace:j.name,months:all.map(r=>({month:r.ym,...Pay.snapshot(r),weeks:null,scheduled:r.scheduled,actualPaid:r.actualPaid,rest:r.rest})),weeks:[...w.values()].filter(x=>x.gross).map(x=>({from:x.from,scheduled:x.scheduled,paid:x.paid,regular:x.regular,overtime:x.overtime,night:x.night,holidayHours:x.holiday.minutes/60,holidayPay:x.holiday.amount,holidayStatus:x.holiday.status,allowance:x.allowance,gross:x.gross}))}})}},
   erase(){data=normalise(fresh());localStorage.removeItem(STORE);['-before-v3','-before-cloud','-unreadable'].forEach(x=>localStorage.removeItem(STORE+x));wasReset=true;page='Dashboard';render(true)},
   toast,alert:m=>alert(m),
   cloudChanged(){syncChip();const s=cloud(),k=JSON.stringify({...s,lastSync:0,lastBackup:0});if(page==='Settings'&&k!==lastStatus&&!offer){refresh()}lastStatus=k}

@@ -17,8 +17,10 @@ import { resolve, findCopies, contentOf, stable } from './merge.js';
 const App = window.GKSApp;
 const native = window.AndroidApp;
 const COLLECTIONS = ['income', 'budgets', 'transactions', 'savingsContributions', 'remittances', 'reimbursements',
-  'ownTransfers', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings'];
-const MERGED = ['income', 'budgets', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings'];
+  'ownTransfers', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings',
+  'employment', 'wageHistory', 'workSchedules', 'workLogs', 'payrollAdjustments', 'salaryPayments'];
+const JOB = COLLECTIONS.slice(11);
+const MERGED = ['income', 'budgets', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings', 'employment', 'workSchedules', 'payrollAdjustments'];
 const CONFIG = 'gks-firebase', USER = 'gks-cloud-user', BEFORE = 'gks-money-2027-before-cloud';
 const CHUNK = 20, OVERLAP = 10 * 60000, WEEK = 7 * 86400000;
 const col = path => path.slice(0, path.indexOf('/'));
@@ -91,6 +93,12 @@ function stamp() {
 const createdAt = path => MERGED.includes(col(path)) ? 0 : Number((/^\d{13}(?=-)/.exec(path.slice(path.indexOf('/') + 1)) || [0])[0]);
 
 /* ---------- sending ---------- */
+// Job records go last and apart: if the published security rules are older than the app, everything else still syncs.
+function chunks(list) {
+  const job = w => JOB.includes(col(w.path)), out = [];
+  for (const part of [list.filter(w => !job(w)), list.filter(job)]) for (let i = 0; i < part.length; i += CHUNK) out.push(part.slice(i, i + CHUNK));
+  return out;
+}
 async function push(list) {
   const sent = await runTransaction(db, async tx => {
     const snaps = await Promise.all(list.map(w => tx.get(refOf(w.path))));
@@ -185,7 +193,7 @@ async function sync() {
       again = false;
       const list = stamp();
       if (!list.length) break;
-      for (let i = 0; i < list.length; i += CHUNK) await push(list.slice(i, i + CHUNK));
+      for (const part of chunks(list)) await push(part);
       pushed = true;
     }
     online = true; error = '';
@@ -229,14 +237,19 @@ async function connect() {
     const owner = doc(db, 'app', 'owner');
     if (!(await getDocFromServer(owner)).exists()) await setDoc(owner, { uid: user.uid, since: serverTimestamp() });
     const cloud = await readAll();
-    const local = App.docs(), standard = App.standardDocs(), empty = !Object.keys(cloud).length;
-    const own = Object.fromEntries(Object.entries(local).filter(([p, c]) => !(p in standard) || hash(c) !== hash(standard[p])));
+    const local = App.docs(), empty = !Object.keys(cloud).length;
+    const own = ownDocs();
     linkInfo = { cloud, empty, records: App.count(local), cloudRecords: Object.keys(cloud).filter(p => !MERGED.includes(col(p)) && !cloud[p].deleted).length, copies: Object.keys(findCopies(own, cloud)).length, own };
     if (!Object.keys(own).length) return link(true);
     phase = 'link'; changed();
   } catch (e) {
     if (/unavailable|network|offline/.test((e && e.code) || '')) { online = false; changed(); setTimeout(() => { if (user && phase === 'connecting') connect(); }, 5000); } else fail(e);
   }
+}
+// Everything on this device except untouched starting values.
+function ownDocs() {
+  const standard = App.standardDocs();
+  return Object.fromEntries(Object.entries(App.docs()).filter(([p, c]) => !(p in standard) || hash(c) !== hash(standard[p])));
 }
 async function readAll() {
   const out = {};
@@ -247,7 +260,7 @@ async function readAll() {
 }
 // One-time move of this device's records into the cloud, or a merge when the cloud already holds some.
 async function link(joinCopies) {
-  const { cloud, empty, own } = linkInfo;
+  const { cloud, empty } = linkInfo, own = ownDocs(); // looked at again: something may have been added since the question was shown
   phase = 'connecting'; error = ''; changed();
   try {
     if (Object.keys(own).length && !localStorage.getItem(BEFORE)) localStorage.setItem(BEFORE, App.exportData());
@@ -267,12 +280,15 @@ async function link(joinCopies) {
       App.apply(apply);
     }
     await clock();
-    let list = waiting();
-    const total = list.length;
-    for (let i = 0; i < list.length; i += CHUNK) { linkInfo.progress = Math.round(i / total * 100); changed(); await push(list.slice(i, i + CHUNK)); }
-    // Read everything back and compare before calling the move complete.
-    const check = await readAll(), here = App.docs();
-    const bad = Object.keys(here).filter(p => { const b = state.base[p]; return !check[p] || check[p].deleted || (check[p].rev === b?.r && hash(contentOf(check[p])) !== hash(here[p])); });
+    // Records can still be entered while this runs, so it repeats until nothing is waiting.
+    let done = 0;
+    for (let round = 0, list; round < 10 && (list = waiting()).length; round++) {
+      const total = done + list.length;
+      for (const part of chunks(list)) { linkInfo.progress = Math.round(done / total * 100); changed(); await push(part); done += part.length; }
+    }
+    // Read everything back and compare before calling the move complete. Anything newer is sent by normal sync next.
+    const check = await readAll(), here = App.docs(), later = new Set(waiting().map(w => w.path));
+    const bad = Object.keys(here).filter(p => { const b = state.base[p]; return !later.has(p) && (!check[p] || check[p].deleted || (check[p].rev === b?.r && hash(contentOf(check[p])) !== hash(here[p]))); });
     if (bad.length) throw new Error(bad.length + ' records could not be verified. Nothing was deleted; try again.');
     await setDoc(userDoc('migrations', deviceId), { device: deviceName, records: App.count(here), documents: Object.keys(here).length, verified: true, completedAt: serverTimestamp() });
     await setDoc(userDoc(), { email: user.email || '', name: user.displayName || '', currency: 'KRW', year: 2027, updatedAt: serverTimestamp() });

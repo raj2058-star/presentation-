@@ -33,6 +33,10 @@ await no('fake server time', setDoc(T(me), rec(2, 6, { syncedAt: new Date(0) }))
 await yes('next version', setDoc(T(me), rec(2, 6)));
 await no('real deletion', deleteDoc(T(me)));
 await yes('marking as deleted', setDoc(T(me), rec(3, 7, { deleted: true })));
+for (const k of ['employment', 'wageHistory', 'workSchedules', 'workLogs', 'payrollAdjustments', 'salaryPayments']) {
+  await yes('owner writes ' + k, setDoc(doc(me, 'users/me', k, 'a'), rec(1))); await no('other account writes ' + k, setDoc(doc(other, 'users/me', k, 'a'), rec(2)));
+  await no('other account reads ' + k, getDoc(doc(other, 'users/me', k, 'a'))); await no('real deletion of ' + k, deleteDoc(doc(me, 'users/me', k, 'a')));
+}
 await no('unknown collection', setDoc(doc(me, 'users/me/other/a'), rec(1)));
 await yes('backup', setDoc(doc(me, 'users/me/backups/b'), { parts: 1 }));
 await yes('backup part', setDoc(doc(me, 'users/me/backups/b/parts/0'), { text: 'x' }));

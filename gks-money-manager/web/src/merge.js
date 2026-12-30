@@ -53,7 +53,8 @@ export function mergeBudgets(base, local, remote, localWins) {
 
 // Settings-like documents hold independent values, so edits to different fields can both be kept.
 // Money records are kept whole: mixing the amount of one edit with the exchange rate of another would be wrong.
-const FIELD_MERGED = new Set(['income', 'budgets', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings']);
+const FIELD_MERGED = new Set(['income', 'budgets', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings',
+  'employment', 'workSchedules', 'payrollAdjustments']);
 
 /**
  * Decides what the cloud record should become.

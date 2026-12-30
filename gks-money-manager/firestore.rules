@@ -27,7 +27,8 @@ service cloud.firestore {
       match /{kind}/{id} {
         function synced() {
           return kind in ['income', 'budgets', 'transactions', 'savingsContributions', 'remittances',
-            'reimbursements', 'ownTransfers', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings'];
+            'reimbursements', 'ownTransfers', 'savingsGoals', 'bankAccounts', 'expenseCategories', 'settings',
+            'employment', 'wageHistory', 'workSchedules', 'workLogs', 'payrollAdjustments', 'salaryPayments'];
         }
         function stamped() {
           return request.resource.data.updatedAt is int
