@@ -26,8 +26,9 @@ summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14p
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#526174;margin-top:6px}.vb{display:flex;gap:3px;height:180px;margin-top:8px}.vb button{flex:1;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#66758a;cursor:pointer;white-space:nowrap}.vb .plot{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;border-bottom:1px solid #dce3eb;margin-bottom:4px}.vb i{flex:1;max-width:24px;min-width:0;border-radius:4px 4px 0 0}.vb button:hover .plot{background:#f0f4f8}
 .ln{display:block;width:100%;height:170px;margin:8px 0 4px}.ln rect{fill:transparent;cursor:pointer}.ln rect:hover{fill:#17365d14}.pie{display:grid;gap:12px;align-items:center;margin-top:10px}.pie svg{width:190px;margin:auto;transform:none}.pie circle{cursor:pointer}.lrow{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid #eef1f4;background:none;padding:10px 0;font-size:12px;color:inherit;text-align:left;cursor:pointer}.lrow b{white-space:nowrap}.lnk{border:0;background:none;padding:6px 0;color:#1d4f82;font-weight:700;text-decoration:underline;cursor:pointer;text-align:inherit;font-size:inherit}.tile{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.tile>span{display:block}
 #tip{position:fixed;z-index:30;pointer-events:none;background:#1d2c3d;color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;white-space:pre-line;max-width:240px}@media(min-width:700px){.three{grid-template-columns:repeat(3,1fr)}.tabs.four{grid-template-columns:repeat(8,1fr)}.tabs.four button{font-size:12px}.pie{grid-template-columns:190px 1fr}}
-.bub{border:1px solid #e3e9f0;border-radius:14px 14px 14px 4px;padding:11px 13px;margin:0 32px 10px 0;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.bub.me{background:#17365d;color:#fff;border:0;border-radius:14px 14px 4px 14px;margin:0 0 10px auto;width:fit-content;max-width:85%}.bub .row{font-size:12px}.bub .row>span{flex:1 0 36%}.bub .row>b{flex:0 1 auto}.small{min-height:36px;padding:6px 12px;font-size:12px}.composer{position:sticky;bottom:0;background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:12px;box-shadow:0 -4px 18px #0000000f;z-index:2}label.btn:focus-within{outline:3px solid #6aa5e0}
+.small{min-height:36px;padding:6px 12px;font-size:12px}label.btn:focus-within{outline:3px solid #6aa5e0}
 </style>
+<link rel="stylesheet" href="assistant.css">
 </head>
 <body>
 <div class="app" id="app">
@@ -42,6 +43,8 @@ summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14p
 <script src="brain.js"></script>
 <script src="library.js"></script>
 <script src="docs.js"></script>
+<script src="rich.js"></script>
+<script src="voice.js"></script>
 <script src="assistant.js"></script>
 <script>
 (()=>{
@@ -1036,7 +1039,7 @@ function render(top){
   books={};flat=null;const p=planOf(month);draft=null;shown=copy(p);syncChip();
   $('nav').innerHTML=Object.keys(PAGES).map(n=>`<button class="${page===n?'active':''}" data-page="${n}">${n}</button>`).join('');
   $('heroIncome').textContent=money(incomeOf(p));$('heroGks').textContent=money(p.gks);$('heroJob').textContent=money(p.job);
-  $('view').innerHTML=PAGES[page]();typeFields();smart();pctSum();logInfo();scheduleInfo();if(page==='History')historyReady();
+  document.body.classList.toggle('ai-on',page==='Assistant');if(page==='Assistant'&&$('aiPage'))GKSAssistant.draw();else $('view').innerHTML=PAGES[page]();typeFields();smart();pctSum();logInfo();scheduleInfo();if(page==='History')historyReady();
   const a=$('nav').querySelector('.active');$('nav').scrollLeft=a.offsetLeft-($('nav').clientWidth-a.offsetWidth)/2;
   if(top)scrollTo(0,0);
 }
@@ -1274,6 +1277,7 @@ function applyDocs(changes){
 }
 // Redraws after a change from another device without losing what is being typed here.
 function refresh(){
+  if(page==='Assistant'&&$('aiPage'))return render(); // it keeps what is typed and only changes what is new
   const box=$('view'),opened=[...box.querySelectorAll('[data-week][open]')].map(x=>x.dataset.week),key=e=>e.id?'#'+CSS.escape(e.id):e.dataset.k?`.pct[data-k="${e.dataset.k}"]`:'';
   const all=[...box.querySelectorAll('input,select,textarea')].filter(e=>e.type!=='file'&&!e.dataset.key&&key(e)&&!['dashMonth','dashYear'].includes(e.id)&&!e.dataset.f);
   const inForm=e=>!!e.closest('#txForm')||/^k(Eligible|Amount|Date|Note)$/.test(e.id);

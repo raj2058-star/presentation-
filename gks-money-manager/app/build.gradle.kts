@@ -29,8 +29,8 @@ android {
         applicationId = "kr.gks.moneymanager"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "7.0"
+        versionCode = 8
+        versionName = "8.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild { cmake { arguments += listOfNotNull("-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release", llamaSource?.let { "-DGKS_LLAMA_SRC=$it" }) } }
     }

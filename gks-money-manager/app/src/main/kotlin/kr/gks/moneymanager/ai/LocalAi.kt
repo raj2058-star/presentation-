@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -38,6 +39,11 @@ class LocalAi(private val activity: Activity, private val web: WebView, private 
     private var waitingListen: Pair<String, JSONObject>? = null
 
     @Volatile private var closed = false
+    @Volatile private var talking = false
+
+    /** Whether the phone itself is set to a dark screen. The page cannot see that, because the app's own theme is light. */
+    @JavascriptInterface
+    fun dark() = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     /** Every answer goes back to the page with the id of its question. */
     @JavascriptInterface
@@ -63,12 +69,21 @@ class LocalAi(private val activity: Activity, private val web: WebView, private 
                 voice.speak(
                     List(parts.length()) { parts.getString(it) }, a.getString("lang"), a.getInt("sid"),
                     a.getDouble("speed").toFloat().coerceIn(.5f, 2f), a.getDouble("volume").toFloat().coerceIn(0f, 1f),
-                )
+                ) { level, part -> progress(id, JSONArray().put(level.toDouble()).put(part)) }
                 true
             }
             "hush" -> { voice.hush(); done(id, true) }
             "pause", "resume" -> { voice.pause(name == "pause"); done(id, true) }
             "listen" -> activity.runOnUiThread { listen(id, a) }
+            "dropListen" -> {
+                voice.dropListening()
+                activity.runOnUiThread {
+                    waitingListen?.let { done(it.first, "") }
+                    waitingListen = null
+                }
+                done(id, true)
+            }
+            "awake" -> { talking = a.getBoolean("on"); awake(talking); done(id, true) }
             "endListen" -> { voice.endListening(); done(id, true) }
             "selfTest" -> run(speech, id) { voice.selfTest(a.getString("text"), a.getString("lang"), a.getInt("sid")) }
             else -> failed(id, "This is not available.")
@@ -131,7 +146,7 @@ class LocalAi(private val activity: Activity, private val web: WebView, private 
 
     private fun awake(on: Boolean) = activity.runOnUiThread {
         val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-        if (on) activity.window.addFlags(flag) else if (downloading.isEmpty()) activity.window.clearFlags(flag)
+        if (on) activity.window.addFlags(flag) else if (downloading.isEmpty() && !talking) activity.window.clearFlags(flag)
     }
 
     private fun remove(file: File): Any {
@@ -244,7 +259,10 @@ class LocalAi(private val activity: Activity, private val web: WebView, private 
             return
         }
         progress(id, JSONArray().put("listening"))
-        run(speech, id) { voice.listen(a.getString("lang")) { progress(id, JSONArray().put("reading")) } }
+        val asked = voice.wish
+        run(speech, id) {
+            voice.listen(a.getString("lang"), asked, { progress(id, JSONArray().put("reading")) }) { progress(id, JSONArray().put(it.toDouble())) }
+        }
     }
 
     fun microphoneAnswered(granted: Boolean) {
@@ -266,7 +284,7 @@ class LocalAi(private val activity: Activity, private val web: WebView, private 
 
     fun leave() {
         voice.hush()
-        voice.endListening()
+        voice.dropListening()
     }
 
     fun close() {

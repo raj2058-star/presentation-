@@ -10,6 +10,26 @@ The Assistant page answers questions about your money, reads your files and talk
 
 An AI model is optional. It adds explanations in its own words, comments on your figures, and answers to general questions.
 
+## The conversation
+- **New conversation** (pen) starts an empty one. The menu shows all conversations by day. Search looks inside the answers too, and opens the place it found.
+- Under each message: copy, listen, answer again, and change and send again. Earlier versions stay behind the small arrows, so nothing is lost.
+- **+** reads a photo or file inside the conversation. On a computer you can also drop or paste it.
+- Answers can hold headings, lists, tables, formulas, code and charts. Charts and formulas in answers about your money are drawn from the app's own figures.
+- The sun or moon at the top switches between light and dark. **Set-up → Appearance** can follow the device. Only the Assistant changes colour.
+- The microphone in the message field writes down what you say, for you to check and send.
+
+## The voice conversation
+Press the round button with the sound wave. The circle shows what is happening:
+
+| | Colour | Movement |
+|---|---|---|
+| Listening | Blue | Rays follow your voice |
+| Thinking | Violet | Dots circle around it |
+| Speaking | Orange and pink | Waves follow the spoken voice |
+| Paused or microphone off | Grey | Still |
+
+Tap the circle to finish speaking, or to interrupt an answer. **Pause**, **Mute**, **Mic** and **End** are below. After two silences it stops listening until you tap. Nepali is shown for you to check before it is asked. Adding or deleting a record is never done by voice alone: you confirm it on the screen.
+
 ## Set up on Android
 1. Install the APK over the app you have. Your data and sign-in stay.
 2. Open **Assistant**, then **Set-up**, on Wi-Fi.
@@ -61,6 +81,6 @@ In a browser, only voices and recognition that work inside the computer are used
 | Firefox, Safari, iPhone | Records, calculator, library and files should work. AI models are not tested there |
 
 ## Where things are kept
-Chats, models and voices stay on the device. They are not in backups or cloud sync. **Log out and remove records from this device** also clears the chat.
+Conversations, models and voices stay on the device. They are not in backups or cloud sync, so each device has its own. Files are forgotten when you close the app; only their names stay in the conversation. **Set-up → Delete all conversations** clears them, and so does **Log out and remove records from this device**.
 
 Licences of the open-source parts: [web/public/ai/LICENSES.txt](web/public/ai/LICENSES.txt)

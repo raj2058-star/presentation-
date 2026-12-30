@@ -110,6 +110,7 @@ const RE = {
   gks: /scholarship|stipend|\bgks\b|\bgrant\b|장학금|छात्रवृत्ति/,
   kpass: /k-?pass|케이패스|k패스/,
   help: /^(?:help(?: me)?[.!?]*$|(?:hi|hello|hey|namaste)\b)|^(?:안녕|नमस्ते|नमस्कार)|what can you (?:do|help)|뭐\s?할 수|무엇을 할 수|도와|के गर्न सक/,
+  summary: /\bsummar(?:y|ise|ize)\b|\boverview\b|how am i doing|financial (?:health|status|situation|report)|요약|재정 상태|현황|सारांश|आर्थिक अवस्था/,
   explain: /what (?:is|are|does)|what's|explain|understand|meaning|\bmean\b|how (?:does|do|to|can)|\bwhy\b|teach|learn|tell me about|difference between|뭐야|뭐예요|무엇|설명|이란|알려|어떻게|왜|के हो|भनेको|बुझ|सिक|कसरी|किन|kasari/,
   mine: /\bmy\b|\bi\b|\bme\b|\bmine\b|내|제\b|나의|मेरो|मैले|\bmero\b|\bmaile\b/,
   ask: /\?|how much|how many|what|which|when|where|show|calculate|find|compare|tell|얼마|몇|언제|어디|보여|계산|알려|कति|कहिले|कहाँ|कुन|देखाउ|kati/,
@@ -129,12 +130,14 @@ function parse(text, today, names = [], prev = null) {
   const metric = is('remit') || person ? 'remit' : is('savings') ? 'saved' : is('income') || is('salary') ? 'income' : 'expenses';
   const out = (tool, args = {}) => ({ tool, lang, period: p, periods: list, cat, person, ...args });
   if (!t) return null;
+  // Words that show that a question is about the user's records. "Compare Seoul and Daegu" is not.
+  const records = list.length || is('spending') || is('income') || is('salary') || is('remit') || is('budget') || is('goals') || person || /financ|money|record|transaction|\blast (?:one|entry)\b|재정|가계|기록|거래|돈|마지막|최근|आर्थिक|पैसा|रेकर्ड|अन्तिम|पछिल्लो/.test(t), saved = is('savings') && !/\bsav\w*\b.*\b(?:files?|photos?|pictures?|documents?|drawings?|time|life|lives|energy|electricity|water|battery|contacts?|work)\b/.test(t);
   const sumOnly = t.replace(/=|\?|what is|what's|calculate|얼마|계산해?|कति/g, ' ').trim();
   if (/^[\d\s.,+\-*/×÷x()%]+$/.test(sumOnly) && /\d\s*[+\-*/×÷x]\s*[\d(]/.test(sumOnly)) return out('math', { expr: sumOnly });
   const of = /(\d+(?:\.\d+)?)\s*(?:%|percent|퍼센트|प्रतिशत)\s*(?:of|의|को)?\s*/.exec(rest) || /([\d,.]+)\s*(?:원)?\s*(?:의|को)\s*(\d+(?:\.\d+)?)\s*(?:%|퍼센트|प्रतिशत)/.exec(rest);
   if (is('compound') && nums.length >= 2) { const c = compoundArgs(rest); if (c) return out('compound', c); }
   if (of && nums.length === 2 && !is('compound') && !is('add')) { const a = +of[1], b = nums.map(n => n.v).find(v => v !== a) ?? a; return out('math', { expr: a + '% × ' + b, share: a, base: b }); }
-  if (is('del') && !is('explain')) return out('delete', { kind: kindOf(t), amount: (nums[0] || {}).v || 0 });
+  if (is('del') && !is('explain') && (records || saved || nums.length || cat && !/\bhow\b|photo|file|\bapps?\b|message|사진|파일|फोटो/.test(t))) return out('delete', { kind: kindOf(t), amount: (nums[0] || {}).v || 0 });
   if (is('edit') && !is('explain') && /record|expense|remit|income|saving|last|transaction|기록|지출|마지막|최근|송금|수입|रेकर्ड|खर्च|अन्तिम/.test(t)) return out('edit', { kind: kindOf(t), amount: (nums[0] || {}).v || 0 });
   const cur = CUR.filter(([, re]) => re.test(rest)).map(([c]) => c);
   if (is('convert') && nums.length && cur.length) { const at = c => rest.search(CUR.find(x => x[0] === c)[1]), l = [...new Set(cur)].sort((a, b) => at(a) - at(b)); return out('convert', { amount: nums[0].v, from: l.length > 1 ? l[0] : l[0] === 'KRW' ? 'KRW' : /\b(?:in|to)\b/.test(rest) && at(l[0]) > nums[0].at + 14 ? 'KRW' : l[0], to: l[1] || (l[0] === 'KRW' ? 'NPR' : /\b(?:in|to)\b/.test(rest) && at(l[0]) > nums[0].at + 14 ? l[0] : 'KRW') }); }
@@ -147,19 +150,20 @@ function parse(text, today, names = [], prev = null) {
   if (is('when') && (is('income') || is('salary') || is('remit')) && !is('spending')) return is('remit') && !is('income') ? out('remit', { focus: 'dates' }) : out('paydates', { kind: is('gks') ? 'gks' : is('salary') ? 'job' : '' });
   if (is('open') && !is('ask')) { const g = PAGES.find(([, re]) => re.test(t)); if (g) return out('open', { page: g[0] }); }
   if (is('help') && t.length < 60 && !is('spending')) return out('help');
-  if (is('compare') && (list.length > 1 || is('mine') || is('ask')) && !/difference between/.test(t)) return out('compare', { metric });
+  if (is('compare') && (list.length > 1 || is('mine') || is('ask')) && (records || saved || cat && !/\bbooks?\b|school|책/.test(t)) && !/difference between/.test(t)) return out('compare', { metric });
+  if (is('summary') && (records || is('mine') || t.length < 22 || /financial|재정|आर्थिक/.test(t)) && !/file|document|receipt|slip|contract|statement|pdf|파일|문서|영수증|명세서|계약서|फाइल|कागज|रसिद/.test(t)) return out('summary');
   const wantsIdea = is('explain') && !is('mine') && !list.length && !person;
   if (wantsIdea) return null;
   if (is('compound')) return null;
   if (is('cansave')) return out('cansave');
   if (is('top') && !is('income')) return out('top');
-  if (is('goals')) return out('goals');
+  if (is('goals') && (is('mine') || saved || list.length || t.length < 26 || /how close|progress|reach|얼마|कति/.test(t))) return out('goals');
   if (is('kpass')) return out('kpass');
   if (is('budget')) return out('budget');
   if (is('remit') || person) return out('remit');
-  if (is('safe') && !is('savings')) return out('safe');
-  if (is('savings')) return out('savings', { focus: is('rate') ? 'rate' : '' });
-  if (is('spending') || (cat && (is('ask') || p) && !is('explain'))) return out('spending');
+  if (is('safe') && !saved) return out('safe');
+  if (saved) return out('savings', { focus: is('rate') ? 'rate' : '' });
+  if (is('spending') || (cat && (p || is('ask') && (/how much|total|paid|\bpay\b|얼마|총|कति|जम्मा/.test(t))) && !is('explain'))) return out('spending');
   if (is('salary')) return out('salary', { weekly: /week|주급|साप्ताहिक|हप्ता/.test(t) });
   if (is('income')) return out('income', { kind: is('gks') ? 'gks' : '' });
   // "and last year?" continues the question before it
@@ -187,15 +191,26 @@ function run(q, c) {
   const res = (say, lines = [], x = {}) => ({ tool: q.tool, lang, say: say[lang], lines: lines.filter(Boolean).map(([k, v]) => [label(k, lang), v]), notes: [], ...x });
   const pick = (p, f = {}) => S.filter(c.rows, { from: p.from, to: p.to, ...f }), none = (p, what) => res({ en: `There are no ${what.en} records for ${p.en}.`, ko: `${p.ko}에는 ${what.ko} 기록이 없습니다.`, ne: `${p.ne} मा ${what.ne} को रेकर्ड छैन।` }, [], { empty: true });
   const gapNote = p => { if (p.kind === 'day' || p.kind === 'week') return []; const g = S.coverage(pick(p), p.from, p.to, c.today); return g.have.length && g.missing.length ? [{ en: `${g.missing.length} of ${g.all.length} months have no records, so the real total may be higher.`, ko: `${g.all.length}개월 중 ${g.missing.length}개월은 기록이 없어 실제 금액은 더 클 수 있습니다.`, ne: `${g.all.length} मध्ये ${g.missing.length} महिनाको रेकर्ड छैन, त्यसैले वास्तविक रकम बढी हुन सक्छ।` }[lang]] : []; };
+  /* Charts use the same exact figures. `rows` says which lines the chart already shows. */
+  const CH = { where: { en: 'Where the money went', ko: '지출 항목', ne: 'पैसा कहाँ गयो' }, month: { en: 'By month', ko: '월별', ne: 'महिना अनुसार' }, flow: { en: 'How your income was used', ko: '수입 사용 내역', ne: 'आम्दानी कसरी प्रयोग भयो' }, goals: { en: 'Goals', ko: '목표', ne: 'लक्ष्य' }, plan: { en: 'Suggested budget', ko: '추천 예산', ne: 'सुझाव बजेट' }, grow: { en: 'Growth over the years', ko: '연도별 증가', ne: 'वर्षअनुसार वृद्धि' }, diff: { en: 'Side by side', ko: '비교', ne: 'तुलना' } };
+  const bars = (title, l, from) => l.length > 1 ? { kind: 'bars', title: CH[title][lang], items: l.map(([n, v, t]) => ({ n, v, t: t || won(v) })), rows: from === undefined ? null : [from, from + l.length] } : null;
+  // One column a month, with the empty months in between. At most the last 24.
+  const byMonth = (l, f) => { if (!l.length) return null; const by = {}; l.forEach(x => { const k = x.date.slice(0, 7); by[k] = (by[k] || 0) + f(x); }); const all = [], end = l.reduce((m, x) => (x.date > m ? x.date : m), '').slice(0, 7); for (let k = l.reduce((m, x) => (x.date < m ? x.date : m), '9999').slice(0, 7); k <= end; k = shift(k, 1)) all.push(k); const m = all.slice(-24), many = new Set(m.map(k => k.slice(0, 4))).size > 1; return m.length > 1 ? { kind: 'cols', title: CH.month[lang], items: m.map(k => ({ n: many ? k.slice(2, 4) + '.' + Number(k.slice(5)) : lang === 'ko' ? Number(k.slice(5)) + '월' : lang === 'en' ? monthP(k).en.slice(0, 3) : String(Number(k.slice(5))), full: monthP(k)[lang], v: by[k] || 0, t: won(by[k] || 0) })) } : null; };
   const T = {
+    summary() {
+      const p = q.period && q.period.kind !== 'day' && q.period.kind !== 'week' ? q.period : monthP(now), l = pick(p), t = S.totals(l), k = p.kind === 'month' && p.ym >= '2027-01' ? c.calc(p.ym) : null; if (!l.length && !(k && k.income)) return none(p, { en: 'financial', ko: '금융', ne: 'आर्थिक' });
+      const f = k ? { income: k.income, spent: k.net, home: k.remitted + k.others, saved: k.saved } : { income: t.income, spent: t.expenses - (t.reimb || 0), home: t.remit, saved: t.saved }, left = f.income - f.spent - f.home - f.saved, top = S.breakdown(l, 'cat').slice(0, 3), share = v => (f.income > 0 ? ' · ' + pct(v / f.income * 100) : ''), parts = [['Already spent', f.spent], ['Family remittance', f.home], ['Saved, net', f.saved], ['Money left', left]];
+      return res({ en: `Your summary for ${p.en}: income ${won(f.income)}, spent ${won(f.spent)}, sent home ${won(f.home)}, saved ${won(f.saved)}. ${left >= 0 ? won(left) + ' is left.' : 'That is ' + won(-left) + ' more than your income.'}`, ko: `${p.ko} 요약: 수입 ${won(f.income)}, 지출 ${won(f.spent)}, 가족 송금 ${won(f.home)}, 저축 ${won(f.saved)}. ${left >= 0 ? won(left) + ' 남았습니다.' : '수입보다 ' + won(-left) + ' 더 썼습니다.'}`, ne: `${p.ne} को सारांश: आम्दानी ${won(f.income)}, खर्च ${won(f.spent)}, घर पठाएको ${won(f.home)}, बचत ${won(f.saved)}। ${left >= 0 ? won(left) + ' बाँकी छ।' : 'यो आम्दानीभन्दा ' + won(-left) + ' बढी हो।'}` },
+        [['Income', won(f.income)], ...parts.map(([n, v]) => [n, won(v) + share(v)]), ...top.map(x => [x.name, won(x.won) + ' · ' + pct(x.share)])], { notes: gapNote(p), page: 'Analytics', chart: f.income > 0 && parts.every(x => x[1] >= 0) ? { kind: 'split', title: CH.flow[lang], items: parts.map(([n, v]) => ({ n: label(n, lang), v, t: won(v) + share(v) })), rows: [1, 5] } : null });
+    },
     spending() {
       const p = q.period || monthP(now), l = pick(p, { type: 'Expense', cat: q.cat }), W = { en: q.cat ? q.cat : 'expense', ko: q.cat ? q.cat : '지출', ne: q.cat ? q.cat : 'खर्च' }; if (!l.length) return none(p, W);
       const v = sum(l, r => r.won), k = q.cat ? 0 : sum(pick(p, { type: 'Reimbursement' }), r => r.won), top = S.breakdown(l, q.cat ? 'sub' : 'cat').slice(0, 5), on = q.cat ? { en: ' on ' + q.cat, ko: ' ' + q.cat + '에', ne: ' ' + q.cat + ' मा' } : { en: '', ko: '', ne: '' };
-      return res({ en: `You spent ${won(v)}${on.en} in ${p.en}.`, ko: `${p.ko}${on.ko} ${won(v)}을 썼습니다.`, ne: `${p.ne} मा तपाईंले${on.ne} ${won(v)} खर्च गर्नुभयो।` }, [['Total spent', won(v)], ['Records', l.length], k && ['After K-Pass', won(v - k)], ...top.map(x => [x.name || 'Other', won(x.won) + ' · ' + pct(x.share)])], { notes: gapNote(p), page: 'Analytics' });
+      return res({ en: `You spent ${won(v)}${on.en} in ${p.en}.`, ko: `${p.ko}${on.ko} ${won(v)}을 썼습니다.`, ne: `${p.ne} मा तपाईंले${on.ne} ${won(v)} खर्च गर्नुभयो।` }, [['Total spent', won(v)], ['Records', l.length], k && ['After K-Pass', won(v - k)], ...top.map(x => [x.name || 'Other', won(x.won) + ' · ' + pct(x.share)])], { notes: gapNote(p), page: 'Analytics', chart: p.kind === 'year' || p.kind === 'all' || q.cat ? byMonth(l, r => r.won) || bars('where', top.map(x => [x.name || 'Other', x.won, won(x.won) + ' · ' + pct(x.share)]), k ? 3 : 2) : bars('where', top.map(x => [x.name || 'Other', x.won, won(x.won) + ' · ' + pct(x.share)]), k ? 3 : 2) });
     },
     top() {
       const p = q.period || monthP(now), b = S.breakdown(pick(p)); if (!b.length) return none(p, { en: 'expense', ko: '지출', ne: 'खर्च' }); const x = b[0];
-      return res({ en: `Your highest spending category in ${p.en} is ${x.name}: ${won(x.won)}, ${pct(x.share)} of your spending.`, ko: `${p.ko}에 가장 많이 쓴 항목은 ${x.name}이며 ${won(x.won)}, 전체의 ${pct(x.share)}입니다.`, ne: `${p.ne} मा सबैभन्दा धेरै खर्च ${x.name} मा भयो: ${won(x.won)}, कुल खर्चको ${pct(x.share)}।` }, b.slice(0, 6).map(r => [r.name, won(r.won) + ' · ' + pct(r.share)]), { notes: gapNote(p), page: 'Analytics' });
+      return res({ en: `Your highest spending category in ${p.en} is ${x.name}: ${won(x.won)}, ${pct(x.share)} of your spending.`, ko: `${p.ko}에 가장 많이 쓴 항목은 ${x.name}이며 ${won(x.won)}, 전체의 ${pct(x.share)}입니다.`, ne: `${p.ne} मा सबैभन्दा धेरै खर्च ${x.name} मा भयो: ${won(x.won)}, कुल खर्चको ${pct(x.share)}।` }, b.slice(0, 6).map(r => [r.name, won(r.won) + ' · ' + pct(r.share)]), { notes: gapNote(p), page: 'Analytics', chart: bars('where', b.slice(0, 6).map(r => [r.name, r.won, won(r.won) + ' · ' + pct(r.share)]), 0) });
     },
     compare() {
       let [a, b] = q.periods; if (!b) { if (!a) { a = monthP(shift(now, -1)); b = monthP(now); } else if (a.kind === 'year') b = a.year === now.slice(0, 4) ? yearP(+a.year - 1) : yearP(now.slice(0, 4)); else if (a.kind === 'month') b = a.ym === now ? monthP(shift(now, -1)) : monthP(now); else b = monthP(now); }
@@ -204,15 +219,16 @@ function run(q, c) {
       const list = p => q.person ? pick(p, { person: q.person }) : pick(p), f = p => { const t = S.totals(list(p)); return m === 'remit' ? t.remit : t[m]; }, x = f(a), y = f(b), d = y - x, up = d > 0, share = x ? ' (' + pct(Math.abs(d) / Math.abs(x) * 100) + ')' : '';
       if (!list(a).length && !list(b).length) return none(a, name);
       const ca = m === 'expenses' ? S.breakdown(pick(a)) : [], cb = m === 'expenses' ? S.breakdown(pick(b)) : [], names = [...new Set([...cb, ...ca].map(r => r.name))], get = (l, n) => (l.find(r => r.name === n) || { won: 0 }).won;
+      const each = names.map(n => [n, get(ca, n), get(cb, n)]).sort((r, s) => Math.abs(s[2] - s[1]) - Math.abs(r[2] - r[1])).slice(0, 5);
       const same = !d, en = same ? 'the same' : won(Math.abs(d)) + share + (up ? ' more' : ' less');
       return res({ en: `Your ${name.en}: ${won(x)} in ${a.en} and ${won(y)} in ${b.en}. ${b.en} is ${en}.`, ko: `${name.ko}: ${a.ko} ${won(x)}, ${b.ko} ${won(y)}. ${b.ko}이 ${same ? '같습니다' : won(Math.abs(d)) + share + (up ? ' 더 많습니다' : ' 더 적습니다')}.`, ne: `${name.ne}: ${a.ne} मा ${won(x)} र ${b.ne} मा ${won(y)}। ${b.ne} मा ${same ? 'बराबर छ' : won(Math.abs(d)) + share + (up ? ' बढी छ' : ' कम छ')}।` },
-        [[a[lang], won(x)], [b[lang], won(y)], ['Change', (up ? '+' : '') + won(d)], ...names.map(n => [n, get(ca, n), get(cb, n)]).sort((r, s) => Math.abs(s[2] - s[1]) - Math.abs(r[2] - r[1])).slice(0, 5).map(r => [r[0], won(r[1]) + ' → ' + won(r[2])])], { notes: [...new Set([...gapNote(a).map(n => a[lang] + ': ' + n), ...gapNote(b).map(n => b[lang] + ': ' + n)])], page: 'Analytics' });
+        [[a[lang], won(x)], [b[lang], won(y)], ['Change', (up ? '+' : '') + won(d)], ...each.map(r => [r[0], won(r[1]) + ' → ' + won(r[2])])], { notes: [...new Set([...gapNote(a).map(n => a[lang] + ': ' + n), ...gapNote(b).map(n => b[lang] + ': ' + n)])], page: 'Analytics', chart: each.length ? { kind: 'bars', title: CH.diff[lang], names: [a[lang], b[lang]], items: each.map(([n, v, v2]) => ({ n, v, t: won(v), v2, t2: won(v2) })), rows: [3, 3 + each.length] } : bars('diff', [[a[lang], x], [b[lang], y]], 0) });
     },
     remit() {
       const p = q.period || allP(), all = pick(p, { type: 'Remittance' }).filter(r => q.person ? r.to.toLowerCase() === q.person.toLowerCase() : r.cat === 'Nepal'), who = q.person || (lang === 'ko' ? '네팔' : lang === 'ne' ? 'नेपाल' : 'Nepal'); if (!all.length) return none(p, { en: 'remittance', ko: '송금', ne: 'रेमिट्यान्स' });
       const t = S.totals(all), got = {}; all.forEach(r => { if (r.got) got[r.rcur] = (got[r.rcur] || 0) + r.got; }); const last = all[all.length - 1], by = S.recipients(all);
       return res({ en: `You sent ${won(t.sent)} to ${who} in ${p.kind === 'all' ? 'total' : p.en}, in ${all.length} transfer${all.length > 1 ? 's' : ''}. With fees it cost ${won(t.remit)}.`, ko: `${p.ko}에 ${who}(으)로 ${all.length}번, 모두 ${won(t.sent)}을 보냈습니다. 수수료를 더하면 ${won(t.remit)}입니다.`, ne: `${p.ne} ${who} मा ${all.length} पटक गरी जम्मा ${won(t.sent)} पठाउनुभयो। शुल्कसहित ${won(t.remit)}।` },
-        [['Sent to family', won(t.sent)], ['Transfer fees', won(t.fees)], ['Total with fees', won(t.remit)], ...Object.entries(got).map(([k, v]) => [k, plain(v)]), ['Average', won(t.sent / all.length)], ['Last transfer', dateText(last.date, lang) + ' · ' + won(last.won)], ...(by.length > 1 ? by.map(r => [r.name, won(r.total)]) : []), ...(q.focus === 'dates' ? all.slice(-8).reverse().map(r => [dateText(r.date, lang), won(r.won) + ' · ' + r.to]) : [])], { notes: gapNote(p), page: 'Nepal' });
+        [['Sent to family', won(t.sent)], ['Transfer fees', won(t.fees)], ['Total with fees', won(t.remit)], ...Object.entries(got).map(([k, v]) => [k, plain(v)]), ['Average', won(t.sent / all.length)], ['Last transfer', dateText(last.date, lang) + ' · ' + won(last.won)], ...(by.length > 1 ? by.map(r => [r.name, won(r.total)]) : []), ...(q.focus === 'dates' ? all.slice(-8).reverse().map(r => [dateText(r.date, lang), won(r.won) + ' · ' + r.to]) : [])], { notes: gapNote(p), page: 'Nepal', chart: byMonth(all, r => r.won) });
     },
     salary() {
       if (!c.data.jobs.length) return res({ en: 'Add your workplace on the Job page first. Then I can calculate your pay from your schedule and hours.', ko: '먼저 Job 페이지에 근무지를 추가해 주세요. 그러면 근무표와 시간으로 급여를 계산합니다.', ne: 'पहिले Job पेजमा काम गर्ने ठाउँ थप्नुहोस्। त्यसपछि म तालिका र घण्टाबाट तलब हिसाब गर्छु।' }, [], { empty: true, page: 'Job' });
@@ -235,7 +251,7 @@ function run(q, c) {
       return res({ en: `Your 주휴수당 for ${weekP(w.from).en} is ${won(h.amount)} (${HOLIDAY[h.status].en}).`, ko: `${weekP(w.from).ko} 주휴수당은 ${won(h.amount)}입니다 (${HOLIDAY[h.status].ko}).`, ne: `${weekP(w.from).ne} को 주휴수당 ${won(h.amount)} हो (${HOLIDAY[h.status].ne})।` }, [['Workplace', job.name], ['Contract hours a week', hrs(h.basis)], h.wage && ['Hourly wage', won(h.wage)], ['Status', HOLIDAY[h.status][lang]], ['주휴수당', won(h.amount)]], { notes: (h.reasons || []).slice(0, 4), page: 'Job' });
     },
     savings() {
-      if (!q.period && q.focus !== 'rate') { const v = c.savedTotal(), m = S.totals(pick(monthP(now))); return res({ en: `You have ${won(v)} saved in total. This month you saved ${won(m.saved)}.`, ko: `지금까지 모두 ${won(v)}을 저축했습니다. 이번 달 저축은 ${won(m.saved)}입니다.`, ne: `तपाईंको कुल बचत ${won(v)} छ। यो महिना ${won(m.saved)} बचत गर्नुभयो।` }, [['Total saved now', won(v)], ...c.goals().map(g => [g.name, won(g.saved) + ' / ' + won(g.target)])], { page: 'Savings' }); }
+      if (!q.period && q.focus !== 'rate') { const v = c.savedTotal(), m = S.totals(pick(monthP(now))); return res({ en: `You have ${won(v)} saved in total. This month you saved ${won(m.saved)}.`, ko: `지금까지 모두 ${won(v)}을 저축했습니다. 이번 달 저축은 ${won(m.saved)}입니다.`, ne: `तपाईंको कुल बचत ${won(v)} छ। यो महिना ${won(m.saved)} बचत गर्नुभयो।` }, [['Total saved now', won(v)], ...c.goals().map(g => [g.name, won(g.saved) + ' / ' + won(g.target)])], { page: 'Savings', chart: c.goals().length ? { kind: 'meters', title: CH.goals[lang], items: c.goals().map(g => ({ n: g.name, v: g.saved, max: g.target, t: won(g.saved) + ' / ' + won(g.target) + (g.target ? ' · ' + pct(g.saved / g.target * 100) : '') })), rows: [1, 1 + c.goals().length] } : null }); }
       const p = q.period || monthP(now), l = pick(p), t = S.totals(l), inc = p.kind === 'month' ? c.income(p.ym) : t.income; if (!l.length) return none(p, { en: 'savings', ko: '저축', ne: 'बचत' });
       return res({ en: `You saved ${won(t.saved)} in ${p.en}.` + (inc ? ` That is ${pct(t.saved / inc * 100)} of your income.` : ''), ko: `${p.ko}에 ${won(t.saved)}을 저축했습니다.` + (inc ? ` 수입의 ${pct(t.saved / inc * 100)}입니다.` : ''), ne: `${p.ne} मा ${won(t.saved)} बचत गर्नुभयो।` + (inc ? ` यो आम्दानीको ${pct(t.saved / inc * 100)} हो।` : '') }, [['Saved', won(t.saveIn)], t.saveOut && ['Withdrawn', won(t.saveOut)], ['Saved, net', won(t.saved)], ['Income', won(inc)], inc && ['Savings rate', pct(t.saved / inc * 100)]], { notes: gapNote(p), page: 'Savings' });
     },
@@ -252,12 +268,12 @@ function run(q, c) {
     budget() {
       const p = q.period && q.period.kind === 'month' ? q.period : monthP(now), inc = c.income(p.ym); if (!inc || p.ym < '2027-01') return p.ym < '2027-01' ? res({ en: 'Budgets start in January 2027. Earlier months are history only.', ko: '예산은 2027년 1월부터 시작합니다. 그 이전은 기록만 있습니다.', ne: 'बजेट सन् 2027 जनवरीबाट सुरु हुन्छ। त्यसअघि रेकर्ड मात्र छ।' }, [], { empty: true }) : T.cansave();
       const a = c.recommend(inc), names = { savings: 'Savings', reserve: 'Emergency reserve', remit: 'Family remittance' }, l = Object.entries(a).filter(([, v]) => v > 0);
-      return res({ en: `Here is a budget for ${p.en} from your income of ${won(inc)}. Savings and family come first, and it never adds up to more than your income.`, ko: `${p.ko} 수입 ${won(inc)}으로 만든 예산입니다. 저축과 가족이 먼저이고 합계는 수입을 넘지 않습니다.`, ne: `${p.ne} को आम्दानी ${won(inc)} बाट बनाइएको बजेट। बचत र परिवार पहिले, र जम्मा रकम आम्दानीभन्दा बढी हुँदैन।` }, l.map(([k, v]) => [names[k] || k, won(v) + ' · ' + pct(v / inc * 100)]), { action: { type: 'budget', ym: p.ym, amt: a }, page: 'Transactions' });
+      return res({ en: `Here is a budget for ${p.en} from your income of ${won(inc)}. Savings and family come first, and it never adds up to more than your income.`, ko: `${p.ko} 수입 ${won(inc)}으로 만든 예산입니다. 저축과 가족이 먼저이고 합계는 수입을 넘지 않습니다.`, ne: `${p.ne} को आम्दानी ${won(inc)} बाट बनाइएको बजेट। बचत र परिवार पहिले, र जम्मा रकम आम्दानीभन्दा बढी हुँदैन।` }, l.map(([k, v]) => [names[k] || k, won(v) + ' · ' + pct(v / inc * 100)]), { action: { type: 'budget', ym: p.ym, amt: a }, page: 'Transactions', chart: bars('plan', l.map(([k, v]) => [names[k] || k, v, won(v) + ' · ' + pct(v / inc * 100)]), 0) });
     },
-    goals() { const g = c.goals(); return res({ en: g.map(x => `${x.name}: ${won(x.saved)} of ${won(x.target)}`).slice(0, 3).join('. ') + '.', ko: g.map(x => `${x.name}: ${won(x.target)} 중 ${won(x.saved)}`).slice(0, 3).join('. ') + '.', ne: g.map(x => `${x.name}: ${won(x.target)} मध्ये ${won(x.saved)}`).slice(0, 3).join('। ') + '।' }, g.map(x => [x.name, won(x.saved) + ' / ' + won(x.target) + (x.target ? ' · ' + pct(x.saved / x.target * 100) : '')]), { page: 'Savings' }); },
+    goals() { const g = c.goals(); return res({ en: g.map(x => `${x.name}: ${won(x.saved)} of ${won(x.target)}`).slice(0, 3).join('. ') + '.', ko: g.map(x => `${x.name}: ${won(x.target)} 중 ${won(x.saved)}`).slice(0, 3).join('. ') + '.', ne: g.map(x => `${x.name}: ${won(x.target)} मध्ये ${won(x.saved)}`).slice(0, 3).join('। ') + '।' }, g.map(x => [x.name, won(x.saved) + ' / ' + won(x.target) + (x.target ? ' · ' + pct(x.saved / x.target * 100) : '')]), { page: 'Savings', chart: g.length ? { kind: 'meters', title: CH.goals[lang], items: g.map(g => ({ n: g.name, v: g.saved, max: g.target, t: won(g.saved) + ' / ' + won(g.target) + (g.target ? ' · ' + pct(g.saved / g.target * 100) : '') })), rows: [0, 0 + g.length] } : null }); },
     income() {
       const p = q.period || monthP(now), l = pick(p, { type: 'Income' }).filter(r => q.kind !== 'gks' || r.cat === S.SCHOLARSHIP), t = S.totals(l); if (!l.length) return none(p, { en: q.kind === 'gks' ? 'scholarship' : 'income', ko: q.kind === 'gks' ? '장학금' : '수입', ne: q.kind === 'gks' ? 'छात्रवृत्ति' : 'आम्दानी' });
-      return res({ en: `You received ${won(t.income)} in ${p.en}.`, ko: `${p.ko}에 ${won(t.income)}을 받았습니다.`, ne: `${p.ne} मा ${won(t.income)} प्राप्त गर्नुभयो।` }, [t.scholarship && ['GKS scholarship', won(t.scholarship)], t.salary && ['Part-time salary', won(t.salary)], t.otherIncome && ['Other income', won(t.otherIncome)], ...l.slice(-12).map(r => [dateText(r.date, lang), won(r.won) + ' · ' + r.cat])], { notes: gapNote(p), page: 'Income' });
+      return res({ en: `You received ${won(t.income)} in ${p.en}.`, ko: `${p.ko}에 ${won(t.income)}을 받았습니다.`, ne: `${p.ne} मा ${won(t.income)} प्राप्त गर्नुभयो।` }, [t.scholarship && ['GKS scholarship', won(t.scholarship)], t.salary && ['Part-time salary', won(t.salary)], t.otherIncome && ['Other income', won(t.otherIncome)], ...l.slice(-12).map(r => [dateText(r.date, lang), won(r.won) + ' · ' + r.cat])], { notes: gapNote(p), page: 'Income', chart: p.kind === 'month' ? null : byMonth(l, r => r.won) });
     },
     paydates() {
       const p = q.period, kinds = q.kind === 'gks' ? [S.SCHOLARSHIP] : q.kind === 'job' ? [S.SALARY] : [S.SCHOLARSHIP, S.SALARY], all = S.arrivals(c.data).filter(x => kinds.includes(x.kind)), l = p && p.kind !== 'all' ? all.filter(x => p.kind === 'month' ? x.ym === p.ym || x.date.startsWith(p.ym) : x.date >= p.from && x.date <= p.to) : all;
@@ -269,9 +285,9 @@ function run(q, c) {
     minimum() { const y = q.period ? (q.period.year || q.period.from.slice(0, 4) || c.today.slice(0, 4)) : c.today.slice(0, 4), w = P.minimumOn(y + '-01-01'), m = w && MINIMUM_SOURCE[y]; return m ? res({ en: `Korea’s minimum wage for ${y} is ${won(w)} an hour. For a 40-hour week that is ${won(w * 209)} a month (209 hours).`, ko: `${y}년 최저임금은 시간당 ${won(w)}입니다. 주 40시간이면 월 209시간 기준 ${won(w * 209)}입니다.`, ne: `सन् ${y} मा कोरियाको न्यूनतम ज्याला प्रति घण्टा ${won(w)} हो। हप्ताको ४० घण्टा काममा महिनाको ${won(w * 209)} (209 घण्टा)।` }, [['Hourly wage', won(w)]], { notes: [m] }) : res({ en: `I do not have the official minimum wage for ${y}. Please check the Ministry of Employment and Labor.`, ko: `${y}년 최저임금 자료가 없습니다. 고용노동부에서 확인해 주세요.`, ne: `सन् ${y} को आधिकारिक न्यूनतम ज्याला मसँग छैन। रोजगार तथा श्रम मन्त्रालयमा हेर्नुहोस्।` }, [], { empty: true }); },
     wage() {
       const w = q.wage || c.wage() || P.minimumOn(c.today), h = q.hours, min = Math.round(h * 60);
-      if (q.monthly) { const v = Math.round(h * w); return res({ en: `${plain(h)} hours at ${won(w)} is ${won(v)}, before 주휴수당 and deductions.`, ko: `${plain(h)}시간 × ${won(w)} = ${won(v)}입니다 (주휴수당과 공제 전).`, ne: `${plain(h)} घण्टा × ${won(w)} = ${won(v)} (주휴수당 र कट्टी अघि)।` }, [['Hourly wage', won(w)], ['Result', won(v)]]); }
+      if (q.monthly) { const v = Math.round(h * w); return res({ en: `${plain(h)} hours at ${won(w)} is ${won(v)}, before 주휴수당 and deductions.`, ko: `${plain(h)}시간 × ${won(w)} = ${won(v)}입니다 (주휴수당과 공제 전).`, ne: `${plain(h)} घण्टा × ${won(w)} = ${won(v)} (주휴수당 र कट्टी अघि)।` }, [['Hourly wage', won(w)], ['Result', won(v)]], { formula: [`${plain(h)} \\times ${tn(w)} = ${tn(v)}`] }); }
       const base = Math.round(Math.min(h, 40) * w), over = Math.round(Math.max(0, h - 40) * w), hol = min >= 900 ? Math.round(Math.min(h, 40) / 40 * 8 * w) : 0, all = base + over + hol;
-      return res({ en: `${plain(h)} hours a week at ${won(w)} is ${won(all)} a week, including ${won(hol)} of 주휴수당.`, ko: `주 ${plain(h)}시간, 시급 ${won(w)}이면 주휴수당 ${won(hol)}을 포함해 주 ${won(all)}입니다.`, ne: `हप्तामा ${plain(h)} घण्टा, ${won(w)} का दरले हप्ताको ${won(all)}, जसमा 주휴수당 ${won(hol)} छ।` }, [['Hourly wage', won(w)], ['Regular wages', won(base + over)], ['주휴수당', won(hol)], ['Weekly pay', won(all)], ['Average month', won(all * 365 / 7 / 12)]], { notes: [{ en: min < 900 ? 'Under 15 contract hours a week there is no 주휴수당.' : 'It assumes these are your contract hours and you work every scheduled day. Overtime extra and deductions are not included.', ko: min < 900 ? '주 소정근로시간이 15시간 미만이면 주휴수당이 없습니다.' : '소정근로시간이고 정해진 날에 모두 일했다고 보고 계산했습니다. 연장 가산과 공제는 빠져 있습니다.', ne: min < 900 ? 'सम्झौतामा हप्ताको १५ घण्टाभन्दा कम भए 주휴수당 हुँदैन।' : 'यो सम्झौताको घण्टा र सबै तोकिएको दिन काम गरेको मानेर हो। ओभरटाइम थप र कट्टी समावेश छैन।' }[lang]] });
+      return res({ en: `${plain(h)} hours a week at ${won(w)} is ${won(all)} a week, including ${won(hol)} of 주휴수당.`, ko: `주 ${plain(h)}시간, 시급 ${won(w)}이면 주휴수당 ${won(hol)}을 포함해 주 ${won(all)}입니다.`, ne: `हप्तामा ${plain(h)} घण्टा, ${won(w)} का दरले हप्ताको ${won(all)}, जसमा 주휴수당 ${won(hol)} छ।` }, [['Hourly wage', won(w)], ['Regular wages', won(base + over)], ['주휴수당', won(hol)], ['Weekly pay', won(all)], ['Average month', won(all * 365 / 7 / 12)]], { formula: [`${plain(h)} \\times ${tn(w)} = ${tn(base + over)}`, ...(hol ? [`\\frac{${plain(Math.min(h, 40))}}{40} \\times 8 \\times ${tn(w)} = ${tn(hol)}`] : [])], notes: [{ en: min < 900 ? 'Under 15 contract hours a week there is no 주휴수당.' : 'It assumes these are your contract hours and you work every scheduled day. Overtime extra and deductions are not included.', ko: min < 900 ? '주 소정근로시간이 15시간 미만이면 주휴수당이 없습니다.' : '소정근로시간이고 정해진 날에 모두 일했다고 보고 계산했습니다. 연장 가산과 공제는 빠져 있습니다.', ne: min < 900 ? 'सम्झौतामा हप्ताको १५ घण्टाभन्दा कम भए 주휴수당 हुँदैन।' : 'यो सम्झौताको घण्टा र सबै तोकिएको दिन काम गरेको मानेर हो। ओभरटाइम थप र कट्टी समावेश छैन।' }[lang]] });
     },
     convert() {
       const r = c.rate(q.from === 'KRW' ? q.to : q.from), other = q.from === 'KRW' ? q.to : q.from; if (!r || (q.from !== 'KRW' && q.to !== 'KRW')) return res({ en: `I have no saved ${other} rate. I am offline, so I will not guess one. Set a rate under Assistant settings.`, ko: `저장된 ${other} 환율이 없습니다. 오프라인이라 추측하지 않습니다. Assistant 설정에서 환율을 입력해 주세요.`, ne: `${other} को सुरक्षित दर छैन। म अफलाइन छु, त्यसैले अनुमान गर्दिनँ। Assistant सेटिङमा दर राख्नुहोस्।` }, [], { empty: true, needRate: other });
@@ -279,10 +295,11 @@ function run(q, c) {
       return res({ en: `${show(q.from, q.amount)} is ${show(q.to, v)} at your saved rate.`, ko: `저장된 환율로 ${show(q.from, q.amount)}은 ${show(q.to, v)}입니다.`, ne: `तपाईंको सुरक्षित दरमा ${show(q.from, q.amount)} = ${show(q.to, v)}।` }, [['Result', show(q.to, v)], ['Rate', `₩1 = ${other} ${Number(r.per.toPrecision(6))}`], ['Rate from', r.from + (r.date ? ' · ' + r.date : '')]], { notes: [{ en: 'This is a saved rate, not today’s market rate.', ko: '저장된 환율이며 오늘의 시장 환율이 아닙니다.', ne: 'यो सुरक्षित दर हो, आजको बजार दर होइन।' }[lang]] });
     },
     compound() {
-      const m = q.rate / 100 / 12, n = Math.round(q.years * 12); let v = q.start; for (let i = 0; i < n; i++) v = v * (1 + m) + q.add; const paid = q.start + q.add * n;
-      return res({ en: `After ${plain(q.years)} years at ${plain(q.rate)}% a year, compounded monthly, you would have ${won(v)}. You paid in ${won(paid)}, so ${won(v - paid)} is growth.`, ko: `연 ${plain(q.rate)}%, 월복리로 ${plain(q.years)}년 뒤 ${won(v)}이 됩니다. 넣은 돈은 ${won(paid)}, 늘어난 돈은 ${won(v - paid)}입니다.`, ne: `वार्षिक ${plain(q.rate)}% मासिक चक्रवृद्धिमा ${plain(q.years)} वर्षपछि ${won(v)} हुन्छ। राखेको ${won(paid)}, बढेको ${won(v - paid)}।` }, [['Paid in', won(paid)], ['Growth', won(v - paid)], ['Result', won(v)]], { notes: [{ en: 'A calculation, not a promise. Real returns change, and tax and inflation are not included.', ko: '계산 결과일 뿐 보장된 수익이 아닙니다. 세금과 물가는 반영하지 않았습니다.', ne: 'यो हिसाब मात्र हो, ग्यारेन्टी होइन। कर र महँगी समावेश छैन।' }[lang]] });
+      const m = q.rate / 100 / 12, n = Math.round(q.years * 12); let v = q.start; const by = [[0, v, v]]; for (let i = 1; i <= n; i++) { v = v * (1 + m) + q.add; if (i % 12 === 0 || i === n) by.push([i / 12, q.start + q.add * i, v]); } const paid = q.start + q.add * n, every = Math.ceil(by.length / 41), pts = by.filter((_, i) => i % every === 0 || i === by.length - 1), rate = `\\frac{${Number((q.rate / 100).toFixed(8))}}{12}`;
+      const formula = m ? [q.start ? `${tn(q.start)}\\left(1+${rate}\\right)^{${n}}` + (q.add ? ' + ' : '') : '', q.add ? `${tn(q.add)}\\cdot\\frac{\\left(1+${rate}\\right)^{${n}}-1}{${rate}}` : ''].join('') + ` \\approx ${tn(Math.round(v))}` : '';
+      return res({ en: `After ${plain(q.years)} years at ${plain(q.rate)}% a year, compounded monthly, you would have ${won(v)}. You paid in ${won(paid)}, so ${won(v - paid)} is growth.`, ko: `연 ${plain(q.rate)}%, 월복리로 ${plain(q.years)}년 뒤 ${won(v)}이 됩니다. 넣은 돈은 ${won(paid)}, 늘어난 돈은 ${won(v - paid)}입니다.`, ne: `वार्षिक ${plain(q.rate)}% मासिक चक्रवृद्धिमा ${plain(q.years)} वर्षपछि ${won(v)} हुन्छ। राखेको ${won(paid)}, बढेको ${won(v - paid)}।` }, [['Paid in', won(paid)], ['Growth', won(v - paid)], ['Result', won(v)]], { formula: formula ? [formula] : [], chart: pts.length > 1 ? { kind: 'lines', title: CH.grow[lang], names: [label('Paid in', lang), label('Result', lang)], x: pts.map(x => plain(x[0]) + { en: ' y', ko: '년', ne: ' वर्ष' }[lang]), sets: [pts.map(x => Math.round(x[1])), pts.map(x => Math.round(x[2]))] } : null, notes: [{ en: 'A calculation, not a promise. Real returns change, and tax and inflation are not included.', ko: '계산 결과일 뿐 보장된 수익이 아닙니다. 세금과 물가는 반영하지 않았습니다.', ne: 'यो हिसाब मात्र हो, ग्यारेन्टी होइन। कर र महँगी समावेश छैन।' }[lang]] });
     },
-    math() { const v = q.share !== undefined ? q.base * q.share / 100 : arithmetic(q.expr); if (v === null) return res({ en: 'I could not read that calculation.', ko: '계산식을 읽지 못했습니다.', ne: 'यो हिसाब पढ्न सकिनँ।' }, [], { empty: true }); const s = plain(v); return res({ en: `The answer is ${s}.`, ko: `답은 ${s}입니다.`, ne: `उत्तर ${s} हो।` }, [[q.expr, s]]); },
+    math() { const v = q.share !== undefined ? q.base * q.share / 100 : arithmetic(q.expr); if (v === null) return res({ en: 'I could not read that calculation.', ko: '계산식을 읽지 못했습니다.', ne: 'यो हिसाब पढ्न सकिनँ।' }, [], { empty: true }); const s = plain(v); return res({ en: `The answer is ${s}.`, ko: `답은 ${s}입니다.`, ne: `उत्तर ${s} हो।` }, [[q.expr, s]], { formula: [q.share !== undefined ? `\\frac{${plain(q.share)}}{100} \\times ${tn(q.base)} = ${tn(v)}` : `${texOf(q.expr)} = ${tn(v)}`] }); },
     delete() { return found('delete'); }, edit() { return found('edit'); },
     add() {
       const d = (q.period && q.period.kind === 'day' && q.period.from) || c.today, k = q.kind, e = { date: d, amount: q.amount };
@@ -300,6 +317,8 @@ function run(q, c) {
   }
   return T[q.tool]();
 }
+// The same numbers and signs as a formula.
+const tn = v => plain(v).replace(/,/g, '{,}').replace(/−/g, '-'), texOf = e => e.replace(/\d[\d,.]*/g, x => x.replace(/,/g, '{,}')).replace(/[*×x]/g, ' \\times ').replace(/[/÷]/g, ' \\div ').replace(/%/g, '\\%');
 const MINIMUM_SOURCE = { 2024: 'Source: Ministry of Employment and Labor notice for 2024.', 2025: 'Source: Ministry of Employment and Labor notice for 2025.', 2026: 'Source: Ministry of Employment and Labor notice for 2026.', 2027: 'Source: Ministry of Employment and Labor notice of 5 August 2026.' };
 // + − × ÷ and brackets only; nothing is ever run as code.
 function arithmetic(s) {
@@ -358,13 +377,14 @@ is my stipend here yet -> paydates
 how far am I from the bike I want -> goals
 should I buy stocks -> talk`;
 const NAMES = { en: 'English', ko: 'Korean', ne: 'Nepali' };
-const RULES = lang => `You are a warm, calm assistant inside a student's private money app in Korea. You run on the user's own device without internet.
+const RULES = (lang, aloud, q) => `You are a warm, calm assistant inside a student's private money app in Korea. You run on the user's own device without internet.
 Rules:
-- Use only the FACTS and LIBRARY below. If they do not contain the answer, say you do not know.
+- For the user's own money, and for laws, taxes, wages, rates and prices, use only the FACTS and LIBRARY below. If they do not contain it, say you do not know.
+- Answer other everyday questions helpfully from general knowledge. If you are not sure, say so.
 - Never calculate. Copy numbers exactly as written. Never add a number that is not there.
 - You have no current prices, rates or news. Library rules may be outdated.
 - Do not tell the user to buy a specific investment.
-- Answer in ${NAMES[lang]}, in 2 to 4 short plain sentences. No lists, no headings.`;
+- Answer in ${NAMES[lang]}. ${aloud ? 'Your answer is read aloud: 2 to 4 short plain sentences. No lists, no headings, no symbols.' : 'Be short and clear. You may use Markdown: **bold** for key words, a short list for steps, a small table to compare.' + (/formula|equation|공식|수식|सूत्र/i.test(q || '') ? ' Write the formula between $ signs.' : '')}`;
 // Text from files and records can never pass as a control mark of the model.
 const safe = t => String(t || '').replace(/[<>|]/g, ' ');
 const familyOf = arch => /gemma-?4|gemma4/i.test(arch) ? 'gemma4' : /gemma/i.test(arch) ? 'gemma' : /^llama/i.test(arch) ? 'llama' : 'chatml';
@@ -376,9 +396,9 @@ function prompt(family, system, user) {
   return `<|im_start|>system\n${system}<|im_end|>\n<|im_start|>user\n${user}<|im_end|>\n<|im_start|>assistant\n` + (family === 'chatml' ? '<think>\n\n</think>\n\n' : '');
 }
 const factsOf = r => [r.say, ...r.lines.map(([k, v]) => k + ': ' + v), ...r.notes].join('\n');
-function ask(family, lang, question, facts, passages, before = '') {
+function ask(family, lang, question, facts, passages, before = '', aloud = false) {
   const lib = passages.map(p => `[${p.title}${p.outdated ? ', may be outdated' : ''}] ${p.text}`).join('\n').slice(0, 2600);
-  return prompt(family, RULES(lang), (facts ? 'FACTS\n' + facts.slice(0, 1500) + '\n\n' : '') + (lib ? 'LIBRARY\n' + lib + '\n\n' : '') + (before ? 'EARLIER\n' + before.slice(-500) + '\n\n' : '') + 'QUESTION\n' + String(question).slice(0, 600) + '\n\nAnswer in ' + NAMES[lang] + '.');
+  return prompt(family, RULES(lang, aloud, question), (facts ? 'FACTS\n' + facts.slice(0, 1500) + '\n\n' : '') + (lib ? 'LIBRARY\n' + lib + '\n\n' : '') + (before ? 'EARLIER\n' + before.slice(-500) + '\n\n' : '') + 'QUESTION\n' + String(question).slice(0, 600) + '\n\nAnswer in ' + NAMES[lang] + '.');
 }
 const chooser = (family, question) => prompt(family, CHOOSE, String(question).slice(0, 300));
 

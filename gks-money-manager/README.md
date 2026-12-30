@@ -12,7 +12,8 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 | `web/public/pay.js` | Every pay and 주휴수당 calculation, without screens or storage |
 | `web/public/stats.js` | Every analytics calculation, without screens or storage |
 | `web/public/pdf.js` | Writes the PDF report on the device |
-| `web/public/assistant.js` | The Assistant page: chat, voice, files, models |
+| `web/public/assistant.js`, `assistant.css` | The Assistant page: conversations, voice, files, models |
+| `web/public/rich.js`, `voice.js` | Formatted answers and charts; the moving picture of the voice conversation |
 | `web/public/brain.js` | Understands questions and calculates the answers from the records. Checks every number an AI model writes |
 | `web/public/library.js` | The offline finance library, with sources and dates |
 | `web/public/docs.js` | Finds records in the text of receipts, slips and statements |
@@ -27,7 +28,7 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 ./gradlew assembleDebug testDebugUnitTest      # Android app
 cd web && npm install && npm run build         # after changing web/src
 npm test                                       # conflict, pay and analytics rules, job and history screens
-npm run build:test && npm run build:v5 && npm run build:v6   # test pages, including older versions from the git history
+npm run build:test && npm run build:v5 && npm run build:v6 && npm run build:v7   # test pages, including older versions from the git history
 npm run test:cloud                             # security rules, several devices, older versions beside newer ones
 ```
 The Android build needs NDK 28.2.13676358 and CMake 3.22.1 or newer, and downloads llama.cpp and sherpa-onnx in fixed, checked versions.

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = new URL('../build/test/', import.meta.url);
-const server = http.createServer((q, r) => { const f = new URL('.' + (q.url === '/' ? '/index.html' : q.url), root); if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': f.pathname.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(readFileSync(f)); }).listen(0);
+const server = http.createServer((q, r) => { const f = new URL('.' + (q.url === '/' ? '/index.html' : q.url), root); if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': f.pathname.endsWith('.js') ? 'text/javascript' : f.pathname.endsWith('.css') ? 'text/css' : 'text/html' }).end(readFileSync(f)); }).listen(0);
 await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-gks/databases/(default)/documents', { method: 'DELETE' });
 const b = await chromium.launch(), url = `http://127.0.0.1:${server.address().port}/`;
 const open = async () => { const p = await (await b.newContext()).newPage(); p.setDefaultTimeout(20000); p.on('dialog', d => d.accept()); await p.goto(url); await p.click('#nav [data-page=Settings]'); return p; };

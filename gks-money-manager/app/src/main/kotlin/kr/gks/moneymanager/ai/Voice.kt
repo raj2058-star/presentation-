@@ -45,6 +45,10 @@ class Voice(private val context: Context, private val folder: File, private val 
     @Volatile private var paused = false
     @Volatile private var listening = false
 
+    /** Raised by dropListening. A request to listen made before that is no longer wanted, even if it was still waiting. */
+    @Volatile var wish = 0
+        private set
+
     fun ready(id: String) = packs.getValue(id).needs.all { File(folder, "$id/$it").exists() }
 
     private fun path(id: String, name: String) = File(folder, "$id/$name").path
@@ -176,8 +180,11 @@ class Voice(private val context: Context, private val folder: File, private val 
         return out.toString("UTF-8").replace("\uFFFD", "")
     }
 
-    /** Speaks the sentences one after another. The next one is prepared while the current one plays. */
-    fun speak(parts: List<String>, lang: String, sid: Int, speed: Float, volume: Float) {
+    /**
+     * Speaks the sentences one after another. The next one is prepared while the current one plays.
+     * `playing` is told, about ten times a second, how loud the voice is right now (0 to 1) and which sentence is heard.
+     */
+    fun speak(parts: List<String>, lang: String, sid: Int, speed: Float, volume: Float, playing: (Float, Int) -> Unit = { _, _ -> }) {
         hush()
         val mine = turn
         val queue = LinkedBlockingQueue<Any>(2)
@@ -199,15 +206,34 @@ class Voice(private val context: Context, private val folder: File, private val 
         audio.requestAudioFocus(focus)
         var track: AudioTrack? = null
         var written = 0
+        val steps = ArrayList<Pair<Float, Int>>()
+        var stepSize = 1
+        var told = -1
+        var part = -1
+        fun tell() {
+            val at = (track ?: return).playbackHeadPosition / stepSize
+            if (paused || at == told || at >= steps.size) return
+            told = at
+            playing(steps[at].first, steps[at].second)
+        }
         try {
             while (turn == mine) {
+                tell()
                 val next = queue.poll(100, TimeUnit.MILLISECONDS) ?: continue
                 if (next is Exception) throw next
                 if (next !is Sound) break
                 val player = track ?: player(next.rate, attributes, volume).also { track = it }
+                stepSize = next.rate / 10
+                part++
+                // The steps are counted over all sentences together, just as the player counts what it has played.
+                while (steps.size * stepSize < written + next.samples.size) {
+                    val from = steps.size * stepSize - written
+                    steps.add(level(next.samples, from.coerceAtLeast(0), from + stepSize) to part)
+                }
                 var at = 0
                 while (at < next.samples.size && turn == mine) {
                     follow(player)
+                    tell()
                     val n = if (paused) 0 else player.write(next.samples, at, next.samples.size - at, AudioTrack.WRITE_NON_BLOCKING)
                     if (n < 0) throw IOException("The sound could not be played.")
                     at += n
@@ -222,6 +248,7 @@ class Voice(private val context: Context, private val folder: File, private val 
                 var last = -1
                 while (turn == mine && player.playbackHeadPosition < written && still < 60) {
                     follow(player)
+                    tell()
                     if (!paused) {
                         still = if (player.playbackHeadPosition == last) still + 1 else 0
                         if (still == 10) player.stop()
@@ -237,6 +264,14 @@ class Voice(private val context: Context, private val folder: File, private val 
             audio.abandonAudioFocusRequest(focus)
             maker.join()
         }
+    }
+
+    private fun level(s: FloatArray, from: Int, to: Int): Float {
+        val end = to.coerceAtMost(s.size)
+        if (end <= from) return 0f
+        var sum = 0.0
+        for (i in from until end) sum += s[i].toDouble() * s[i]
+        return (sqrt(sum / (end - from)) * 5).toFloat().coerceIn(0f, 1f)
     }
 
     private fun follow(player: AudioTrack) {
@@ -269,9 +304,16 @@ class Voice(private val context: Context, private val folder: File, private val 
         listening = false
     }
 
+    /** Stops listening and forgets what was heard. */
+    fun dropListening() {
+        wish++
+        listening = false
+    }
+
     /** Records until the speaker is silent. The caller has made sure that the microphone may be used. */
     @SuppressLint("MissingPermission")
-    fun listen(lang: String, reading: () -> Unit): String {
+    fun listen(lang: String, asked: Int, reading: () -> Unit, hearing: (Float) -> Unit): String {
+        if (asked != wish) return ""
         val rate = 16_000
         val block = rate / 10
         val size = maxOf(AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), block * 8)
@@ -285,19 +327,22 @@ class Voice(private val context: Context, private val folder: File, private val 
         listening = true
         try {
             microphone.startRecording()
-            while (listening) {
+            while (listening && asked == wish) {
                 val buffer = ShortArray(block)
                 val n = microphone.read(buffer, 0, block)
                 if (n <= 0) throw IOException("The microphone stopped.")
                 heard.add(if (n == block) buffer else buffer.copyOf(n))
-                if (ends.finished(loudness(buffer, n))) break
+                val loud = loudness(buffer, n)
+                // Speech lies between about 200 and 12,000. The ear hears steps of loudness, not of pressure, hence the logarithm.
+                hearing((kotlin.math.ln(loud.coerceAtLeast(150.0) / 150) / 4.4).toFloat().coerceIn(0f, 1f))
+                if (ends.finished(loud)) break
             }
         } finally {
             listening = false
             microphone.stop()
             microphone.release()
         }
-        if (!ends.spoke) return ""
+        if (asked != wish || !ends.spoke) return ""
         reading()
         val samples = FloatArray(heard.sumOf { it.size })
         var at = 0

@@ -8,7 +8,7 @@ const root = new URL('../build/test/', import.meta.url);
 const server = http.createServer((q, r) => {
   const f = new URL('.' + (q.url === '/' ? '/index.html' : q.url.split('?')[0]), root);
   if (!existsSync(f)) return r.writeHead(404).end();
-  r.writeHead(200, { 'content-type': f.pathname.endsWith('.js') ? 'text/javascript' : 'text/html' }).end(readFileSync(f));
+  r.writeHead(200, { 'content-type': f.pathname.endsWith('.js') ? 'text/javascript' : f.pathname.endsWith('.css') ? 'text/css' : 'text/html' }).end(readFileSync(f));
 }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
 await fetch('http://127.0.0.1:8080/emulator/v1/projects/demo-gks/databases/(default)/documents', { method: 'DELETE' });
