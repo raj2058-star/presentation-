@@ -20,8 +20,10 @@ import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsSupertonicModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineWhisperModelConfig
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.util.Base64
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -108,7 +110,7 @@ class Voice(private val context: Context, private val folder: File, private val 
                         language = if (lang == "ko") "ko" else "en",
                         task = "transcribe",
                     ),
-                    tokens = path(id, "base-tokens.txt"),
+                    tokens = wholeLetters(File(folder, "$id/base-tokens.txt")).path,
                     numThreads = threads,
                 )
             } else {
@@ -126,7 +128,7 @@ class Voice(private val context: Context, private val folder: File, private val 
         try {
             stream.acceptWaveform(sound.samples, sound.rate)
             recognizer.decode(stream)
-            return recognizer.getResult(stream).text.trim()
+            return joinLetters(recognizer.getResult(stream).text).trim()
         } finally {
             stream.release()
             if (!roomy) {
@@ -135,6 +137,43 @@ class Voice(private val context: Context, private val folder: File, private val 
                 earFor = ""
             }
         }
+    }
+
+    /**
+     * Whisper writes many Korean letters in two pieces, and sherpa-onnx drops every piece that is not a whole letter.
+     * This word table marks such pieces as ⟦hex⟧, and joinLetters puts the letters together again.
+     */
+    private fun wholeLetters(table: File): File {
+        val marked = File(table.parentFile, "base-tokens-marked.txt")
+        if (marked.exists()) return marked
+        val part = File(table.parentFile, "base-tokens-marked.part")
+        part.bufferedWriter().use { out ->
+            table.forEachLine { line ->
+                val at = line.lastIndexOf(' ')
+                val bytes = if (at > 0) runCatching { Base64.getDecoder().decode(line.substring(0, at)) }.getOrNull() else null
+                if (bytes == null || bytes.toString(Charsets.UTF_8).toByteArray().contentEquals(bytes)) {
+                    out.write(line)
+                } else {
+                    val mark = "⟦" + bytes.joinToString("") { "%02x".format(it) } + "⟧"
+                    out.write(Base64.getEncoder().encodeToString(mark.toByteArray()) + line.substring(at))
+                }
+                out.write("\n")
+            }
+        }
+        if (!part.renameTo(marked)) throw IOException("The speech files could not be prepared.")
+        return marked
+    }
+
+    private fun joinLetters(text: String): String {
+        val out = ByteArrayOutputStream()
+        var from = 0
+        for (m in Regex("⟦([0-9a-f]+)⟧").findAll(text)) {
+            out.write(text.substring(from, m.range.first).toByteArray())
+            out.write(m.groupValues[1].chunked(2).map { it.toInt(16).toByte() }.toByteArray())
+            from = m.range.last + 1
+        }
+        out.write(text.substring(from).toByteArray())
+        return out.toString("UTF-8").replace("\uFFFD", "")
     }
 
     /** Speaks the sentences one after another. The next one is prepared while the current one plays. */

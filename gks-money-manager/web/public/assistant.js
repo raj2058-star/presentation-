@@ -137,7 +137,7 @@ async function listen() {
     if (native) heard = await engine('listen', { lang }, x => { const e = $('aiHear'); if (e) e.textContent = x === 'reading' ? 'Understanding…' : 'Listening in ' + LANGS[lang] + '…'; });
     else heard = await new Promise((ok, no) => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; rec = new R(); rec.lang = CODE[lang]; rec.processLocally = true; if (rec.processLocally !== true) return no(Error('This browser cannot listen offline.')); let t = ''; rec.onresult = e => { t = [...e.results].map(r => r[0].transcript).join(' '); }; rec.onerror = e => no(Error(e.error === 'not-allowed' ? 'Allow the microphone for this page first.' : e.error === 'no-speech' ? 'I did not hear anything.' : 'Listening did not work: ' + e.error)); rec.onend = () => ok(t); rec.start(); });
   } catch (e) { note = e.message; }
-  listening = false; rec = null; heard = String(heard || '').trim(); if (!heard) { note = note || 'I did not hear anything.'; return draw(); }
+  listening = false; rec = null; heard = B.heard(heard); if (!heard) { note = note || 'I did not hear anything.'; return draw(); }
   // Approximate recognition is shown for checking first, instead of being answered blindly.
   if (lang === 'ne') { draw(); if ($('aiText')) { $('aiText').value = heard; $('aiText').focus(); } note = 'Check what I heard, then press Send.'; const e = $('aiNote'); if (e) e.textContent = note; return; } ask(heard, true);
 }

@@ -189,4 +189,24 @@ class MainActivityTest {
         for (needed in pack.needs) assertTrue(needed, java.io.File(folder, pack.id + "/" + needed).exists())
         folder.deleteRecursively()
     }
+
+    /**
+     * Speaks with the real voice packs and listens to itself, on a computer. Runs only when asked for:
+     * GKS_VOICES=/folder/with/packs LD_LIBRARY_PATH=/sherpa-onnx-linux-x64-jni/lib ./gradlew testDebugUnitTest
+     */
+    @Test
+    fun realVoicesAreUnderstood() {
+        val packs = System.getenv("GKS_VOICES")
+        org.junit.Assume.assumeTrue(packs != null)
+        val voice = kr.gks.moneymanager.ai.Voice(activity, java.io.File(packs!!), 2, false)
+        val heard = { text: String, lang: String -> voice.selfTest(text, lang, 0).also { println("HEARD $lang: $it") } }
+        assertTrue(heard("How much did I send to Nepal this month?", "en").lowercase().contains("how much did i send to nepal"))
+        // These letters reach the app in two pieces: 썼, 월, 피, 비.
+        assertTrue(heard("이번 달에 얼마 썼어?", "ko").replace(" ", "").contains("이번달에얼마썼어"))
+        assertTrue(heard("지난달 월급이 얼마였죠?", "ko").contains("월급"))
+        assertTrue(heard("교통비를 줄이고 싶어요.", "ko").contains("교통비"))
+        for (more in listOf("커피 사는 데 돈을 썼습니다.", "저금을 얼마나 했어요?", "네팔에 돈을 보냈어요.")) heard(more, "ko")
+        assertTrue(heard("मैले नेपाल कति पैसा पठाएँ?", "ne").contains("नेपाल"))
+        voice.release()
+    }
 }

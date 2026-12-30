@@ -397,5 +397,8 @@ function guard(text, sources) {
   return { text: out + t.slice(from), removed };
 }
 
-root.GKSBrain = { parse, run, periods, amounts, langOf, dateText, monthP, yearP, weekP, index, search, words, guard, ask, chooser, factsOf, familyOf, prompt, arithmetic, won, label, TOOLS, GRAMMAR, RULES };
+// Speech recognition often writes 네팔 (Nepal) as 내 팔 (my arm).
+const heard = t => String(t || '').trim().replace(/내\s?팔(?=[\s에의로은는이가을를,.?!]|$)/g, '네팔').replace(/네팔의(?= 돈을? 보)/g, '네팔에');
+
+root.GKSBrain = { heard, parse, run, periods, amounts, langOf, dateText, monthP, yearP, weekP, index, search, words, guard, ask, chooser, factsOf, familyOf, prompt, arithmetic, won, label, TOOLS, GRAMMAR, RULES };
 })(typeof window === 'undefined' ? globalThis : window);
