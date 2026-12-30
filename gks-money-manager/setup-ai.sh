@@ -12,7 +12,7 @@ echo "Project: $PROJECT"
 echo "This needs the Blaze plan. Without it Google refuses the installation and nothing changes."
 for entry in "GEMINI_API_KEY|Google Gemini (aistudio.google.com/apikey)" "ANTHROPIC_API_KEY|Anthropic Claude (platform.claude.com)" "OPENAI_API_KEY|OpenAI (platform.openai.com/api-keys)"; do
   name="${entry%%|*}"; label="${entry#*|}"; there=no
-  "${FB[@]}" functions:secrets:get "$name" 2>/dev/null | grep -qi enabled && there=yes
+  "${FB[@]}" functions:secrets:get "$name" 2>/dev/null </dev/null | grep -qi enabled && there=yes
   if [ "$there" = yes ]; then hint="Enter = keep the saved key"; else hint="Enter = not now"; fi
   read -r -s -p "$label key ($hint, or type none to switch it off): " key </dev/tty; echo
   key="$(printf %s "$key" | tr -d '[:space:]')"

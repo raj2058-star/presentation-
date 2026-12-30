@@ -23,7 +23,7 @@ This works in your browser, with nothing to install.
 git clone --depth 1 -b claude/wizardly-fermat-jdjh6h https://github.com/raj2058-star/presentation-.git gks
 cd gks/gks-money-manager
 npx -y firebase-tools@14 login --no-localhost
-npx -y firebase-tools@14 deploy --project YOUR-PROJECT-ID
+npx -y firebase-tools@14 deploy --only firestore,hosting --project YOUR-PROJECT-ID
 ```
 
 It ends with **Deploy complete!** and your web address, `https://YOUR-PROJECT-ID.web.app`.
