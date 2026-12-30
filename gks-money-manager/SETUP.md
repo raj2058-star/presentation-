@@ -48,7 +48,7 @@ The app works without this step. Online AI needs a small server in your own Fire
 **Steps**
 1. Open <https://console.firebase.google.com>, your project, **Upgrade**, and choose **Blaze**. Set a budget alert, for example $5.
 2. Create a key at one company. You can add others later.
-   - Gemini: <https://aistudio.google.com/apikey>
+   - Gemini: <https://aistudio.google.com/apikey>. To stay on the free tier, create the key in a **new project without billing**, not in your Firebase project. A key in a project with billing is a paid key.
    - Claude: <https://platform.claude.com>, API keys. Credit must be bought first.
    - OpenAI: <https://platform.openai.com/api-keys>. Credit must be bought first.
 3. Open <https://shell.cloud.google.com> with the account that owns the project and paste, with your own project ID:
