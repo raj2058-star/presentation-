@@ -37,12 +37,47 @@ It ends with **Deploy complete!** and your web address, `https://YOUR-PROJECT-ID
 4. **Phone:** open **Settings**, paste the code, sign in with the same account, and choose **Upload and verify** or **Combine and verify**.
 5. **Tablet:** install the APK, then do the same.
 
+## 4. Online AI (optional)
+The app works without this step. Online AI needs a small server in your own Firebase project, because a key inside an app or web page can be copied by others. Your sign-in, records and web address do not change.
+
+**What it costs.** Three separate things:
+- **Firebase Blaze plan.** Google asks for a payment card. The server's monthly no-cost amount (2 million calls) is far more than one person uses. A small charge for storing the server program is possible. Set a budget alert.
+- **The AI company.** Billed by use, apart from any subscription. Google AI Pro, ChatGPT Plus and Claude Pro do **not** pay for API use. Gemini has a free tier for some models; there Google may use what you send to improve its products, and people may read it.
+- **The app's own limit.** It starts at $5 a month and 200 requests a day. Change it under **Settings → AI providers**.
+
+**Steps**
+1. Open <https://console.firebase.google.com>, your project, **Upgrade**, and choose **Blaze**. Set a budget alert, for example $5.
+2. Create a key at one company. You can add others later.
+   - Gemini: <https://aistudio.google.com/apikey>
+   - Claude: <https://platform.claude.com>, API keys. Credit must be bought first.
+   - OpenAI: <https://platform.openai.com/api-keys>. Credit must be bought first.
+3. Open <https://shell.cloud.google.com> with the account that owns the project and paste, with your own project ID:
+
+```bash
+cd ~/gks && git pull && cd gks-money-manager
+bash setup-ai.sh YOUR-PROJECT-ID
+```
+
+4. It asks for each key. Paste it (nothing is shown) and press Enter. Press Enter alone for a company you do not use. **Never paste a key into a chat or into the app.**
+5. In the app: **Settings → AI providers → Check connections**. “Connected” appears only after the company has accepted your key. If your Gemini key has no billing, tick **My Gemini key has no billing**.
+
+To change or switch off a key, run `setup-ai.sh` again. Also set a spending limit in the account of the AI company.
+
+| Where | Names |
+|---|---|
+| Google Secret Manager | `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. The value `none` means not used. |
+| Server | Cloud Function `gks`, region `asia-northeast1` (Tokyo), Node.js 22 |
+| Usage counts | `users/{uid}/aiUsage/{month}` in your Firestore. No questions or answers. |
+
 ## If something goes wrong
 | Message | What to do |
 |---|---|
 | No Google account could be used | Check the package name and SHA-1 in step 1.5, then wait a few minutes. |
 | The cloud refused access | Run the `deploy` line again, and use the account that connected first. |
 | The wrong account connected first | In Firestore, delete the document `app/owner`, then sign in with the right account. |
+| Online AI: “Your AI server could not be reached” | Do section 4, or run `setup-ai.sh` again and read its last lines. |
+| Online AI: “Not connected” | The company refused the key. Create a new one and run `setup-ai.sh` again. |
+| Installing the server fails with a permission message | Wait five minutes after changing to Blaze and run it again. |
 | The free daily limit was reached | Nothing is lost. Waiting changes are sent the next day. |
 
 ## Update to a newer version
@@ -59,10 +94,12 @@ npx -y firebase-tools@14 deploy --only hosting --project YOUR-PROJECT-ID
 
 4. After **Deploy complete!**, reload the web app twice.
 
-`--only hosting` replaces the web page only. Versions 6 and 7 need no new security rules. When a later version does, its notes will say so.
+`--only hosting` replaces the web page only. Versions 6 to 9 need no new security rules. When a later version does, its notes will say so.
 
 If it asks you to log in, run `npx -y firebase-tools@14 login --no-localhost` first. If the folder is not there, use the folder you published from last time.
 
 Update every device. A device on version 5 keeps working, but it does not show records from other years. Devices on version 6 and 7 work side by side.
+
+Version 9 adds online AI. Updating does not switch it on: see section 4.
 
 Version 7 adds the [offline assistant](ASSISTANT.md). The APK is about 60 MB, because it contains the AI and voice engines and the file reader.

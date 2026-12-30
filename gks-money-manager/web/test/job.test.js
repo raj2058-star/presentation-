@@ -1,6 +1,7 @@
 // The job and salary screens, used the way a person would, in a real browser.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { goTo, hero } from './nav.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const eq = assert.deepEqual, shots = process.env.SHOTS, b = await chromium.launch(), errs = [];
 let n = 0; const ok = t => { n++; console.log('ok', t); };
@@ -10,7 +11,7 @@ async function open(raw, now = '2027-03-20T03:00:00Z', size = { width: 360, heig
   await p.clock.setFixedTime(new Date(now));
   await p.addInitScript(v => { window.saved = []; window.AndroidApp = { saveFile: (...a) => saved.push(a) }; if (v && !localStorage['gks-money-2027']) localStorage['gks-money-2027'] = v; }, raw);
   await p.goto(new URL('../public/index.html', import.meta.url).href);
-  p.nav = x => p.click(`#nav [data-page="${x}"]`); p.tab = x => p.click(`.tabs [data-v="${x}"]`); p.act = (a, v) => p.click(`#view [data-act="${a}"]${v ? `[data-v="${v}"]` : ''}`);
+  p.nav = x => goTo(p, x); p.tab = x => p.click(`.tabs [data-v="${x}"]`); p.act = (a, v) => p.click(`#view [data-act="${a}"]${v ? `[data-v="${v}"]` : ''}`);
   p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'])); p.last = () => p.said.pop() || '';
   p.row = async (t, i = 0) => (await p.locator('.row', { hasText: t }).nth(i).locator('b.right').innerText()).split('\n')[0];
   p.day = async (d, o = {}) => { await p.act('pickDay', d); if (o.status) await p.selectOption('#lStatus', o.status); for (const [k, v] of Object.entries(o)) if (k !== 'status') await p.fill('#' + k, String(v)); await p.act('saveLog'); };
@@ -18,7 +19,7 @@ async function open(raw, now = '2027-03-20T03:00:00Z', size = { width: 360, heig
   return p;
 }
 try {
-  const p = await open(null); await p.nav('Transactions'); await p.fill('.smartWon[data-id=housing]', '500000'); await p.click('[data-act=saveSmart]'); // a budget set before the upgrade
+  const p = await open(null); await p.nav('Transactions/Budget'); await p.fill('.smartWon[data-id=housing]', '500000'); await p.click('[data-act=saveSmart]'); // a budget set before the upgrade
   const before = await p.db();
   await p.nav('Job'); await p.shot('job-start'); await p.act('saveJob'); assert.match(p.last(), /workplace name/);
   for (const [k, v] of Object.entries({ jName: 'Cafe Sejong', jPos: 'Barista', jStart: '2027-03-01', tWage: 10500, tHours: 24, tDays: 3 })) await p.fill('#' + k, String(v));
@@ -46,7 +47,7 @@ try {
   eq(await p.row('Regular wages'), '₩1,176,000'); eq(await p.row('주휴수당'), '₩151,200'); eq(await p.innerText('#expected'), '₩1,327,200'); await p.shot('job-pay');
   assert.match(await p.innerText('#view'), /3 past shifts are not recorded/); ok('TEST 7: month uses real dates: 14 paid days, 3 allowances, not weeks × 4');
 
-  eq(await p.innerText('#heroIncome'), '₩1,200,000'); await p.nav('Dashboard'); await p.selectOption('#dashMonth', '3'); assert.match(await p.innerText('#view'), /Expected salary for March not counted yet\s*₩1,327,200/); await p.selectOption('#dashMonth', '2'); ok('forecast is shown, but not counted as income');
+  eq(await hero(p), '₩1,200,000'); await p.nav('Dashboard'); await p.selectOption('#dashMonth', '3'); assert.match(await p.innerText('#view'), /Expected salary for March not counted yet\s*₩1,327,200/); await p.selectOption('#dashMonth', '2'); ok('forecast is shown, but not counted as income');
 
   await p.nav('Job'); await p.tab('Contract'); await p.fill('#tWage', '11000'); eq(await p.inputValue('#tFrom'), '2027-03-20'); await p.fill('#tFrom', '2027-03-22'); await p.act('saveTerms');
   await p.tab('Weeks'); assert.match(await p.locator('[data-week="2027-03-01"]').innerText(), /₩302,400/); assert.match(await p.locator('[data-week="2027-03-22"]').innerText(), /₩316,800/); eq((await p.db()).terms.length, 2); ok('TEST 2: new wage from 22 March; earlier weeks unchanged');
@@ -58,22 +59,22 @@ try {
   await p.fill('#payAmount', '900000'); await p.fill('#payDate', '2027-04-10'); p.no = true; await p.act('confirmPay'); eq((await p.db()).pay.length, 0); p.no = false; await p.act('confirmPay');
   assert.match(await p.innerText('#view'), new RegExp('Short by ₩' + (exp - 900000).toLocaleString('en-US'))); d = await p.db(); eq([d.pay.length, d.pay[0].amount, d.pay[0].bank, d.pay[0].calc.net], [1, 900000, 'Shinhan Bank', exp]); eq(d.plans[3].job, 0); await p.shot('job-paid'); ok('TEST 9 and 10: salary confirmed, difference shown');
   await p.act('confirmPay'); eq((await p.db()).pay.length, 1);
-  await p.nav('Dashboard'); await p.selectOption('#dashMonth', '3'); eq([await p.innerText('#heroIncome'), await p.innerText('#heroJob')], ['₩2,100,000', '₩900,000']); t = await p.innerText('#view'); assert.match(t, /Save ₩420,000/); assert.match(t, /Send ₩294,000 to Nepal/); assert.match(t, /Confirmed income\s*₩2,100,000/); await p.shot('job-dashboard');
-  await p.nav('Accounts'); assert.match(await p.innerText('#view'), /Salary received in April\s*₩900,000/); eq(await p.innerText('#heroIncome'), '₩2,100,000');
-  await p.nav('Transactions'); eq(await p.inputValue('#job'), '900000'); eq(await p.getAttribute('#job', 'readonly'), ''); await p.fill('.smartWon[data-id=food]', '300000'); await p.click('[data-act=saveSmart]'); d = await p.db(); eq([d.plans[3].job, d.plans[3].amt['Food & groceries']], [0, 300000]); await p.nav('Income'); await p.fill('#gks', '1300000'); await p.selectOption('#applyTo', 'all'); await p.click('[data-act=saveIncome]'); d = await p.db(); eq(d.plans.slice(2, 6).map(x => [x.gks, x.job]), [[1200000, 0], [1300000, 0], [1300000, 0], [1300000, 0]]); eq(await p.innerText('#heroIncome'), '₩2,200,000');
+  await p.nav('Dashboard'); await p.selectOption('#dashMonth', '3'); eq([await hero(p), await hero(p, 'heroJob')], ['₩2,100,000', '₩900,000']); t = await p.innerText('#view'); assert.match(t, /Save ₩420,000/); assert.match(t, /Send ₩294,000 to Nepal/); assert.match(t, /Confirmed income\s*₩2,100,000/); await p.shot('job-dashboard');
+  await p.nav('Accounts'); assert.match(await p.innerText('#view'), /Salary received in April\s*₩900,000/); eq(await hero(p), '₩2,100,000');
+  await p.nav('Transactions/Budget'); eq(await p.inputValue('#job'), '900000'); eq(await p.getAttribute('#job', 'readonly'), ''); await p.fill('.smartWon[data-id=food]', '300000'); await p.click('[data-act=saveSmart]'); d = await p.db(); eq([d.plans[3].job, d.plans[3].amt['Food & groceries']], [0, 300000]); await p.nav('Income'); await p.fill('#gks', '1300000'); await p.selectOption('#applyTo', 'all'); await p.click('[data-act=saveIncome]'); d = await p.db(); eq(d.plans.slice(2, 6).map(x => [x.gks, x.job]), [[1200000, 0], [1300000, 0], [1300000, 0], [1300000, 0]]); eq(await hero(p), '₩2,200,000');
   ok('TEST 11: dashboard, Shinhan, savings and Nepal follow the confirmed salary once');
 
   await p.nav('Job'); await p.selectOption('#payMonth', '2027-03'); await p.tab('Contract'); await p.fill('#tWage', '15000'); await p.fill('#tFrom', '2027-03-01'); await p.act('saveTerms'); await p.tab('Pay'); eq(Number((await p.innerText('#expected')).replace(/\D/g, '')), exp); assert.match(await p.innerText('#view'), /Your records now give/); ok('TEST 14: a confirmed month keeps its calculation, even if an old wage is corrected');
-  await p.tab('Analytics'); t = await p.innerText('#view'); assert.match(t, /Mar\s+5\s/); assert.match(t, /₩900,000/); await p.shot('job-analytics'); await p.act('workCsv'); await p.nav('Reports'); await p.click('[data-act=csv]'); await p.click('[data-act=backup]');
+  await p.tab('Analytics'); t = await p.innerText('#view'); assert.match(t, /Mar\s+5\s/); assert.match(t, /₩900,000/); await p.shot('job-analytics'); await p.act('workCsv'); await p.nav('Reports/Export'); await p.click('[data-act=csv]'); await p.nav('Settings/Backup'); await p.click('[data-act=backup]');
   const saved = await p.evaluate(() => saved); assert.match(saved[0][1], /"2027-03-09","Cafe Sejong","Absent"/); assert.match(saved[1][1], /"2027-04-10","April","Salary received","","Salary for March","","900000"/);
   const q = await open(saved[2][1], undefined, { width: 1360, height: 850 }); eq(await q.db(), await p.db()); await q.nav('Job'); await q.shot('job-wide'); await q.tab('Calendar'); await q.shot('job-wide-calendar'); await q.tab('Analytics'); await q.shot('job-wide-analytics'); ok('reports, CSV and backup include the job');
 
-  await p.nav('Job'); await p.tab('Pay'); await p.act('delete', 'pay'); eq((await p.db()).pay, []); await p.nav('Dashboard'); await p.selectOption('#dashMonth', '3'); eq(await p.innerText('#heroIncome'), '₩1,300,000');
+  await p.nav('Job'); await p.tab('Pay'); await p.act('delete', 'pay'); eq((await p.db()).pay, []); await p.nav('Dashboard'); await p.selectOption('#dashMonth', '3'); eq(await hero(p), '₩1,300,000');
   await p.nav('Job'); await p.tab('Contract'); await p.act('newJob'); await p.fill('#jName', 'Second'); await p.fill('#jStart', '2027-03-01'); await p.fill('#tWage', '11000'); await p.act('saveJob'); eq((await p.db()).jobs.length, 2); assert.ok(await p.isVisible('#jobPick')); await p.tab('Contract'); await p.act('deleteJob'); d = await p.db(); eq([d.jobs.length, d.terms.length], [1, 2]); ok('removing a payment or workplace');
   // Every page at every width without sideways scrolling, also in months without data
   for (const w of [320, 360, 768, 1280]) { await q.setViewportSize({ width: w, height: 800 }); await q.nav('Job'); for (const x of ['Pay', 'Calendar', 'Weeks', 'Schedule', 'Contract', 'Analytics']) { await q.tab(x); const o = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth); assert.ok(o <= 0, `${x} at ${w} is ${o}px too wide`); } } ok('fits 320 to 1280 pixels');
   // December 2026, paid in January
-  const r = await open(null, '2026-12-31T03:00:00Z'); await r.nav('Job'); p.no = false; await r.fill('#jName', 'X'); await r.fill('#jStart', '2026-10-01'); await r.fill('#tWage', '10700'); r.no = true; await r.act('saveJob'); eq((await r.db()).plans[0].job, 1e6); r.no = false; await r.selectOption('#payMonth', '2026-12'); await r.tab('Pay'); await r.fill('#payAmount', '700000'); await r.fill('#payDate', '2027-01-08'); await r.act('confirmPay'); eq(await r.innerText('#heroIncome'), '₩1,900,000'); eq((await r.db()).plans[0].job, 1e6); ok('December 2026 pay received in January; the typed amount is replaced, not added');
+  const r = await open(null, '2026-12-31T03:00:00Z'); await r.nav('Job'); p.no = false; await r.fill('#jName', 'X'); await r.fill('#jStart', '2026-10-01'); await r.fill('#tWage', '10700'); r.no = true; await r.act('saveJob'); eq((await r.db()).plans[0].job, 1e6); r.no = false; await r.selectOption('#payMonth', '2026-12'); await r.tab('Pay'); await r.fill('#payAmount', '700000'); await r.fill('#payDate', '2027-01-08'); await r.act('confirmPay'); eq(await hero(r), '₩1,900,000'); eq((await r.db()).plans[0].job, 1e6); ok('December 2026 pay received in January; the typed amount is replaced, not added');
   eq(errs, []); console.log('JOB OK', n);
 } catch (e) { console.log(errs); console.log(e.stack.slice(0, 1500)); process.exitCode = 1; }
 await b.close();

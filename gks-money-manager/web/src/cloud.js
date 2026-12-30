@@ -368,6 +368,8 @@ const valid = c => c && typeof c.apiKey === 'string' && typeof c.projectId === '
 
 window.GKSCloud = {
   TEST,
+  // Where the owner's AI server is, and the short-lived proof of who is asking. The sign-in itself is not touched.
+  async ai() { if (!user || !config || phase === 'signedOut') return null; return { url: TEST ? 'http://127.0.0.1:5001/demo-gks/asia-northeast1/gks' : `https://asia-northeast1-${config.projectId}.cloudfunctions.net/gks`, token: await user.getIdToken() }; },
   status() {
     const n = state && phase === 'ready' ? waiting().length : 0;
     const connected = phase === 'ready', s = { phase, email: user && user.email, project: config && config.projectId, native: !!native, waiting: n, error, link: linkInfo && { ...linkInfo, cloud: null, own: null },

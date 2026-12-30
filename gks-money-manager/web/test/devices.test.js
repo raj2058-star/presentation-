@@ -3,6 +3,7 @@ import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { goTo, hero } from './nav.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = new URL('../build/test/', import.meta.url);
 const server = http.createServer((q, r) => {
@@ -22,7 +23,7 @@ async function device(name, raw, size = { width: 390, height: 800 }) {
   const p = await c.newPage(); p.setDefaultTimeout(15000); p.dialogs = []; p.name = name;
   p.on('pageerror', e => errors.push(name + ': ' + e.message)); p.on('dialog', d => { p.dialogs.push(d.message()); d.accept(); });
   await p.goto(url);
-  p.tab = x => p.click(`#nav [data-page="${x}"]`);
+  p.tab = x => goTo(p, x);
   p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'] || '{"tx":[]}'));
   p.st = () => p.evaluate(() => GKSCloud.status());
   p.until = async (f, arg, what) => { try { await p.waitForFunction(f, arg, { polling: 100 }); } catch (e) { throw Error(`${name}: timed out waiting for ${what}; ${JSON.stringify(await p.st())} ${p.dialogs}`); } };
@@ -30,7 +31,7 @@ async function device(name, raw, size = { width: 390, height: 800 }) {
   p.data = (f, arg, what) => p.until(`(()=>{const d=JSON.parse(localStorage['gks-money-2027']||'{"tx":[]}');return (${f})(d,${JSON.stringify(arg)})})()`, null, what || String(f));
   p.signIn = async user => { if (user) await p.evaluate(u => { window.TEST_USER = u; }, user); await p.tab('Settings'); await p.click('[data-act=signIn]'); };
   p.expense = async (amount, note, date = '2027-03-10') => { await p.tab('Transactions'); await p.selectOption('#txType', 'Expense'); await p.selectOption('#txCat', 'Food & groceries'); await p.fill('#txDate', date); await p.fill('#txAmount', String(amount)); await p.fill('#txNote', note); await p.click('[data-act=addTx]'); };
-  p.budget = async (group, won, month = '2') => { await p.tab('Transactions'); await p.selectOption('#dashMonth', month); await p.fill(`.smartWon[data-id=${group}]`, String(won)); await p.click('[data-act=saveSmart]'); };
+  p.budget = async (group, won, month = '2') => { await p.tab('Transactions/Budget'); await p.selectOption('#dashMonth', month); await p.fill(`.smartWon[data-id=${group}]`, String(won)); await p.click('[data-act=saveSmart]'); };
   return p;
 }
 const cloud = async (path, extra = '') => (await (await fetch(`http://127.0.0.1:8080/v1/projects/demo-gks/databases/(default)/documents/${path}?pageSize=300${extra}`, { headers: { Authorization: 'Bearer owner' } })).json());
@@ -71,7 +72,7 @@ try {
 
   await tablet.budget('housing', 512000);
   for (const d of [phone, computer]) await d.data(d => d.plans[2].amt['Housing & utilities'] === 512000, 0);
-  await phone.tab('Transactions'); assert.equal(await phone.inputValue('.smartWon[data-id=housing]'), '512000');
+  await phone.tab('Transactions/Budget'); assert.equal(await phone.inputValue('.smartWon[data-id=housing]'), '512000');
   ok('TEST 2: budget edited on the tablet updates the phone, on screen too');
 
   await computer.tab('Transactions'); await computer.selectOption('#txType', 'Family remittance'); await computer.fill('#txDate', '2027-03-12'); await computer.fill('#txAmount', '300000'); await computer.fill('#rRate', '0.098'); await computer.fill('#rFee', '4000'); await computer.fill('#rPerson', 'Mother'); await computer.fill('#rService', 'SentBe'); await computer.click('[data-act=addTx]');
@@ -116,12 +117,14 @@ try {
   ok('older offline edit does not overwrite the newer one, is kept under Replaced versions; different budget edits are both kept');
 
   // Typing is not lost when a change arrives
-  await tablet.tab('Transactions'); await tablet.selectOption('#dashMonth', '2'); await tablet.selectOption('#txCat', 'Transportation'); await tablet.selectOption('#txItem', 'Taxi'); await tablet.fill('#txNote', 'half typed'); await tablet.fill('#txAmount', '4321'); await tablet.fill('.smartWon[data-id=personal]', '77000');
+  await tablet.tab('Transactions'); await tablet.selectOption('#dashMonth', '2'); await tablet.selectOption('#txCat', 'Transportation'); await tablet.selectOption('#txItem', 'Taxi'); await tablet.fill('#txNote', 'half typed'); await tablet.fill('#txAmount', '4321');
   await computer.budget('studio', 99000); await tablet.data(d => d.plans[2].amt['Architecture & education'] === 99000, 0);
-  assert.deepEqual(await tablet.evaluate(() => ['txCat', 'txItem', 'txNote', 'txAmount'].map(i => document.getElementById(i).value).concat([...document.querySelectorAll('.smartWon')].filter(e => ['studio', 'personal'].includes(e.dataset.id)).map(e => e.value))), ['Transportation', 'Taxi', 'half typed', '4321', '99000', '77000']);
+  assert.deepEqual(await tablet.evaluate(() => ['txCat', 'txItem', 'txNote', 'txAmount'].map(i => document.getElementById(i).value)), ['Transportation', 'Taxi', 'half typed', '4321']);
+  await tablet.tab('Transactions/Budget'); await tablet.fill('.smartWon[data-id=personal]', '77000'); await computer.budget('studio', 98000); await tablet.data(d => d.plans[2].amt['Architecture & education'] === 98000, 0);
+  assert.deepEqual(await tablet.evaluate(() => [...document.querySelectorAll('.smartWon')].filter(e => ['studio', 'personal'].includes(e.dataset.id)).map(e => e.value)), ['98000', '77000']);
   assert.equal(await tablet.evaluate(() => document.activeElement.dataset.id), 'personal');
-  await tablet.click('[data-act=saveSmart]'); await computer.data(d => d.plans[2].amt['Miscellaneous'] > 0 && d.plans[2].amt['Architecture & education'] === 99000, 0); await all(tablet, computer);
-  assert.equal((await computer.db()).plans[2].amt['Architecture & education'], 99000);
+  await tablet.click('[data-act=saveSmart]'); await computer.data(d => d.plans[2].amt['Miscellaneous'] > 0 && d.plans[2].amt['Architecture & education'] === 98000, 0); await all(tablet, computer);
+  assert.equal((await computer.db()).plans[2].amt['Architecture & education'], 98000);
   ok('a change arriving while typing keeps the typed values and is not overwritten on save');
 
   // Delete and recover
@@ -194,11 +197,11 @@ try {
   ok('TEST 13: work recorded offline is sent once; the same day on two devices stays one record; a new wage leaves earlier weeks alone');
 
   await J(phone); await T(phone, 'Pay'); await phone.selectOption('#payMonth', '2027-03'); await phone.fill('#payAmount', '900000'); await phone.fill('#payDate', '2027-04-10'); await phone.click('[data-act=confirmPay]');
-  for (const d of [tablet, computer]) { await d.data(d => d.pay.length === 1, 0); await d.tab('Dashboard'); await d.selectOption('#dashMonth', '3'); assert.equal(await d.innerText('#heroJob'), '₩900,000'); }
+  for (const d of [tablet, computer]) { await d.data(d => d.pay.length === 1, 0); await d.tab('Dashboard'); await d.selectOption('#dashMonth', '3'); assert.equal(await hero(d, 'heroJob'), '₩900,000'); }
   await all(phone, tablet, computer); await phone.context().setOffline(true); await computer.context().setOffline(true);
   for (const [d, v] of [[phone, '910000'], [computer, '920000']]) { await J(d); await T(d, 'Pay'); await d.selectOption('#payMonth', '2027-03'); await d.fill('#payAmount', v); await d.click('[data-act=confirmPay]'); await d.waitForTimeout(30); }
   await phone.context().setOffline(false); await computer.context().setOffline(false);
-  for (const d of [phone, tablet, computer]) { await d.data(d => d.pay.length === 1 && d.pay[0].amount === 920000, 0); await d.tab('Dashboard'); await d.selectOption('#dashMonth', '3'); assert.equal(await d.innerText('#heroJob'), '₩920,000'); }
+  for (const d of [phone, tablet, computer]) { await d.data(d => d.pay.length === 1 && d.pay[0].amount === 920000, 0); await d.tab('Dashboard'); await d.selectOption('#dashMonth', '3'); assert.equal(await hero(d, 'heroJob'), '₩920,000'); }
   assert.equal((await docs('salaryPayments')).length, 1); await all(phone, tablet, computer);
   assert.ok(JSON.stringify((await cloud(`${U}/annualReports/2027`))).includes('holidayPay'));
   ok('a salary confirmed on two devices counts once, everywhere; weekly and monthly payroll are in the cloud report');

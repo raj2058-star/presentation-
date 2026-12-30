@@ -29,8 +29,8 @@ android {
         applicationId = "kr.gks.moneymanager"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "8.0"
+        versionCode = 9
+        versionName = "9.0"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64") }
         externalNativeBuild { cmake { arguments += listOfNotNull("-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release", llamaSource?.let { "-DGKS_LLAMA_SRC=$it" }) } }
     }
@@ -93,6 +93,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core:1.13.1")
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")

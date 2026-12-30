@@ -4,6 +4,7 @@ import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { goTo, hero } from './nav.js';
 const { chromium } = createRequire(import.meta.url)('playwright'), eq = assert.deepEqual;
 const root = new URL('../build/test/', import.meta.url);
 const server = http.createServer((q, r) => { const u = q.url.split('?')[0], f = new URL('.' + (u.endsWith('/') ? u + 'index.html' : u), root); if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': f.pathname.endsWith('.js') ? 'text/javascript' : f.pathname.endsWith('.css') ? 'text/css' : 'text/html' }).end(readFileSync(f)); }).listen(0);
@@ -13,7 +14,7 @@ const browser = await chromium.launch(), errors = []; let n = 0; const ok = t =>
 async function device(name, path = '') {
   const c = await browser.newContext({ viewport: { width: 390, height: 800 }, timezoneId: 'Asia/Seoul' }), p = await c.newPage(); p.setDefaultTimeout(15000); p.said = [];
   p.on('pageerror', e => errors.push(name + ': ' + e.message)); p.on('dialog', d => { p.said.push(d.message()); d.accept(); }); await p.goto(url + path);
-  p.nav = x => p.click(`#nav [data-page="${x}"]`); p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027']));
+  p.nav = x => goTo(p, x); p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027']));
   p.until = async (f, a, what) => { try { await p.waitForFunction(f, a, { polling: 100 }); } catch { throw Error(`${name}: timed out waiting for ${what || f}; ${JSON.stringify(await p.evaluate(() => GKSCloud.status()))} ${p.said}`); } };
   p.synced = () => p.until(() => GKSCloud.status().key === 'synced', null, 'synced'); p.has = f => p.until(`(${f})(JSON.parse(localStorage['gks-money-2027']||'{"tx":[],"plans":[]}'))`, null, String(f));
   p.expense = async (won, note) => { await p.nav('Transactions'); await p.selectOption('#txType', 'Expense'); await p.selectOption('#txCat', 'Food & groceries'); await p.fill('#txDate', '2027-03-10'); await p.fill('#txAmount', String(won)); await p.fill('#txNote', note); await p.click('[data-act=addTx]'); };
@@ -42,7 +43,7 @@ try {
   await old.nav('Transactions'); await old.selectOption('#dashMonth', '2'); await old.fill('.smartWon[data-id=housing]', '512000'); await old.click('[data-act=saveSmart]'); await neu.has(d => d.plans[2].amt['Housing & utilities'] === 512000);
   await old.reload(); await old.synced(); await old.expense(900, 'v5 after reload'); await neu.has(d => d.tx.some(t => t.note === 'v5 after reload')); await old.synced();
   const mid = await snap(); for (const k of history) assert.equal(mid[k], before[k], k + ' was changed by the old version'); eq((await neu.db()).tx.filter(t => t.date < '2027').length, 2);
-  await old.nav('Dashboard'); await old.selectOption('#dashMonth', '2'); eq(await old.innerText('#heroIncome'), '₩1,200,000'); ok('a device still on version 5 keeps working and changes none of them');
+  await old.nav('Dashboard'); await old.selectOption('#dashMonth', '2'); eq(await hero(old), '₩1,200,000'); ok('a device still on version 5 keeps working and changes none of them');
 
   const keys = await old.evaluate(() => Object.keys(localStorage).sort()); await old.context().setOffline(false); await old.goto(url); eq(await old.evaluate(() => typeof GKSStats), 'object');
   await old.has(d => d.inc && d.inc.length === 3 && d.tx.length === 5 && d.remit.length === 2 && d.pay.length === 1 && d.more['2028-01']); await old.synced(); assert.ok((await old.evaluate(() => Object.keys(localStorage).sort())).join().includes(keys.join().slice(0, 20)));

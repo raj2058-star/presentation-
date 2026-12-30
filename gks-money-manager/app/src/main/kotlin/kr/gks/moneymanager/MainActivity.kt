@@ -1,5 +1,6 @@
 package kr.gks.moneymanager
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
@@ -12,9 +13,11 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
+import android.webkit.PermissionRequest
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -23,6 +26,7 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
+import androidx.core.content.FileProvider
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialManagerCallback
@@ -37,6 +41,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kr.gks.moneymanager.ai.LocalAi
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
+import java.io.File
 import java.io.IOException
 
 /** Hosts the bundled web app and supplies the browser features a bare WebView lacks. */
@@ -45,6 +50,8 @@ class MainActivity : Activity() {
     private var openCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSave: String? = null
     private var ai: LocalAi? = null
+    private var photo: Uri? = null
+    private var microphone: PermissionRequest? = null
 
     @SuppressLint("SetJavaScriptEnabled") // Only the bundled page is ever loaded.
     override fun onCreate(state: Bundle?) {
@@ -56,6 +63,7 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true // localStorage holds all of the user's data
             settings.allowContentAccess = false
+            settings.mediaPlaybackRequiresUserGesture = false // the online voice answers after the user has spoken
             addJavascriptInterface(Bridge(), "AndroidApp")
             webChromeClient = Chrome()
             webViewClient = BundledPageOnly()
@@ -74,7 +82,12 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(request: Int, permissions: Array<out String>, results: IntArray) {
-        if (request == REQUEST_MICROPHONE) ai?.microphoneAnswered(results.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+        val granted = results.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        if (request == REQUEST_MICROPHONE) ai?.microphoneAnswered(granted)
+        if (request == REQUEST_ONLINE_VOICE) {
+            microphone?.let { if (granted) it.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else it.deny() }
+            microphone = null
+        }
     }
 
     /** The assistant never speaks or listens while the app is not on the screen. */
@@ -102,6 +115,11 @@ class MainActivity : Activity() {
             REQUEST_OPEN -> {
                 openCallback?.onReceiveValue(uri?.let { arrayOf(it) })
                 openCallback = null
+            }
+            REQUEST_PHOTO -> {
+                openCallback?.onReceiveValue(if (result == RESULT_OK) photo?.let { arrayOf(it) } else null)
+                openCallback = null
+                photo = null
             }
             REQUEST_SAVE -> {
                 if (uri != null) writePending(uri)
@@ -134,7 +152,7 @@ class MainActivity : Activity() {
         startActivityForResult(intent, request)
         true
     } catch (e: ActivityNotFoundException) {
-        toast("No file manager is available on this device.")
+        toast(if (request == REQUEST_PHOTO) "No camera app is available on this device." else "No file manager is available on this device.")
         false
     }
 
@@ -252,11 +270,40 @@ class MainActivity : Activity() {
         ): Boolean {
             openCallback?.onReceiveValue(null)
             openCallback = callback
+            val pictures = params?.acceptTypes.orEmpty().any { it.startsWith("image/") }
+            if (pictures && params?.isCaptureEnabled == true) {
+                // The camera app writes one picture into this app's own temporary folder. Earlier ones are removed first.
+                val folder = File(cacheDir, "photos").apply { deleteRecursively(); mkdirs() }
+                photo = FileProvider.getUriForFile(this@MainActivity, "$packageName.photos", File(folder, "photo-${System.currentTimeMillis()}.jpg"))
+                val camera = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, photo)
+                    .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                if (launch(camera, REQUEST_PHOTO)) return true
+                openCallback = null
+                return false
+            }
+            if (pictures) {
+                if (launch(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), REQUEST_OPEN)) return true
+                openCallback = null
+                return false
+            }
             // Many file managers do not recognise JSON, so filtering would grey out valid backups.
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
             if (launch(intent, REQUEST_OPEN)) return true
             openCallback = null
             return false
+        }
+
+        /** Only the app's own page may use the microphone, and only for the online voice the user started. Never the camera or anything else. */
+        override fun onPermissionRequest(request: PermissionRequest) {
+            if (request.origin?.scheme != "file" || !request.resources.contentEquals(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))) return request.deny()
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) return request.grant(request.resources)
+            microphone?.deny()
+            microphone = request
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_ONLINE_VOICE)
+        }
+
+        override fun onPermissionRequestCanceled(request: PermissionRequest) {
+            if (microphone === request) microphone = null
         }
 
         override fun onJsAlert(view: WebView?, url: String?, message: String?, result: JsResult): Boolean {
@@ -280,6 +327,8 @@ class MainActivity : Activity() {
         const val REQUEST_SAVE = 2
         const val REQUEST_MODEL = 3
         const val REQUEST_MICROPHONE = 4
+        const val REQUEST_PHOTO = 5
+        const val REQUEST_ONLINE_VOICE = 6
         const val FILE_READER = "appassets.androidplatform.net"
     }
 }

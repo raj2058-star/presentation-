@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { goTo, hero } from './nav.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const eq = assert.deepEqual, shots = process.env.SHOTS, b = await chromium.launch(), errs = [];
 let n = 0; const ok = t => { n++; console.log('ok', t); };
@@ -11,7 +12,7 @@ async function open(raw, now = '2027-03-20T03:00:00Z', size = { width: 360, heig
   await p.clock.setFixedTime(new Date(now));
   await p.addInitScript(v => { window.saved = []; window.AndroidApp = { saveFile: (...a) => saved.push(a) }; if (v && !localStorage['gks-money-2027']) localStorage['gks-money-2027'] = v; }, raw);
   await p.goto(new URL('../public/index.html', import.meta.url).href);
-  p.nav = x => p.click(`#nav [data-page="${x}"]`); p.tab = x => p.click(`.tabs [data-v="${x}"]`); p.act = (a, v) => p.click(`#view [data-act="${a}"]${v ? `[data-v="${v}"]` : ''}`);
+  p.nav = x => goTo(p, x); p.tab = x => p.click(`.tabs [data-v="${x}"]`); p.act = (a, v) => p.click(`#view [data-act="${a}"]${v ? `[data-v="${v}"]` : ''}`);
   p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'] || 'null')); p.last = () => p.said.pop() || ''; p.view = () => p.innerText('#view');
   p.set = (f, v) => p.selectOption(`[data-f="${f}"]`, v); p.tile = async t => (await p.locator('.tile,.panel', { has: p.locator('span,.muted', { hasText: new RegExp('^' + t + '$') }) }).first().locator('.stat').innerText()).trim();
   p.add = async o => { if (o.type) await p.selectOption('#txType', o.type); for (const [k, v] of Object.entries(o)) if (k !== 'type') { if (await p.evaluate(k => document.getElementById(k).tagName === 'SELECT', k)) await p.selectOption('#' + k, v); else await p.fill('#' + k, String(v)); } await p.act('addTx'); };
@@ -41,7 +42,7 @@ try {
   d = await p.db(); eq(d.remit.map(r => [r.date, r.krw, r.npr, r.person, r.rcur || 'NPR', r.got || 0]), [['2024-10-02', 100000, 9800, 'Mother', 'NPR', 0], ['2025-01-28', 200000, 19000, 'Mother', 'NPR', 0], ['2025-01-29', 70000, 0, 'Friend', 'USD', 50]]); eq([d.tx[4].cur, d.tx[4].orig, d.tx[4].amount], ['NPR', 2000, 20000]);
   ok('historical remittances, savings, transfers, K-Pass and another currency');
   await p.nav('Savings'); eq(await p.locator('.big').first().innerText(), savedText); assert.match(await p.view(), /₩300,000 of historical savings from before 2027 is not in this total/); d = await p.db(); eq([d.plans, d.goals, d.more], [start.plans, start.goals, {}]);
-  await p.nav('Dashboard'); eq(await p.innerText('#heroIncome'), '₩2,200,000'); await p.selectOption('#dashYear', '2024'); await p.selectOption('#dashMonth', '8'); eq(await p.innerText('#heroIncome'), '₩1,000,000'); assert.match(await p.view(), /September 2024/i); assert.doesNotMatch(await p.view(), /over budget/i); await p.shot('hist-dash-2024');
+  await p.nav('Dashboard'); eq(await hero(p), '₩2,200,000'); await p.selectOption('#dashYear', '2024'); await p.selectOption('#dashMonth', '8'); eq(await hero(p), '₩1,000,000'); assert.match(await p.view(), /September 2024/i); assert.doesNotMatch(await p.view(), /over budget/i); await p.shot('hist-dash-2024');
   ok('history changes neither today’s savings nor the 2027 plan; 2024 opens without budget alarms');
 
   await p.nav('History'); eq(await p.locator('#histCount').innerText(), '15 records'); await p.set('H.year', '2024'); eq(await p.locator('#histCount').innerText(), '8 records'); await p.set('H.sort', 'old'); assert.match(await p.locator('#histList .row').first().innerText(), /2024-09-03/); await p.set('H.type', 'Expense'); await p.fill('#histSearch', 'receipt'); eq(await p.locator('#histCount').innerText(), '1 record');
@@ -67,13 +68,13 @@ try {
   await p.selectOption('#dashYear', '2024'); await p.selectOption('#payMonth', '2024-03'); await p.tab('Schedule'); for (const k of [1, 2]) { await p.check('#sOn' + k); for (const [i, v] of [['A', '09:00'], ['B', '18:00'], ['C', '12:00'], ['D', '13:00']]) await p.fill('#s' + i + k, v); } await p.act('saveSchedule');
   await p.tab('Pay'); const exp = Number((await p.innerText('#expected')).replace(/\D/g, '')); assert.ok(exp > 0); await p.fill('#payAmount', '600000'); await p.fill('#payDate', '2024-04-10'); await p.act('confirmPay'); d = await p.db(); eq([d.pay[0].month, d.pay[0].date, d.pay[0].amount, d.pay[0].calc.net], ['2024-03', '2024-04-10', 600000, exp]);
   await p.nav('Analytics'); await p.set('F.period', 'all'); await p.tab('Job'); await p.set('A.year', '2024'); t = await p.view(); assert.match(t, /2024\s+0 h|2024\s+[\d.]+ h/); assert.match(t, /₩980,000/); assert.match(t, /2024-03-04\s+Old cafe\s+₩9,860/); await p.shot('an-job'); ok('a 2024 job with the 2024 wage, 주휴수당 and a received salary');
-  await p.nav('Dashboard'); await p.selectOption('#dashYear', '2027'); await p.selectOption('#dashMonth', '2'); eq(await p.innerText('#heroIncome'), '₩2,200,000');
+  await p.nav('Dashboard'); await p.selectOption('#dashYear', '2027'); await p.selectOption('#dashMonth', '2'); eq(await hero(p), '₩2,200,000');
 
   // 2027 scholarship confirmed, and a plan for 2028
-  await p.nav('Dashboard'); await p.act('gotGks'); eq(await p.inputValue('#txAmount'), '1200000'); await p.act('addTx'); eq(await p.innerText('#heroIncome'), '₩2,200,000'); d = await p.db(); eq([d.plans[2].gks, d.inc.length], [1200000, 5]);
-  await p.nav('Income'); await p.selectOption('#dashYear', '2028'); await p.selectOption('#dashMonth', '0'); eq(await p.innerText('#heroIncome'), '₩0'); await p.act('copyPlan'); eq(await p.innerText('#heroIncome'), '₩2,200,000'); d = await p.db(); eq([Object.keys(d.more), d.plans], [['2028-01'], start.plans]); ok('confirming the scholarship does not double it; 2028 starts empty and can copy the plan');
+  await p.nav('Dashboard'); await p.act('gotGks'); eq(await p.inputValue('#txAmount'), '1200000'); await p.act('addTx'); eq(await hero(p), '₩2,200,000'); d = await p.db(); eq([d.plans[2].gks, d.inc.length], [1200000, 5]);
+  await p.nav('Income'); await p.selectOption('#dashYear', '2028'); await p.selectOption('#dashMonth', '0'); eq(await hero(p), '₩0'); await p.act('copyPlan'); eq(await hero(p), '₩2,200,000'); d = await p.db(); eq([Object.keys(d.more), d.plans], [['2028-01'], start.plans]); ok('confirming the scholarship does not double it; 2028 starts empty and can copy the plan');
 
-  await p.nav('Analytics'); await p.tab('Overview'); await p.act('pdf'); await p.act('viewCsv'); await p.act('sumCsv'); await p.nav('Reports'); await p.click('[data-act=backup]'); const saved = await p.evaluate(() => saved);
+  await p.nav('Analytics'); await p.tab('Overview'); await p.act('pdf'); await p.act('viewCsv'); await p.act('sumCsv'); await p.nav('Settings/Backup'); await p.click('[data-act=backup]'); const saved = await p.evaluate(() => saved);
   eq(saved[0][2], 'application/pdf'); assert.match(saved[0][1], /^%PDF-1\.4[\s\S]*%%EOF$/); if (process.env.PDF) writeFileSync(process.env.PDF, saved[0][1], 'latin1'); eq(saved[1][1].trim().split('\n').length, 1 + 17); assert.match(saved[1][1], /"2024-09-04","September","Expense"/); assert.match(saved[2][1], /"Confirmed income","4600000"/); ok('PDF and CSV reports');
   const q = await open(saved[3][1], undefined, { width: 1360, height: 850 }), strip = o => ({ ...o, notice: '' }); eq(strip(await q.db()), strip(await p.db())); await q.reload(); eq(strip(await q.db()), strip(await p.db())); eq(await q.evaluate(() => { const a = GKSApp.docs(), l = Object.keys(a).filter(k => /^income\//.test(k)); return [l.length, l.filter(k => k.startsWith('income/r-')).length]; }), [12 + 1 + 5, 5]); ok('backup and cloud records keep everything');
   await q.nav('Analytics'); for (const x of ['Overview', 'Years', 'Months', 'Categories', 'Remittances', 'Savings', 'Job', 'Banks']) { await q.tab(x); await q.shot('wide-' + x); }

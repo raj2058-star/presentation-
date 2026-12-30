@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Used only for Google sign-in and the owner's own Firebase project, always over HTTPS, and to download AI models and voices when the user asks. -->
+    <!-- Used only for Google sign-in, the owner's own Firebase project, the online AI the user chooses, and to download AI models and voices when the user asks. Always encrypted. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Asked for only when the user presses Speak in the Assistant. Recordings are never stored or sent. -->
+    <!-- Asked for only when the user presses Speak in the Assistant. Recordings are never stored. Speech leaves the device only with an online voice the user agreed to. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
@@ -25,5 +26,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Lets the camera app hand over one photo. Nothing else is reachable through it. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.photos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/photos" />
+        </provider>
     </application>
 </manifest>

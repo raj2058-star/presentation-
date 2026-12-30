@@ -10,3 +10,5 @@ node_modules/
 .firebase/
 .firebaserc
 .cxx/
+.env*
+.secret.local

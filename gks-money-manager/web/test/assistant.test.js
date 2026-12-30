@@ -1,6 +1,7 @@
 // The offline assistant in a real browser with the network cut: figures, changes with confirmation, files of every kind and, when
 // MODEL names a GGUF file, a real AI model. Any request that leaves this computer fails the test.
 import { createRequire } from 'node:module'; import assert from 'node:assert/strict'; import { serve } from './serve.js'; import { speech } from './speech.js';
+import { goTo } from './nav.js';
 const { chromium } = createRequire(import.meta.url)('playwright'), eq = assert.deepEqual, shots = process.env.SHOTS, errs = [], outside = [], S = await serve();
 const b = await chromium.launch({ args: ['--enable-features=DocumentIsolationPolicy'] }); let n = 0; const ok = t => { n++; console.log('ok', t); };
 const T = (date, amount, category, item, x = {}) => ({ id: 't' + date + amount, date, amount, category, item, desc: '', method: '', bank: '', note: '', essential: true, trips: 0, ...x });
@@ -8,11 +9,11 @@ const data = { version: 3, plans: [], tx: [T('2024-05-03', 40000, 'Food & grocer
 const c = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Seoul', deviceScaleFactor: shots ? 2 : 1 });
 const p = await c.newPage(); p.setDefaultTimeout(8000); let answer = true, said = ''; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { said = d.message(); answer ? d.accept() : d.dismiss(); });
 c.on('request', r => { const u = r.url(); if (!u.startsWith(S.url) && !/^(blob|data):/.test(u)) outside.push(u); }); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-const db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'] || 'null')), nav = x => p.click(`#nav [data-page="${x}"]`), tab = x => p.evaluate(x => GKSAssistant.act('tab', x), x), idle = (t = 8000) => p.waitForFunction(() => !GKSAssistant.debug().busy, null, { timeout: t });
+const db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'] || 'null')), nav = x => goTo(p, x), tab = x => p.evaluate(x => GKSAssistant.act('tab', x), x), idle = (t = 8000) => p.waitForFunction(() => !GKSAssistant.debug().busy, null, { timeout: t });
 const ask = async (t, w) => { await p.fill('#aiText', t); await p.press('#aiText', 'Enter'); await idle(w); return p.locator('.bub:not(.me)').last().innerText(); }, shot = async x => { if (shots) await p.screenshot({ path: `${shots}/${x}.png`, fullPage: true }); };
 try {
   await p.addInitScript(speech); await p.addInitScript(d => { if (!localStorage['gks-money-2027']) localStorage['gks-money-2027'] = d; const D = Date, t = D.parse('2027-03-25T03:00:00Z') - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + t); } static now() { return D.now() + t; } }; }, JSON.stringify(data));
-  await p.goto(S.url); await p.waitForSelector('#nav'); await nav('Assistant'); await p.waitForSelector('#aiChat'); await shot('ai-start');
+  await p.goto(S.url); await p.waitForSelector('#top'); await nav('Assistant'); await p.waitForSelector('#aiChat'); await shot('ai-start');
   assert.match(await ask('How much did I spend this month?'), /₩42,000/); assert.match(await ask('Compare my 2024 and 2025 expenses.'), /₩40,000[\s\S]*₩65,000/); assert.match(await ask('How much did I send to Nepal?'), /₩300,000/); assert.match(await ask('Find my highest spending category.'), /Food/); assert.match(await ask('이번 달에 얼마 썼어?'), /₩42,000/); assert.match(await ask('मैले यो महिना कति खर्च गरें?'), /42,000|४२,०००/); assert.match(await ask('When did my scholarship arrive?'), /Wednesday, 17 March 2027/); assert.match(await ask('How much can I save this month?'), /₩/);
   assert.match(await ask('What is 15% of 240000?'), /36,000/); assert.match(await ask('Convert 100000 won to NPR'), /9,800/); await shot('ai-chat'); ok('exact figures from the records in English, Korean and Nepali, without a model');
   const lib = await ask('Help me understand compound interest.'); assert.match(lib, /Library[\s\S]*Source:/); assert.match(await ask('What will the stock market do tomorrow?'), /AI model|Library/); ok('library answers show their source; no pretended answer without a model');

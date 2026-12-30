@@ -1,13 +1,14 @@
 // Exact arrival dates for the scholarship and the salary, used the way a person would, in a real browser.
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
+import { goTo, hero } from './nav.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const eq = assert.deepEqual, shots = process.env.SHOTS, b = await chromium.launch(), errs = []; let n = 0; const ok = t => { n++; console.log('ok', t); };
 async function open(raw, now = '2027-04-20T03:00:00Z', size = { width: 360, height: 780 }) {
   const c = await b.newContext({ viewport: size, timezoneId: 'Asia/Seoul', deviceScaleFactor: shots ? 2 : 1 }), p = await c.newPage(); p.setDefaultTimeout(5000); p.said = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { p.said.push(d.message()); p.no ? d.dismiss() : d.accept(); }); await p.clock.setFixedTime(new Date(now));
   await p.addInitScript(v => { if (v && !localStorage['gks-money-2027']) localStorage['gks-money-2027'] = v; }, raw); await p.goto(new URL('../public/index.html', import.meta.url).href);
-  p.nav = x => p.click(`#nav [data-page="${x}"]`); p.act = (a, v) => p.click(`#view [data-act="${a}"]${v ? `[data-v="${v}"]` : ''}`); p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'] || 'null'));
+  p.nav = x => goTo(p, x); p.act = (a, v) => p.click(`#view [data-act="${a}"]${v ? `[data-v="${v}"]` : ''}`); p.db = () => p.evaluate(() => JSON.parse(localStorage['gks-money-2027'] || 'null'));
   p.date = async (id, d) => { await p.fill('#' + id, d); await p.dispatchEvent('#' + id, 'change'); }; p.shot = async x => { if (shots) await p.screenshot({ path: `${shots}/${x}.png`, fullPage: true }); }; return p;
 }
 const quick = async (p, o) => { if (o.kind) await p.selectOption('#qKind', o.kind); await p.fill('#qAmount', String(o.amount)); await p.date('qDate', o.date); if (o.for) await p.selectOption('#qFor', o.for); await p.act('quickInc'); };

@@ -53,6 +53,49 @@ class MainActivityTest {
         assertTrue(activity.assets.open("cloud.js").readBytes().size > 100_000)
     }
 
+    private fun choose(accept: String, camera: Boolean, got: (Array<Uri>?) -> Unit) = shadowOf(web).webChromeClient.onShowFileChooser(web, { got(it) }, object : android.webkit.WebChromeClient.FileChooserParams() {
+        override fun getMode() = MODE_OPEN
+        override fun getAcceptTypes() = arrayOf(accept)
+        override fun isCaptureEnabled() = camera
+        override fun getTitle() = null
+        override fun getFilenameHint() = null
+        override fun createIntent() = Intent()
+    })
+
+    @Test
+    fun takesPhotoAndPicksPicture() {
+        var got: Array<Uri>? = null
+        assertTrue(choose("image/*", true) { got = it })
+        val camera = shadowOf(activity).nextStartedActivityForResult
+        assertEquals("android.media.action.IMAGE_CAPTURE", camera.intent.action)
+        shadowOf(activity).receiveResult(camera.intent, Activity.RESULT_OK, null)
+        assertEquals("kr.gks.moneymanager.photos", got!!.single().authority)
+        assertTrue(choose("image/*", false) { got = it })
+        val gallery = shadowOf(activity).nextStartedActivityForResult.intent
+        assertEquals("image/*", gallery.type)
+        shadowOf(activity).receiveResult(gallery, Activity.RESULT_CANCELED, null)
+        assertNull(got)
+    }
+
+    @Test
+    fun microphoneOnlyForOwnPage() {
+        class Ask(val from: String, val what: Array<String>) : android.webkit.PermissionRequest() {
+            var answer = ""
+            override fun getOrigin() = Uri.parse(from)
+            override fun getResources() = what
+            override fun grant(resources: Array<out String>) { answer = "yes" }
+            override fun deny() { answer = "no" }
+        }
+        val audio = arrayOf(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+        val client = shadowOf(web).webChromeClient
+        val foreign = Ask("https://example.com/", audio).also(client::onPermissionRequest)
+        val camera = Ask("file:///", audio + android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE).also(client::onPermissionRequest)
+        val own = Ask("file:///", audio).also(client::onPermissionRequest)
+        assertEquals(listOf("no", "no", ""), listOf(foreign.answer, camera.answer, own.answer))
+        activity.onRequestPermissionsResult(6, arrayOf(android.Manifest.permission.RECORD_AUDIO), intArrayOf(android.content.pm.PackageManager.PERMISSION_GRANTED))
+        assertEquals("yes", own.answer)
+    }
+
     @Test
     fun savesExportToChosenFile() {
         val bridge = shadowOf(web).getJavascriptInterface("AndroidApp")

@@ -1,6 +1,27 @@
-# The offline assistant
+# The assistant
 
-The Assistant page answers questions about your money, reads your files and talks with you. It runs on your own phone, tablet or computer. There is no paid service, no account and no subscription, and no question, record, file or recording is sent anywhere.
+You choose who answers, at the top of the conversation or under **Settings → AI providers**:
+
+| | Where it runs | Needs | Cost |
+|---|---|---|---|
+| **Gemini, Claude, ChatGPT** | Online, through your own server | [Section 4 of SETUP.md](SETUP.md) and your own API key | Billed by the company; Gemini has a free tier |
+| **Local Offline AI** | On your device | Nothing for records, calculator and library. A free download for open questions | None |
+
+Until you choose an online company, nothing you ask leaves the device. The app never changes the company by itself.
+
+## Online AI
+- **What is sent:** your question, the conversation so far, and general instructions. If you allowed it for that company, also the figures a question needs, for example this month's spending. The model asks the app for one report at a time. It never receives the whole database.
+- **Figures** are always worked out by the app. In an answer about your records, an amount that came from no record, calculation or message is replaced by […]. **From your records** under an answer shows what the model was given.
+- **Changes:** the model can prepare one new record. It is saved only after you press **Yes, add it**. It cannot change or delete records, or make payments.
+- **Files:** the app asks before each file is sent and says to whom. PDFs and pictures go as they are; Word, Excel, CSV and text files go as text. **Read on this device** never uploads.
+- **Voice:** Google and OpenAI offer an online voice, Claude does not. Speak normally; you can interrupt. One line lasts up to 15 minutes. The Listen button under answers always uses the voice of the device.
+- **If it fails**, your question stays. Try again, ask another connected company, or let the device answer.
+- **Models that decline:** Claude Opus and Sonnet may hand a question to another Claude model when their safety check declines it. The answer says so.
+- **Cost** under an answer and under **Usage and cost** is an estimate from token counts and published prices. The price of Gemini's live dictation was not found published, so the price of its voice service is used.
+
+# Local Offline AI
+
+This part runs on your own phone, tablet or computer. No question, record, file or recording is sent anywhere.
 
 ## What works at once, without any download
 - Answers from your records in English, Korean and Nepali: spending, income, savings, remittances, budgets, comparisons, pay and 주휴수당
@@ -15,7 +36,7 @@ An AI model is optional. It adds explanations in its own words, comments on your
 - Under each message: copy, listen, answer again, and change and send again. Earlier versions stay behind the small arrows, so nothing is lost.
 - **+** reads a photo or file inside the conversation. On a computer you can also drop or paste it.
 - Answers can hold headings, lists, tables, formulas, code and charts. Charts and formulas in answers about your money are drawn from the app's own figures.
-- The sun or moon at the top switches between light and dark. **Set-up → Appearance** can follow the device. Only the Assistant changes colour.
+- Light, dark or as the device: **Settings → Appearance**, for the whole app.
 - The microphone in the message field writes down what you say, for you to check and send.
 
 ## The voice conversation

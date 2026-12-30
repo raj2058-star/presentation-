@@ -3,40 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#142a45">
+<meta name="theme-color" content="#ffffff">
 <title>GKS Money Manager 2027</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#26374b;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:900px;margin:auto;min-height:100vh}.hero{background:#142a45;color:white;padding:22px 18px;border-radius:0 0 18px 18px}.muted{color:#8290a1;font-size:12px}.hero .muted{color:#b8c7da}.big{font-size:32px;font-weight:800;letter-spacing:-1px}.twocol{display:grid;grid-template-columns:1fr 1fr;gap:10px}.heroBox{background:#ffffff18;border-radius:10px;padding:10px;margin-top:15px}.nav{display:flex;gap:5px;overflow:auto;padding:9px;background:#fff;border-bottom:1px solid #e5eaf0;position:sticky;top:0;z-index:3}.nav button{white-space:nowrap;border:0;padding:10px 13px;border-radius:9px;background:white;color:#64748b;font-size:12px}.nav button.active{background:#17365d;color:white}.main{padding:14px}.panel{background:white;border:1px solid #e7ebf0;border-radius:14px;padding:14px;margin-bottom:12px}.title{font-size:19px;font-weight:800;margin-bottom:4px}.field{width:100%;border:1px solid #dce3eb;border-radius:9px;padding:10px;background:white;color:#26374b;margin-top:5px}.label{display:block;font-size:12px;font-weight:650;color:#526174;margin-bottom:10px}.btn{border:0;padding:11px 14px;border-radius:9px;background:#17365d;color:white;font-size:12px;font-weight:700;cursor:pointer}.soft{background:#edf3f8;color:#17365d}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eef1f4;font-size:12px}.tag{font-size:10px;border-radius:20px;padding:4px 8px;background:#e9f3ee;color:#16835b}.line{height:7px;background:#e9eef3;border-radius:8px;overflow:hidden}.line span{display:block;height:100%;background:#239b72;border-radius:8px}.hide{display:none!important}.pill{font-size:10px;border-radius:20px;background:#edf3f8;padding:4px 8px;color:#365b7e}input[type=checkbox]{accent-color:#16835b;width:16px;height:16px}.small{font-size:11px}.danger{background:#fff0ef;color:#b94a48;border:0;padding:5px 8px;border-radius:6px}.footer{text-align:center;color:#98a3b1;font-size:10px;padding:15px}@media(min-width:700px){.main{padding:20px}.panel{padding:18px}.hero{padding:28px}.nav{border-radius:0 0 12px 12px}}
-button,input,select{font:inherit}.danger{font-size:12px;min-height:30px}.field{min-height:42px;font-size:14px}.btn{min-height:42px}.muted{color:#66758a}.row>*{min-width:0;overflow-wrap:anywhere}.right{text-align:right;flex-shrink:0}
-.twocol>*{min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.head{flex-wrap:wrap}.head select{width:auto;margin:0;flex-shrink:0}.when{display:flex;gap:6px;margin-left:auto}
-.tag{font-weight:700;white-space:nowrap;font-size:11px}.near{background:#fdf1d8;color:#7c4d00}.over{background:#fde9e8;color:#a12a27}.ok{background:#e6f3ed;color:#0f6a48}.info{background:#e9f1fa;color:#1d4f82}
-.alert{border-radius:12px;padding:11px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:12px;line-height:1.5}.alert .btn{flex-shrink:0;background:#fff;color:#26374b;border:1px solid #cfd8e2}
-.stat{font-size:19px;font-weight:800;margin:3px 0;overflow-wrap:anywhere}.twocol>.panel{margin-bottom:0}.twocol{margin-bottom:12px}.panel .twocol:last-child{margin-bottom:0}.heroBox{min-width:0}.hero .twocol{margin-bottom:0}
-.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}.seg{display:flex;gap:2px;height:28px;margin:10px 0 4px}.seg i{display:block;border-radius:4px;min-width:3px}
-.cols{display:flex;gap:2px;height:120px;margin-top:10px}.cols button{flex:1;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#66758a;cursor:pointer}.cols .plot{position:relative;width:100%;flex:1}.cols .plot i{position:absolute;bottom:0;left:22%;right:22%;border-radius:4px 4px 0 0}.cols .plot u{position:absolute;left:8%;right:8%;height:2px;background:#5b6b7e}.cols .sel{font-weight:800;color:#26374b}.cols .sel .plot{background:#f0f4f8}
-.smart{border-top:1px solid #e5eaf0;padding:12px 0 6px}.smart .label{margin:8px 0 6px}table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}th{color:#66758a;font-weight:600}th,td{padding:8px 3px;text-align:right;border-bottom:1px solid #eef1f4;white-space:nowrap}th:first-child,td:first-child{text-align:left}.scroll{overflow-x:auto}
-summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14px;bottom:18px;max-width:520px;margin:auto;padding:13px 15px;border-radius:12px;background:#1d2c3d;color:#fff;z-index:9;box-shadow:0 6px 24px #0004;font-size:13px}#toast.over{background:#a12a27;color:#fff}#toast.near{background:#7c4d00;color:#fff}:focus-visible{outline:3px solid #6aa5e0;outline-offset:1px}
-#sync{border:1px solid #ffffff40;background:#ffffff14;color:#fff;border-radius:20px;padding:6px 11px;font-size:11px;font-weight:700;display:flex;align-items:center;cursor:pointer;white-space:nowrap;min-height:32px}#sync i{margin-right:7px;width:9px;height:9px;border-radius:50%;background:#a9b4c1;flex-shrink:0}#sync.synced i{background:#4fd1a0}#sync.syncing i{background:#6fb3f2}#sync.offline i{background:#c3ccd6}#sync.required i{background:#f0b849}#sync.error i{background:#ff8a80}
-.edit{background:#edf3f8;color:#17365d;border:0;padding:5px 10px;border-radius:6px;font-size:12px;min-height:30px;margin-right:6px}.code{width:100%;min-height:84px;font:11px/1.5 monospace;word-break:break-all;border:1px solid #dce3eb;border-radius:9px;padding:10px;color:#26374b}#cover{position:fixed;inset:0;background:#142a45f2;color:#fff;z-index:20;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
-.keep .twocol .label{margin-bottom:4px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 12px;background:#e9eef3;border-radius:11px;padding:4px}.tabs button{flex:1;border:0;background:none;padding:9px 10px;border-radius:8px;font-size:12px;color:#526174;white-space:nowrap;min-height:40px}.tabs .on{background:#fff;color:#17365d;font-weight:800;box-shadow:0 1px 3px #0002}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal button{position:relative;border:1px solid #e7ebf0;background:#fff;border-radius:9px;min-height:54px;padding:5px 0;font-size:12px;color:#26374b;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}.cal .sel{border:2px solid #17365d;background:#f0f4f8}.cal .out{opacity:.55}.cal .tag{padding:2px 4px;font-size:10px}.cal u{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#d99a1c}.more summary{font-size:12px;font-weight:700;color:#365b7e;padding:8px 0}
-.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#66758a}
-@media(min-width:700px){.tabs{grid-template-columns:repeat(6,1fr)}.cards{grid-template-columns:repeat(3,1fr)}.nav button{font-size:13px}}@media(min-width:1000px){.app{max-width:1180px}.cards{grid-template-columns:repeat(5,1fr)}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.pair>*{min-width:0}.cols{height:170px}}
-.three{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.three>*{min-width:0}.tabs.four{grid-template-columns:repeat(4,1fr)}.tabs.four button{padding:9px 2px;font-size:11px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips label{display:flex;align-items:center;gap:6px;border:1px solid #dce3eb;border-radius:20px;padding:8px 12px;font-size:12px;font-weight:700}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#526174;margin-top:6px}.vb{display:flex;gap:3px;height:180px;margin-top:8px}.vb button{flex:1;min-width:0;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;font-size:10px;color:#66758a;cursor:pointer;white-space:nowrap}.vb .plot{flex:1;width:100%;display:flex;gap:2px;align-items:flex-end;justify-content:center;border-bottom:1px solid #dce3eb;margin-bottom:4px}.vb i{flex:1;max-width:24px;min-width:0;border-radius:4px 4px 0 0}.vb button:hover .plot{background:#f0f4f8}
-.ln{display:block;width:100%;height:170px;margin:8px 0 4px}.ln rect{fill:transparent;cursor:pointer}.ln rect:hover{fill:#17365d14}.pie{display:grid;gap:12px;align-items:center;margin-top:10px}.pie svg{width:190px;margin:auto;transform:none}.pie circle{cursor:pointer}.lrow{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid #eef1f4;background:none;padding:10px 0;font-size:12px;color:inherit;text-align:left;cursor:pointer}.lrow b{white-space:nowrap}.lnk{border:0;background:none;padding:6px 0;color:#1d4f82;font-weight:700;text-decoration:underline;cursor:pointer;text-align:inherit;font-size:inherit}.tile{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.tile>span{display:block}
-#tip{position:fixed;z-index:30;pointer-events:none;background:#1d2c3d;color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;white-space:pre-line;max-width:240px}@media(min-width:700px){.three{grid-template-columns:repeat(3,1fr)}.tabs.four{grid-template-columns:repeat(8,1fr)}.tabs.four button{font-size:12px}.pie{grid-template-columns:190px 1fr}}
-.small{min-height:36px;padding:6px 12px;font-size:12px}label.btn:focus-within{outline:3px solid #6aa5e0}
-</style>
+<link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="assistant.css">
 </head>
 <body>
+<aside id="side" aria-label="Menu"><div class="side-h"><b>GKS Money Manager</b><button type="button" class="ibtn" id="slim" data-ico="side" aria-label="Fold or close the menu"></button></div><nav class="nav" id="nav"></nav></aside><button type="button" id="shade" tabindex="-1" aria-label="Close the menu"></button>
 <div class="app" id="app">
-<header class="hero"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="muted" style="letter-spacing:2px">YOUR PERSONAL FINANCE SPACE</div><button id="sync" class="hide" data-page="Settings" aria-label="Cloud sync status"></button></div><div style="font-size:23px;font-weight:800;margin:5px 0 20px">GKS Money Manager 2027 ◈</div><div class="muted">TOTAL MONTHLY INCOME</div><div class="big" id="heroIncome">₩2,200,000</div><div class="twocol"><div class="heroBox"><div class="muted">GKS scholarship</div><b id="heroGks">₩1,200,000</b></div><div class="heroBox"><div class="muted">Job income</div><b id="heroJob">₩1,000,000</b></div></div></header>
-<nav class="nav" id="nav"></nav><main class="main" id="view"></main><div class="footer">GKS MONEY MANAGER · 2027 · Manual financial tracking · <span id="where">Data stored only on this device</span></div>
+<header id="top"><button type="button" class="ibtn" id="menu" data-ico="menu" aria-label="Open the menu" aria-expanded="false" aria-controls="side"></button><b>GKS Money Manager</b><button id="sync" class="hide" data-page="Settings" aria-label="Cloud sync status"></button><button type="button" class="ibtn" id="bell" data-page="Dashboard/Alerts" aria-label="Notifications"><span data-ico="bell" style="display:flex"></span><i class="n hide" id="bellN"></i></button></header>
+<main class="main" id="view"></main><div class="footer">GKS Money Manager · <span id="where">Data stored only on this device</span></div>
 </div>
 <div id="tip" class="hide"></div>
 <div id="toast" class="hide" role="status" aria-live="polite"></div>
+<script src="ui.js"></script>
 <script src="pay.js"></script>
 <script src="stats.js"></script>
 <script src="pdf.js"></script>
@@ -45,6 +25,8 @@ summary{cursor:pointer;font-weight:800}#toast{position:fixed;left:14px;right:14p
 <script src="docs.js"></script>
 <script src="rich.js"></script>
 <script src="voice.js"></script>
+<script src="online.js"></script>
+<script src="live.js"></script>
 <script src="assistant.js"></script>
 <script>
 (()=>{
@@ -237,7 +219,7 @@ function read(d){
  pay.js does every calculation. The app stores only what the user enters: workplaces (jobs), wages and contract terms by
  start date (terms), schedules, work logs (shifts), confirmations and allowances (adjust) and salaries received (pay).
  Record names come from workplace and date, so two devices can never hold the same shift or salary twice. */
-const Pay=window.GKSPay,WD=[1,2,3,4,5,6,0],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],TEAL='#2b8a96';
+const Pay=window.GKSPay,WD=[1,2,3,4,5,6,0],DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],TEAL='var(--teal)';
 const STATUS={worked:'Worked',absent:'Absent',leave:'Paid leave',closed:'Workplace closed',unpaid:'Agreed unpaid leave'};
 const HOL={yes:{k:'ok',t:'✓ Eligible'},no:{k:'over',t:'Not eligible'},check:{k:'near',t:'Needs verification'}};
 const SIZE=[['','Not sure yet'],['small','Fewer than 5 employees'],['five','5 or more employees']];
@@ -296,7 +278,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>{n=Math.round(Number(n)||0);return (n<0?'−':'')+'₩'+Math.abs(n).toLocaleString('en-US')};
 const npr=n=>'NPR '+Math.round(Number(n)||0).toLocaleString('en-US');
 const pc=(a,b)=>share(a,b).toFixed(2)+'%';
-const GREEN='#16835b',BLUE='#2f78c4',AMBER='#b0721a',GREY='#a9b4c1',tone={ok:'#239b72',near:'#d99a1c',over:'#b3322f',info:'#239b72'};
+const GREEN='var(--green)',BLUE='var(--blue)',AMBER='var(--amber)',GREY='var(--grey)',tone={ok:'var(--green2)',near:'var(--amber2)',over:'var(--red)',info:'var(--green2)'};
 const bar=(a,b,c)=>`<div class="line" style="margin:5px 0"><span style="width:${b>0?Math.max(0,Math.min(100,a/b*100)):a>0?100:0}%;background:${c}"></span></div>`;
 const tag=s=>`<span class="tag ${s.k}">${s.k==='over'?'⚠ ':''}${esc(s.t)}</span>`;
 const field=(label,id,val='',type='number',x='')=>`<label class="label">${label}<input class="field" id="${id}" type="${type}" value="${esc(val)}" ${type==='number'?'min="0" step="any" inputmode="decimal"':''} ${x}></label>`;
@@ -331,7 +313,7 @@ function columns(vals,plans,c,name,planName='planned',line='The dark line marks 
 let timer;function toast(t,k=''){const e=$('toast');e.textContent=t;e.className=k;clearTimeout(timer);timer=setTimeout(()=>e.className='hide',k?6500:3500)}
 
 /* ---------- pages ---------- */
-let page='Dashboard',month=today.getFullYear()===year?today.getMonth():0,catOpen='',txType='Expense',day='',editing=null;
+let page='Dashboard',sub='',month=today.getFullYear()===year?today.getMonth():0,catOpen='',txType='Expense',day='',editing=null;
 const isEditing=kind=>editing&&(page==='History'||(kind==='kpass')===(editing.kind==='kpass'))?data[editing.kind].find(e=>e.id===editing.id):null;
 const book=id=>books[id]||(books[id]=Pay.index(data,id));
 const payOf=(id,ym)=>{const D=book(id),k='m'+ym;return D[k]||(D[k]=Pay.month(D,ym,todayIso()))};
@@ -414,7 +396,7 @@ function logInfo(){
   const e=readLog(),D=book(jobId);let html='';
   if(st!=='worked')html=st==='leave'?'<p class="muted">Paid for the hours planned.</p>':st==='absent'?'<p class="muted">An absence on an agreed day removes that week’s 주휴수당.</p>':'';
   else if(!e.bad){const x={...data,shifts:data.shifts.filter(s=>s.id!==e.id).concat(e)},d=Pay.week(Pay.index(x,jobId),Pay.monday(workDay),todayIso()).days.find(y=>y.date===workDay);
-    html=`<div style="background:#edf5f1;border-radius:10px;padding:10px"><b style="font-size:18px">${money(d.pay)}</b><div class="muted">${H(d.paid)} × ${money(d.wage)}${d.over?' · '+H(d.over)+' overtime'+(d.overtime?', +'+money(d.overtime):''):''}${d.nightPay?' · night +'+money(d.nightPay):''}</div></div>`}
+    html=`<div style="background:var(--soft);border-radius:10px;padding:10px"><b style="font-size:18px">${money(d.pay)}</b><div class="muted">${H(d.paid)} × ${money(d.wage)}${d.over?' · '+H(d.over)+' overtime'+(d.overtime?', +'+money(d.overtime):''):''}${d.nightPay?' · night +'+money(d.nightPay):''}</div></div>`}
   $('lInfo').innerHTML=html;
 }
 function readLog(){
@@ -493,8 +475,8 @@ function paySalary(job,ym,x){
   month=monthOf(x);year=Number(x.date.slice(0,4));save();render();toast('Salary for '+fullYm(ym)+' arrived '+dateText(x.date)+'.');return true;
 }
 const jobActions={
-  jobTab(v){jobTab=v;page='Job';render(true)},
-  openPay(ym,id){jobId=id;payMonth=ym;if(ym>=String(year)){year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1}jobTab='Pay';page='Job';render(true)},
+  jobTab(v){jobTab=v;page='Job';sub=v;render(true)},
+  openPay(ym,id){jobId=id;payMonth=ym;if(ym>=String(year)){year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1}jobTab='Pay';page='Job';sub='Pay';render(true)},
   pickDay(v){workDay=v;render();if(innerWidth<1000)$('logForm').scrollIntoView({block:'start',behavior:'smooth'})},
   saveJob(id){
     const v=k=>$(k).value.trim(),j={id:id||newId(),name:v('jName'),position:v('jPos'),start:v('jStart'),end:v('jEnd'),payDay:num(v('jPayDay')),payNext:!!v('jPayNext'),periodStart:num(v('jPeriod')),bank:v('jBank')};
@@ -557,27 +539,31 @@ const jobActions={
 };
 const clearTyped=l=>l.forEach(ym=>{const p=planAt(ym);setPlan(ym,build({...p,job:0},p.amt,p.custom))});
 
-function dashboard(){
-  const c=calc(month),all=months.map((_,i)=>calc(i)),steps=[],a=c.p.amt,plan=planTotal(c.p)>0;
-  if(data.notice)steps.push(alertBox('info',esc(data.notice),btn('OK','notice')));
-  if(planTotal(c.p)>c.income)steps.push(alertBox('over',`<b>⚠ Your budgets are ${money(planTotal(c.p)-c.income)} over your income</b>`,go('Fix','Transactions')));
-  dueInto(month).filter(x=>!x.pay&&x.due<=todayIso()).forEach(x=>steps.push(alertBox('info',`<b>Did your ${ymName(x.ym)} salary arrive?</b><br>${money(x.r.net)} expected on ${x.due}. Confirm it to update your budgets.`,`<button class="btn" data-act="openPay" data-v="${x.ym}" data-id="${esc(x.j.id)}">Confirm</button>`)));
-  if(!past()&&year>Number(START)&&!incomeOf(c.p)&&!plan)steps.push(alertBox('info',`<b>No income or budgets for ${months[month]} ${year} yet</b>`,go('Enter','Income')));
-  if(YM(month)>=START&&YM(month)<=todayIso().slice(0,7)&&planAt(YM(month)).gks&&!gotIn(YM(month)).gks.length)steps.push(alertBox('info',`<b>Has your ${months[month]} scholarship arrived?</b><br>Record it, and it counts as confirmed income in Analytics.`,btn('Record','gotGks',YM(month))));
-  if(c.saved<c.target)steps.push(alertBox('ok',`<b>1. Save ${money(c.target-c.saved)}${c.saved>0?' more':''}</b><br>Savings and emergency reserve for ${months[month]}.`,btn('Add','record','Savings')));
-  if(c.remitted<a.remit)steps.push(alertBox('info',`<b>2. Send ${money(a.remit-c.remitted)}${c.remitted>0?' more':''} to Nepal</b><br>Planned for ${months[month]}, fees included.`,btn('Record','record','Family remittance')));
-  CATS.map(n=>[n,status(costIn(month,n),a[n])]).filter(x=>plan&&x[1].k!=='ok').forEach(([n,s])=>steps.push(alertBox(s.k,`<b>${esc(n)}</b><br>${esc(s.t)} of a ${money(a[n])} budget.`)));
+// What needs attention in the chosen month. "k" is the kind, which can be switched off under Notifications.
+function alerts(){
+  const c=calc(month),out=[],a=c.p.amt,plan=planTotal(c.p)>0,add=(k,html)=>{if(k==='notice'||!GKSUi.get('mute').includes(k))out.push(html)};
+  if(data.notice)add('notice',alertBox('info',esc(data.notice),btn('OK','notice')));
+  if(planTotal(c.p)>c.income)add('budget',alertBox('over',`<b>⚠ Your budgets are ${money(planTotal(c.p)-c.income)} over your income</b>`,go('Fix','Transactions/Budget')));
+  dueInto(month).filter(x=>!x.pay&&x.due<=todayIso()).forEach(x=>add('salary',alertBox('info',`<b>Did your ${ymName(x.ym)} salary arrive?</b><br>${money(x.r.net)} expected on ${x.due}. Confirm it to update your budgets.`,`<button class="btn" data-act="openPay" data-v="${x.ym}" data-id="${esc(x.j.id)}">Confirm</button>`)));
+  if(!past()&&year>Number(START)&&!incomeOf(c.p)&&!plan)add('plan',alertBox('info',`<b>No income or budgets for ${months[month]} ${year} yet</b>`,go('Enter','Income')));
+  if(YM(month)>=START&&YM(month)<=todayIso().slice(0,7)&&planAt(YM(month)).gks&&!gotIn(YM(month)).gks.length)add('income',alertBox('info',`<b>Has your ${months[month]} scholarship arrived?</b><br>Record it, and it counts as confirmed income in Analytics.`,btn('Record','gotGks',YM(month))));
+  if(c.saved<c.target)add('saving',alertBox('ok',`<b>1. Save ${money(c.target-c.saved)}${c.saved>0?' more':''}</b><br>Savings and emergency reserve for ${months[month]}.`,btn('Add','record','Savings')));
+  if(c.remitted<a.remit)add('nepal',alertBox('info',`<b>2. Send ${money(a.remit-c.remitted)}${c.remitted>0?' more':''} to Nepal</b><br>Planned for ${months[month]}, fees included.`,btn('Record','record','Family remittance')));
+  CATS.map(n=>[n,status(costIn(month,n),a[n])]).filter(x=>plan&&x[1].k!=='ok').forEach(([n,s])=>add('budget',alertBox(s.k,`<b>${esc(n)}</b><br>${esc(s.t)} of a ${money(a[n])} budget.`)));
+  return out;
+}
+// Every figure of the month, unchanged from earlier versions.
+function figures(){
+  const c=calc(month),all=months.map((_,i)=>calc(i)),a=c.p.amt,plan=planTotal(c.p)>0;
   const parts=[['Savings',Math.max(0,c.saved),GREEN],['Sent to Nepal',c.remitted,BLUE],...(c.others?[['Sent to other people',c.others,TEAL]]:[]),['Expenses after K-Pass',Math.max(0,c.net),AMBER],['Remaining',Math.max(0,c.left),GREY]],whole=sum(parts,x=>x[1]);
   const dist=CATS.map(n=>[n,paidIn(month,n)]).sort((x,y)=>y[1]-x[1]),top=Math.max(1,dist[0][1]);
   const days=isNow(month)?new Date(year,month+1,0).getDate()-today.getDate()+1:0;
-  return head('Overview',months[month]+' '+year+' financial snapshot')+steps.join('')+
-  `<div class="twocol cards">${card(data.jobs.length&&jobState(month)!=='typed, not confirmed'?'Confirmed income':'Total income',money(c.income),'Scholarship + job + other')}${card('Total savings',money(c.saved),'Target '+money(c.target))}${card('Total sent to Nepal',money(c.remitted),'Plan '+money(a.remit)+', fees included')}${card('Total expenses',money(c.spent),c.reimb?money(c.net)+' after K-Pass money back':'Everyday spending only')}${card('Transportation expenses',money(c.transport),'Actually paid')}${card('K-Pass reimbursements',money(c.reimb),'Received this month')}${card(past()?'Net for the month':'Remaining balance',money(c.left),past()?'From your records, not a bank balance':'After savings, Nepal and expenses')}${!plan?card('Budgets','None',past()?'This month is history':'Set them in Transactions'):card(c.safe<0?'Overspent':'Safe to spend',money(Math.abs(c.safe)),c.safe>0&&days?'About '+money(Math.floor(c.safe/days))+' a day, '+days+' day'+(days>1?'s':'')+' left':'Savings and Nepal set aside')}${card('Savings rate',c.saveRate.toFixed(2)+'%','Of monthly income')}${card('Spending rate',c.spendRate.toFixed(2)+'%','Of monthly income, after K-Pass')}</div>
+  return `<div class="twocol cards">${card(data.jobs.length&&jobState(month)!=='typed, not confirmed'?'Confirmed income':'Total income',money(c.income),'Scholarship + job + other')}${card('Total savings',money(c.saved),'Target '+money(c.target))}${card('Total sent to Nepal',money(c.remitted),'Plan '+money(a.remit)+', fees included')}${card('Total expenses',money(c.spent),c.reimb?money(c.net)+' after K-Pass money back':'Everyday spending only')}${card('Transportation expenses',money(c.transport),'Actually paid')}${card('K-Pass reimbursements',money(c.reimb),'Received this month')}${card(past()?'Net for the month':'Remaining balance',money(c.left),past()?'From your records, not a bank balance':'After savings, Nepal and expenses')}${!plan?card('Budgets','None',past()?'This month is history':'Set them in Transactions'):card(c.safe<0?'Overspent':'Safe to spend',money(Math.abs(c.safe)),c.safe>0&&days?'About '+money(Math.floor(c.safe/days))+' a day, '+days+' day'+(days>1?'s':'')+' left':'Savings and Nepal set aside')}${card('Savings rate',c.saveRate.toFixed(2)+'%','Of monthly income')}${card('Spending rate',c.spendRate.toFixed(2)+'%','Of monthly income, after K-Pass')}</div>
   <div class="pair"><div class="panel"><b>Income allocation</b><div class="seg" aria-hidden="true">${parts.filter(x=>x[1]>0).map(x=>`<i style="flex:${x[1]};background:${x[2]}" title="${x[0]}: ${money(x[1])}"></i>`).join('')}</div>${parts.map(x=>row(x[0],money(x[1])+` <span class="muted">${pc(x[1],Math.max(c.income,whole))}</span>`,x[2])).join('')}${c.left<0?alertBox('over','<b>⚠ '+money(-c.left)+' more went out than came in.</b>'):''}</div>
   <div class="panel"><b>Expense distribution</b>${c.spent?dist.map(([n,v])=>`<div style="margin-top:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span>${esc(n)}</span><b class="right">${money(v)} <span class="muted">${share(v,c.spent).toFixed(0)}%</span></b></div>${bar(v,top,AMBER)}</div>`).join(''):'<p class="muted">No expenses recorded this month.</p>'}</div></div>
   <div class="pair"><div class="panel"><b>Monthly savings progress</b>${columns(all.map(x=>x.saved),all.map(x=>x.target),GREEN,'saved')}</div>
   <div class="panel"><b>Monthly remittance history</b>${columns(all.map(x=>x.remitted),all.map(x=>x.p.amt.remit),BLUE,'sent')}</div></div>
-  <div class="pair"><div class="panel"><b>Income composition</b>${row('GKS Scholarship',money(c.p.gks))}${bar(c.p.gks,c.income,'#239b72')}${row('Part-time salary'+(jobState(month)?` <span class="muted">${jobState(month)}</span>`:''),money(c.p.job))}${bar(c.p.job,c.income,'#5595ce')}${c.p.other?row('Other income',money(c.p.other))+bar(c.p.other,c.income,GREY):''}${jobLine(month)}</div>
-  <div class="panel"><b>Quick actions</b><div class="twocol" style="margin-top:12px">${btn('＋ Add expense','record','Expense')}${go('Edit income','Income','soft')}${go('Choose expenses','Expenses','soft')}${go('Bank setup','Accounts','soft')}</div></div></div>`;
+  <div class="pair"><div class="panel"><b>Income composition</b>${row('GKS Scholarship',money(c.p.gks))}${bar(c.p.gks,c.income,'var(--green2)')}${row('Part-time salary'+(jobState(month)?` <span class="muted">${jobState(month)}</span>`:''),money(c.p.job))}${bar(c.p.job,c.income,'var(--blue2)')}${c.p.other?row('Other income',money(c.p.other))+bar(c.p.other,c.income,GREY):''}${jobLine(month)}</div></div>`;
 }
 // The forecast beside the confirmed income, never inside it.
 function jobLine(m){
@@ -590,9 +576,13 @@ const LABEL={savings:'Savings',remit:'Family remittance to Nepal',reserve:'Emerg
 const pctText=(a,inc)=>inc?String(Number(share(a,inc).toFixed(2))):'0';
 function incomePage(){
   const p=planOf(month),inc=incomeOf(p),mine=entries(inMonth(data.inc,month),x=>incLine(x)),got=`<div class="panel"><b>Income received in ${months[month]} ${year}</b><p class="muted">${past()?'':'A payment recorded here replaces the typed amount of the same kind for this month.'}</p>${mine}${paidInto(month).map(x=>`<div class="row"><div><b>Salary for ${fullYm(x.month)}</b><div class="muted">${esc([dateText(x.date),(data.jobs.find(j=>j.id===x.job)||{}).name,x.bank].filter(Boolean).join(' · '))}</div></div><div class="right"><b>${money(x.amount)}</b><div><button class="edit" data-act="openPay" data-v="${x.month}" data-id="${esc(x.job)}">Open</button></div></div></div>`).join('')}</div>`+arrivalsPanel(),quick=quickIncome();
-  if(past())return head('Income management',months[month]+' '+year)+`<div class="panel"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b">${money(inc)}</b><p class="muted" style="margin-bottom:0">Months before 2027 count only income you recorded. They have no budgets.</p></div>`+quick+got;
-  return head('Income management','Enter actual income received. Each month is separate.')+quick+got+`<div class="panel"><b>Monthly plan</b><p class="muted">What you expect in ${months[month]}. A payment recorded above replaces it.</p>${incomeFields(p)}${jobLine(month)}<div style="background:#edf5f1;border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:#16835b" id="incomePreview">${money(inc)}</b></div>${applyTo()}${wide('Save income','saveIncome')}<p class="muted">Budgets you have not edited are recalculated from the new income.</p>${year>Number(START)&&!inc?wide('Copy income and budgets from '+ymName(lastPlan()),'copyPlan','','soft'):''}</div>
-  <div class="panel"><b>Allocation percentages</b><p class="muted">Edit how your income for ${months[month]} is divided. If the total passes 100%, the app offers to reduce the spending budgets to fit.</p>${Object.keys(REC).map(k=>`<div class="row"><span>${esc(LABEL[k]||k)}<div class="muted">${money(p.amt[k])}</div></span><label class="right"><input class="pct" data-k="${esc(k)}" data-was="${pctText(p.amt[k],inc)}" aria-label="${esc(LABEL[k]||k)} percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="${pctText(p.amt[k],inc)}" style="width:74px;padding:9px;border:1px solid #dce3eb;border-radius:7px"> %</label></div>`).join('')}<div class="row"><b>Total allocation</b><b id="pctTotal"></b></div>${wide('Save allocation','savePct')}</div>`;
+  if(past())return head('Income management',months[month]+' '+year)+`<div class="panel"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:var(--green)">${money(inc)}</b><p class="muted" style="margin-bottom:0">Months before 2027 count only income you recorded. They have no budgets.</p></div>`+quick+got;
+  return head('Income management','Enter actual income received. Each month is separate.')+quick+got+`<div class="panel"><b>Monthly plan</b><p class="muted">What you expect in ${months[month]}. A payment recorded above replaces it.</p>${incomeFields(p)}${jobLine(month)}<div style="background:var(--soft);border-radius:10px;padding:12px;margin-bottom:12px"><div class="muted">TOTAL MONTHLY INCOME</div><b style="font-size:24px;color:var(--green)" id="incomePreview">${money(inc)}</b></div>${applyTo()}${wide('Save income','saveIncome')}<p class="muted">Budgets you have not edited are recalculated from the new income.</p>${year>Number(START)&&!inc?wide('Copy income and budgets from '+ymName(lastPlan()),'copyPlan','','soft'):''}</div>
+`;
+}
+function allocationPage(){
+  const p=planOf(month),inc=incomeOf(p);if(past())return head('Monthly allocation',months[month]+' '+year)+'<div class="panel empty">Months before 2027 have no budgets.</div>';
+  return head('Monthly allocation','How your income is divided.')+`<div class="panel"><b>Allocation percentages</b><p class="muted">Edit how your income for ${months[month]} is divided. If the total passes 100%, the app offers to reduce the spending budgets to fit.</p>${Object.keys(REC).map(k=>`<div class="row"><span>${esc(LABEL[k]||k)}<div class="muted">${money(p.amt[k])}</div></span><label class="right"><input class="pct" data-k="${esc(k)}" data-was="${pctText(p.amt[k],inc)}" aria-label="${esc(LABEL[k]||k)} percent" type="number" inputmode="decimal" min="0" max="100" step="any" value="${pctText(p.amt[k],inc)}" style="width:74px;padding:9px;border:1px solid var(--line);border-radius:7px"> %</label></div>`).join('')}<div class="row"><b>Total allocation</b><b id="pctTotal"></b></div>${wide('Save allocation','savePct')}</div>`;
 }
 /* ----- when income arrived ----- The scholarship has no fixed pay day, so every payment keeps its real date and the month it was for. */
 let qKind='GKS scholarship';
@@ -625,16 +615,16 @@ const keyOf=x=>x.c+'|'+x.sub+'|'+x.item;
 const isOn=k=>!!(data.items[k]||{}).on;
 const chosen=c=>allItems().filter(x=>(!c||x.c===c)&&isOn(keyOf(x))).length;
 function expensesPage(){
-  return `<div class="title">Expense library</div><p class="muted">Activate the expense options you want to track. They appear first when you record a transaction. Unselected options remain available.</p><div class="panel"><b id="count">${chosen()} selected items</b><input id="searchExpense" class="field" placeholder="Search rent, acrylic, groceries..."></div>${Object.entries(cats).map(([c,subs])=>`<div class="panel lib"><button data-act="cat" data-v="${esc(c)}" style="border:0;background:none;padding:4px 0;width:100%;text-align:left;font-weight:750;color:inherit;display:flex;justify-content:space-between">${esc(c)} <span><span data-count="${esc(c)}">${chosen(c)}</span> selected　⌄</span></button><div class="sub ${catOpen===c?'':'hide'}" data-cat="${esc(c)}">${Object.entries(subs).map(([sub,items])=>`<div style="font-size:11px;font-weight:750;color:#66758a;margin-top:13px">${esc(sub)}</div>${items.map(item=>{const k=keyOf({c,sub,item});return `<label class="row expense-row" data-search="${esc((c+' '+sub+' '+item).toLowerCase())}"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-key="${esc(k)}" ${isOn(k)?'checked':''}>${esc(item)}</span><span class="muted">${esc((data.items[k]||{}).bank||bankFor(c))}</span></label>`}).join('')}`).join('')}</div></div>`).join('')}`;
+  return `<div class="title">Expense library</div><p class="muted">Activate the expense options you want to track. They appear first when you record a transaction. Unselected options remain available.</p><div class="panel"><b id="count">${chosen()} selected items</b><input id="searchExpense" class="field" placeholder="Search rent, acrylic, groceries..."></div>${Object.entries(cats).map(([c,subs])=>`<div class="panel lib"><button data-act="cat" data-v="${esc(c)}" style="border:0;background:none;padding:4px 0;width:100%;text-align:left;font-weight:750;color:inherit;display:flex;justify-content:space-between">${esc(c)} <span><span data-count="${esc(c)}">${chosen(c)}</span> selected　⌄</span></button><div class="sub ${catOpen===c?'':'hide'}" data-cat="${esc(c)}">${Object.entries(subs).map(([sub,items])=>`<div style="font-size:11px;font-weight:750;color:var(--dim);margin-top:13px">${esc(sub)}</div>${items.map(item=>{const k=keyOf({c,sub,item});return `<label class="row expense-row" data-search="${esc((c+' '+sub+' '+item).toLowerCase())}"><span style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-key="${esc(k)}" ${isOn(k)?'checked':''}>${esc(item)}</span><span class="muted">${esc((data.items[k]||{}).bank||bankFor(c))}</span></label>`}).join('')}`).join('')}</div></div>`).join('')}`;
 }
 const TYPES=['Expense','Income','Savings','Savings withdrawal','Family remittance','Own account transfer'];
 function txPage(){
-  const p=planOf(month);
-  return head('Transactions',months[month]+' '+year)+btn('＋ Record a transaction','jump','','','width:100%;margin-bottom:12px')+
-  (past()?'':`<div class="panel"><b>Smart budget and spending recommendations</b><p class="muted">Savings and family come first. Every spending budget then fits inside what is left. Edit any amount or percentage; the budgets you leave alone adjust to fit.</p>
+  return head('Transactions',months[month]+' '+year)+txForm()+`<div class="panel"><b>Transactions · ${months[month]} ${year}</b>${entries(monthEntries(),x=>x.html)}</div>`;
+}
+function budgetPage(){
+  const p=planOf(month);return head('Budget planner',months[month]+' '+year)+(past()?'<div class="panel empty">Months before 2027 have no budgets.</div>':`<div class="panel"><b>Smart budget and spending recommendations</b><p class="muted">Savings and family come first. Every spending budget then fits inside what is left. Edit any amount or percentage; the budgets you leave alone adjust to fit.</p>
   ${incomeFields(p)}<div id="smartTop"></div>${GROUPS.map(g=>`<div class="smart" data-g="${g.id}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${g.name}</b><span data-o="tag"></span></div><div class="muted">Recommended: <b data-o="rec"></b></div><div class="twocol" style="margin:0"><label class="label">${g.save?'Your target':'Your budget'} (₩)<input class="field smartWon" data-id="${g.id}" type="number" min="0" step="any" inputmode="numeric"></label><label class="label">% of income<input class="field smartPct" data-id="${g.id}" type="number" min="0" max="100" step="any" inputmode="decimal"></label></div><div data-o="bar"></div><div class="muted" style="display:flex;justify-content:space-between;gap:8px"><span data-o="act"></span><span data-o="left" class="right"></span></div></div>`).join('')}
-  <div id="smartSum" style="margin:10px 0"></div>${applyTo()}${wide('Save income and budgets','saveSmart')}${wide('Use recommended amounts','resetSmart','','soft')}<p class="muted" style="margin:10px 0 0">The percentages are general starting points, not financial advice. Transportation is counted after K-Pass reimbursements.</p></div>`)+
-  txForm()+`<div class="panel"><b>Transactions · ${months[month]} ${year}</b>${entries(monthEntries(),x=>x.html)}</div>`;
+  <div id="smartSum" style="margin:10px 0"></div>${applyTo()}${wide('Save income and budgets','saveSmart')}${wide('Use recommended amounts','resetSmart','','soft')}<p class="muted" style="margin:10px 0 0">The percentages are general starting points, not financial advice. Transportation is counted after K-Pass reimbursements.</p></div>`);
 }
 function txForm(old){
   return `<div class="panel" id="txForm"><b>${isEditing()?'Edit transaction':old?'Add historical record':'Record a transaction'}</b><div style="height:10px"></div>${select('Transaction type','txType',old?[...TYPES,'K-Pass reimbursement']:TYPES,txType)}${old?field('Transaction date','txDate','','date','min="1990-01-01" max="2099-12-31"'):`<div class="twocol" style="margin:0">${dateField('Transaction date','txDate')}${select('Month','txMonth',months.map((m,i)=>[i,m]),month)}</div>`}
@@ -684,7 +674,7 @@ const curLabel=()=>document.querySelectorAll('.rc').forEach(x=>x.textContent=$('
 function txInfo(){
   if(!$('txInfo'))return;
   const ym=formYm(),y=Number(ym.slice(0,4)),m=Number(ym.slice(5))-1,P=planOf(m,y),inc=incomeOf(P),n=num($('txAmount').value)+(txType==='Family remittance'?num($('rFee').value):0);let h=isDate($('txDate').value)?`<div class="muted">${dateText($('txDate').value)}</div>`:'';
-  if(n&&!['Own account transfer','Income','K-Pass reimbursement'].includes(txType))h+=`<div style="background:#edf5f1;border-radius:10px;padding:10px;margin-bottom:6px"><b style="font-size:18px">${money(n)}</b><div class="muted">${inc?pc(n,inc)+' of monthly income':'No income recorded for '+ymName(ym)}</div></div>`;
+  if(n&&!['Own account transfer','Income','K-Pass reimbursement'].includes(txType))h+=`<div style="background:var(--soft);border-radius:10px;padding:10px;margin-bottom:6px"><b style="font-size:18px">${money(n)}</b><div class="muted">${inc?pc(n,inc)+' of monthly income':'No income recorded for '+ymName(ym)}</div></div>`;
   if(txType==='Expense'&&planTotal(P)){
     const c=$('txCat').value,was=editing&&editing.kind==='tx'&&isEditing(),mine=was&&was.category===c&&was.date.startsWith(ym)?was.amount:0,left=P.amt[c]-costIn(m,c,y)+mine;
     if(n>left)h+=alertBox('over',`<b>⚠ This is ${money(n-Math.max(0,left))} more than your remaining ${esc(c)} budget.</b><br>Remaining: ${money(left)}`);
@@ -720,36 +710,31 @@ function smart(active){
 }
 function transportPage(){
   const c=calc(month),tr=data.tx.filter(t=>t.category===TR),mine=inMonth(tr,month),a=c.p.amt[TR],net=c.transport-c.reimb;
-  if(!day.startsWith(YM(month)))day=dateIn(month);
-  const d=new Date(day+'T00:00:00Z'),iso=n=>{const x=new Date(d);x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)},back=(d.getUTCDay()+6)%7,from=iso(-back),to=iso(6-back);
-  const daily=tr.filter(t=>t.date===day),weekly=tr.filter(t=>t.date>=from&&t.date<=to),trips=x=>sum(x,t=>t.trips),n=x=>trips(x)+' trip'+(trips(x)===1?'':'s');
   const k=inMonth(data.kpass,month),bySub={};mine.forEach(t=>bySub[t.item]=(bySub[t.item]||0)+t.amount);
-  return head('Transportation','KakaoBank K-Pass card')+`<div class="panel">${field('Show day and week of','day',day,'date','min="1990-01-01" max="2099-12-31"')}<div class="twocol" style="margin:0">${card('Daily spending',money(sum(daily,amountOf)),n(daily))}${card('Weekly spending',money(sum(weekly,amountOf)),from.slice(5)+' to '+to.slice(5)+' · '+n(weekly))}${card('Monthly spending',money(c.transport),n(mine))}${card('Paid with K-Pass',money(sum(mine.filter(t=>t.method===KPASS),amountOf)),'This month')}</div></div>
-  <div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${months[month]} ${past()?'costs':'budget'}</b>${a?tag(status(net,a)):''}</div>${a?bar(net,a,tone[status(net,a).k]):''}${row('Actual payments',money(c.transport))}${row('− K-Pass reimbursement received',money(c.reimb))}${row('<b>Net transportation cost</b>',money(net))}${a?row('Monthly budget',money(a))+row('<b>Remaining budget</b>',money(a-net)):''}${btn('＋ Record a trip','record',TR,'','width:100%;margin-top:10px')}</div>
+  return head('Transportation','KakaoBank K-Pass card')+`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${months[month]} ${past()?'costs':'budget'}</b>${a?tag(status(net,a)):''}</div>${a?bar(net,a,tone[status(net,a).k]):''}${row('Actual payments',money(c.transport))}${row('− K-Pass reimbursement received',money(c.reimb))}${row('<b>Net transportation cost</b>',money(net))}${a?row('Monthly budget',money(a))+row('<b>Remaining budget</b>',money(a-net)):''}${btn('＋ Record a trip','record',TR,'','width:100%;margin-top:10px')}</div>
   <div class="panel"><b>By type</b>${Object.entries(bySub).sort((x,y)=>y[1]-x[1]).map(([s,v])=>row(esc(s),money(v))).join('')||'<p class="muted">No transportation recorded this month.</p>'}</div>
   <div class="panel"><b>K-Pass reimbursement</b><p class="muted">Enter only what K-Pass confirms. Not every trip qualifies, so the app never estimates this.</p>${field('Eligible transportation amount (₩)','kEligible')}${field('K-Pass reimbursement received (₩)','kAmount')}${dateField('Reimbursement date','kDate')}${field('Notes (optional)','kNote','','text')}${wide(isEditing('kpass')?'Save changes':'Save reimbursement','addKpass')}${isEditing('kpass')?wide('Cancel','cancelEdit','','soft'):''}<div style="height:8px"></div>${entries(k,x=>entry('Reimbursement',[x.date,x.eligible&&'Eligible '+money(x.eligible),x.note],money(x.amount),'','kpass',x.id))}<p class="muted">A reimbursement counts in the month you receive it.</p></div>`;
 }
 function nepalPage(){
   const c=calc(month),plan=c.p.amt.remit,t=a=>({n:a.length,krw:sum(a,r=>r.krw),fee:sum(a,r=>r.fee),npr:sum(a,r=>r.npr)}),home=data.remit.filter(isNepal),m=t(inMonth(home,month)),y=t(home.filter(x=>inYear(x.date))),r=(n,a,b)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td></tr>`;
   return head('Nepal remittance','Send money home consistently.')+`<div class="panel"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${money(c.remitted)} <span class="muted">/ ${money(plan)}</span></b>${tag(saveStatus(c.remitted,plan))}</div>${bar(c.remitted,plan,BLUE)}<table><thead><tr><th>Totals</th><th>${months[month]}</th><th>${year}</th></tr></thead><tbody>${r('Sent',money(m.krw),money(y.krw))}${r('Transfer fees',money(m.fee),money(y.fee))}${r('Total cost',money(m.krw+m.fee),money(y.krw+y.fee))}${r('Family received',npr(m.npr),npr(y.npr))}${r('Transfers',m.n,y.n)}</tbody></table><p style="font-size:12px"><b>Sent in ${months.filter((_,i)=>inMonth(home,i).length).length} of 12 months</b></p>${c.others?row('Sent to other people in '+months[month],money(c.others)):''}${btn('＋ Record a remittance','record','Family remittance','','width:100%')}<p class="muted" style="margin-bottom:0">Remittances and their fees count once, here, and never as expenses.</p></div>
-  <div class="panel"><b>Sent by month</b>${columns(months.map((_,i)=>calc(i).remitted),months.map((_,i)=>planOf(i).amt.remit),BLUE,'sent')}</div>
-  <div class="panel"><b>All remittances in ${year}</b>${entries(data.remit.filter(x=>inYear(x.date)),x=>entry(x.person,[x.date,x.service,x.rate&&'₩1 = '+(x.rcur||'NPR')+' '+Number(x.rate.toFixed(5)),x.desc,x.note],money(x.krw),[x.rcur?curText(x.rcur,x.got):x.npr&&npr(x.npr),x.fee&&'fee '+money(x.fee)].filter(Boolean).join(' · '),'remit',x.id))}</div>`;
+  <div class="panel"><b>Sent by month</b>${columns(months.map((_,i)=>calc(i).remitted),months.map((_,i)=>planOf(i).amt.remit),BLUE,'sent')}</div>`;
 }
 function savingsPage(){
-  const c=calc(month),all=months.map((_,i)=>calc(i)),year=sum(all,x=>x.saved),target=sum(all,x=>x.target),em=emergencyGoal(),upto=all.slice(0,month+1);
-  return head('Savings goals','Build your reserves one month at a time.')+`<div class="panel"><div class="muted">ACCUMULATED SAVINGS</div><div class="big" style="color:#16835b">${money(totalSaved())}</div>${data.savings.some(s=>!counted(s))?`<p class="muted">${money(sum(data.savings.filter(s=>!counted(s)),signed))} of historical savings from before 2027 is not in this total. If you still have that money, include it in “Saved before” below.</p>`:''}<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:10px"><b>${months[month]} target</b><span>${money(c.saved)} of ${money(c.target)}</span></div>${bar(c.saved,c.target,GREEN)}<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>Annual savings ${year}</b><span>${money(year)} of ${money(target)}</span></div>${bar(year,target,GREEN)}${row('Savings percentage, '+months[month],c.saveRate.toFixed(2)+'%')}${row('Savings percentage, January to '+months[month],pc(sum(upto,x=>x.saved),sum(upto,x=>x.income)))}${row('Emergency fund',money(goalSaved(em))+` <span class="muted">/ ${money(em.target)}</span>`)}${row('Emergency reserve this month',money(c.reserve)+` <span class="muted">/ ${money(c.p.amt.reserve)}</span>`)}<div class="twocol" style="margin:10px 0 0">${btn('＋ Add savings','record','Savings')}${btn('Take money out','record','Savings withdrawal','soft')}</div></div>
+  const c=calc(month),all=months.map((_,i)=>calc(i)),saved=sum(all,x=>x.saved),target=sum(all,x=>x.target),em=emergencyGoal(),upto=all.slice(0,month+1);
+  return head('Savings overview','Build your reserves one month at a time.')+`<div class="panel"><div class="muted">ACCUMULATED SAVINGS</div><div class="big" style="color:var(--green)">${money(totalSaved())}</div>${data.savings.some(s=>!counted(s))?`<p class="muted">${money(sum(data.savings.filter(s=>!counted(s)),signed))} of historical savings from before 2027 is not in this total. If you still have that money, include it in “Saved before” below.</p>`:''}<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-top:10px"><b>${months[month]} target</b><span>${money(c.saved)} of ${money(c.target)}</span></div>${bar(c.saved,c.target,GREEN)}<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><b>Annual savings ${year}</b><span>${money(saved)} of ${money(target)}</span></div>${bar(saved,target,GREEN)}${row('Savings percentage, '+months[month],c.saveRate.toFixed(2)+'%')}${row('Savings percentage, January to '+months[month],pc(sum(upto,x=>x.saved),sum(upto,x=>x.income)))}${row('Emergency fund',money(goalSaved(em))+` <span class="muted">/ ${money(em.target)}</span>`)}${row('Emergency reserve this month',money(c.reserve)+` <span class="muted">/ ${money(c.p.amt.reserve)}</span>`)}<div class="twocol" style="margin:10px 0 0">${btn('＋ Add savings','record','Savings')}${btn('Take money out','record','Savings withdrawal','soft')}</div></div>
   <div class="panel"><b>Savings by month</b>${columns(all.map(x=>x.saved),all.map(x=>x.target),GREEN,'saved')}</div>
-  ${data.goals.map(g=>{const s=goalSaved(g);return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${esc(g.name)}</b><span class="pill">${Math.max(0,Math.min(100,share(s,g.target))).toFixed(0)}%</span></div><div style="font-size:21px;font-weight:800;margin:8px 0">${money(s)} <span class="muted">/ ${money(g.target)}</span></div>${bar(s,g.target,'#239b72')}<div class="twocol" style="margin:12px 0 0">${field('Target (₩)','goalT'+g.id,g.target)}${field('Saved before (₩)','goalS'+g.id,g.start)}</div><div style="display:flex;justify-content:space-between;align-items:center">${btn('Update goal','updateGoal',g.id,'soft')}${g.emergency?'':del('goals',g.id)}</div></div>`}).join('')}
-  <div class="panel"><b>General savings</b><div style="font-size:21px;font-weight:800;margin:8px 0">${money(generalSaved())}</div>${field('Saved before (₩)','opening',data.opening)}${btn('Update','updateOpening','','soft')}</div>
-  <div class="panel"><b>Add a savings goal</b><input id="newGoal" class="field" placeholder="e.g. Laptop replacement" aria-label="Goal name"><input id="newTarget" class="field" type="number" placeholder="Target amount in KRW" aria-label="Target amount in KRW">${wide('Add goal','addGoal')}</div>`;
+  ${generalPanel()}<div class="twocol">${go('Savings goals','Savings/Goals','soft')}${go('Emergency fund','Savings/Emergency','soft')}</div>`;
 }
+const goalPanel=g=>{const s=goalSaved(g);return `<div class="panel"><div style="display:flex;justify-content:space-between"><b>${esc(g.name)}</b><span class="pill">${Math.max(0,Math.min(100,share(s,g.target))).toFixed(0)}%</span></div><div style="font-size:21px;font-weight:800;margin:8px 0">${money(s)} <span class="muted">/ ${money(g.target)}</span></div>${bar(s,g.target,'var(--green2)')}<div class="twocol" style="margin:12px 0 0">${field('Target (₩)','goalT'+g.id,g.target)}${field('Saved before (₩)','goalS'+g.id,g.start)}</div><div style="display:flex;justify-content:space-between;align-items:center">${btn('Update goal','updateGoal',g.id,'soft')}${g.emergency?'':del('goals',g.id)}</div></div>`};
+const generalPanel=()=>`<div class="panel"><b>General savings</b><div style="font-size:21px;font-weight:800;margin:8px 0">${money(generalSaved())}</div>${field('Saved before (₩)','opening',data.opening)}${btn('Update','updateOpening','','soft')}</div>`;
+const newGoalPanel=()=>`<div class="panel"><b>Add a savings goal</b><input id="newGoal" class="field" placeholder="e.g. Laptop replacement" aria-label="Goal name"><input id="newTarget" class="field" type="number" placeholder="Target amount in KRW" aria-label="Target amount in KRW">${wide('Add goal','addGoal')}</div>`;
 function salaryIn(bank){
   const all=data.pay.filter(p=>p.bank===bank&&inYear(p.date)),now=all.filter(p=>monthOf(p)===month);
   return all.length?row('Salary received in '+months[month],money(sum(now,amountOf)))+row('Salary received in '+year,money(sum(all,amountOf)))+'<div style="height:10px"></div>':'';
 }
 function accountsPage(){
-  return head('Bank & wallet manager','Enter your verified personal limits, not estimated limits.')+`${banks.slice(0,4).map((b,i)=>{const l=data.limits[b]||{};return `<div class="panel"><b>${b}</b> <span class="pill">${['Scholarship hub','Salary account','Savings vault + K-Pass card','Daily wallet'][i]}</span><p class="muted">${['Receive GKS; rent, utilities, insurance and larger planned transfers.','Receive job salary; direct architecture and work purchases.','Emergency savings, reserves and K-Pass transportation. Verify account restrictions.','Small merchant and online payments. Check linked funding source.'][i]}</p>${salaryIn(b)}${field('One-time transfer limit (₩)','lim'+i,l.once)}${field('Daily transfer limit (₩)','lday'+i,l.daily)}${field('Verified date','ldate'+i,l.date,'date')}</div>`}).join('')}${btn('Save bank limits','saveLimits','','','width:100%;margin-bottom:12px')}
-  <div class="panel"><b>Transfers between my own accounts</b><p class="muted">Never counted as expenses.</p>${btn('＋ Record a transfer','record','Own account transfer','soft')}${entries(inMonth(data.transfers,month),t=>entry(t.from+' → '+t.to,[t.date,t.desc,t.note],money(t.amount),'','transfers',t.id))}</div>
+  return `<div class="title">Accounts</div><p class="muted">Balances come only from what you enter and record. This app is not connected to your banks.</p>`+balancePanel()+`<div class="title" style="font-size:17px;margin:20px 0 4px">Roles and transfer limits</div><p class="muted">Enter your verified personal limits, not estimated limits.</p>${banks.slice(0,4).map((b,i)=>{const l=data.limits[b]||{};return `<div class="panel"><b>${b}</b> <span class="pill">${['Scholarship hub','Salary account','Savings vault + K-Pass card','Daily wallet'][i]}</span><p class="muted">${['Receive GKS; rent, utilities, insurance and larger planned transfers.','Receive job salary; direct architecture and work purchases.','Emergency savings, reserves and K-Pass transportation. Verify account restrictions.','Small merchant and online payments. Check linked funding source.'][i]}</p>${salaryIn(b)}${field('One-time transfer limit (₩)','lim'+i,l.once)}${field('Daily transfer limit (₩)','lday'+i,l.daily)}${field('Verified date','ldate'+i,l.date,'date')}</div>`}).join('')}${btn('Save bank limits','saveLimits','','','width:100%;margin-bottom:12px')}
   <div class="panel"><b>Recommended money flow</b><p class="muted" style="line-height:2">GKS → iM Bank<br>Job salary → Shinhan<br>Emergency reserves → KakaoBank<br>Transportation → KakaoBank K-Pass card<br>Small daily payments → KakaoPay</p><p class="muted">KakaoPay may draw from a linked card, bank account or wallet balance. Record the actual funding source to avoid double counting.</p></div>`;
 }
 function reportsPage(){
@@ -757,7 +742,7 @@ function reportsPage(){
   return `<div class="head"><div><div class="title">Financial reports</div><div class="muted">${year} from your recorded transactions.</div></div><div class="when">${yearPick()}</div></div><div class="panel"><b>Monthly spending</b>${columns(r.map(x=>x.spent),r.map(x=>x.budget),AMBER,'spent')}</div>
   <div class="panel"><b>January to December</b><div class="scroll"><table><thead><tr><th>Month</th><th>Income</th><th>Saved</th><th>Nepal</th><th>Spent</th><th>K-Pass back</th><th>Remaining</th></tr></thead><tbody>${r.map((x,i)=>`<tr><td>${months[i].slice(0,3)}</td>${['income','saved','remitted','spent','reimb','left'].map(k=>`<td>${money(x[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
   ${data.jobs.length?`<div class="panel"><b>Part-time job</b>${row('Salary received in '+year,money(sum(data.pay.filter(p=>inYear(p.date)),amountOf)))}${row('Paid hours recorded',H(sum(data.jobs,j=>sum(jobMonths(j).filter(x=>x>=String(year)),x=>payOf(j.id,x).actualPaid))))}${btn('Job analytics','jobTab','Analytics','soft')}</div>`:''}
-  <div class="panel"><b>Year totals</b>${row(past()?'Recorded income':'Expected income for 12 months',money(s('income')))}${row('Recorded expenses',money(s('spent')))}${row('K-Pass reimbursements',money(s('reimb')))}${row('Savings recorded',money(s('saved')))}${row('Family remittances, fees included',money(s('remitted')))}${row('Records',sum(['tx','savings','remit','kpass','transfers','inc'],k=>data[k].filter(x=>inYear(x.date)).length))}<p class="muted">For every year together, and for charts and PDF reports, open Analytics.</p>${go('Open Analytics','Analytics','soft')}</div>${wide('Export transactions (CSV)','csv')}${wide('Download full data backup (JSON)','backup','','soft')}${restoreBox()}`;
+  <div class="panel"><b>Year totals</b>${row(past()?'Recorded income':'Expected income for 12 months',money(s('income')))}${row('Recorded expenses',money(s('spent')))}${row('K-Pass reimbursements',money(s('reimb')))}${row('Savings recorded',money(s('saved')))}${row('Family remittances, fees included',money(s('remitted')))}${row('Records',sum(['tx','savings','remit','kpass','transfers','inc'],k=>data[k].filter(x=>inYear(x.date)).length))}<p class="muted">For every year together, and for charts and PDF reports, open Analytics.</p>${go('Open Analytics','Analytics','soft')}</div>`;
 }
 /* ---------- history and analytics ----------
  stats.js does every calculation, from stored records only. Typed plans and expected salaries are shown beside the
@@ -765,9 +750,9 @@ function reportsPage(){
 const Stats=window.GKSStats,allRows=()=>flat||(flat=Stats.rows(data));
 let histOpen=false,HF={q:'',type:'',year:'',sort:'new',n:40},lastHist=null;
 let aTab='Overview',F={period:'all',year:'',month:'',from:'',to:'',type:'',cat:'',sub:'',bank:'',person:'',cur:''},A={},drill=null;
-const C={income:'#257de0',expenses:'#f47230',saved:'#00b894',remit:'#f2a600',out:'#f47230',in:'#257de0'};
+const C={income:'var(--c1)',expenses:'var(--c2)',saved:'var(--c3)',remit:'var(--c4)',out:'var(--c2)',in:'var(--c1)'};
 // A colour belongs to a category for good, so filters never repaint it. Smaller categories share grey.
-const CATCOL={'Housing & utilities':'#257de0','Food & groceries':'#f47230','Transportation':'#00b894','Architecture & education':'#f2a600','Personal & lifestyle':'#ee7fac','Health & fitness':'#008a17','Communication & digital':'#6a4ce2','Personal care & household':'#ec4647'};
+const CATCOL={'Housing & utilities':'var(--c1)','Food & groceries':'var(--c2)','Transportation':'var(--c3)','Architecture & education':'var(--c4)','Personal & lifestyle':'var(--c5)','Health & fitness':'var(--c6)','Communication & digital':'var(--c7)','Personal care & household':'var(--c8)'};
 const dayText=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),short=ym=>months[Number(ym.slice(5,7))-1].slice(0,3),shortY=ym=>short(ym)+' '+ym.slice(2,4),fullYm=ym=>months[Number(ym.slice(5,7))-1]+' '+ym.slice(0,4);
 const pick2=(label,f,opts,val)=>`<label class="label">${label}<select class="field" data-f="${f}">${opts.map(o=>{const [v,t]=Array.isArray(o)?o:[o,o];return `<option value="${esc(v)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`}).join('')}</select></label>`;
 const uniq=a=>[...new Set(a.filter(Boolean))].sort();
@@ -808,12 +793,12 @@ const legend=s=>s.length>1?`<div class="legend">${s.map(x=>`<span><i class="key"
 function bars(groups,series,all){
   if(!groups.some(g=>g.v.some(x=>x)))return '<p class="muted">No records for this chart.</p>';
   const max=Math.max(1,...groups.flatMap(g=>g.v.map(Math.abs)));
-  return `<div class="muted" style="margin-top:8px">Highest ${money(max)}</div>${legend(series)}<div class="scroll"><div class="vb" style="min-width:${groups.length*(series.length*10+14)}px">${groups.map(g=>{const tip=g.t+series.map((s,i)=>'\n'+(series.length>1?s.n+': ':'')+money(g.v[i])).join('');return `<button ${into(g.t,g.f,all)} data-tip="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g,', '))}"><span class="plot">${g.v.map((v,i)=>`<i style="height:${Math.abs(v)/max*100}%;background:${v<0?'#b3322f':series[i].c}"></i>`).join('')}</span>${g.l}</button>`}).join('')}</div></div>`;
+  return `<div class="muted" style="margin-top:8px">Highest ${money(max)}</div>${legend(series)}<div class="scroll"><div class="vb" style="min-width:${groups.length*(series.length*10+14)}px">${groups.map(g=>{const tip=g.t+series.map((s,i)=>'\n'+(series.length>1?s.n+': ':'')+money(g.v[i])).join('');return `<button ${into(g.t,g.f,all)} data-tip="${esc(tip)}" aria-label="${esc(tip.replace(/\n/g,', '))}"><span class="plot">${g.v.map((v,i)=>`<i style="height:${Math.abs(v)/max*100}%;background:${v<0?'var(--red)':series[i].c}"></i>`).join('')}</span>${g.l}</button>`}).join('')}</div></div>`;
 }
 function line(points,color,fmt=money,all){
   if(points.length<2)return `<p class="muted">${points.length?points[0].t+': '+fmt(points[0].v)+'. A line needs at least two points.':'No records for this chart.'}</p>`;
   const lo=Math.min(0,...points.map(p=>p.v)),flat0=fmt!==money,min=flat0?Math.min(...points.map(p=>p.v))*.98:lo,max=Math.max(...points.map(p=>p.v))||1,span=(max-min)||1,n=points.length,X=i=>i/(n-1)*600,Y=v=>172-(v-min)/span*164;
-  return `<div class="muted" style="margin-top:8px">Highest ${fmt(max)}</div><svg class="ln" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="${esc(points[0].t+' to '+points[n-1].t)}"><path d="M0 172H600" stroke="#dce3eb" vector-effect="non-scaling-stroke"/><path d="${points.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>${points.map((p,i)=>`<rect x="${(X(i)-300/(n-1)).toFixed(1)}" y="0" width="${(600/(n-1)).toFixed(1)}" height="180" ${p.f?into(p.t,p.f,all):''} data-tip="${esc(p.t+'\n'+fmt(p.v))}"/>`).join('')}</svg><div class="muted" style="display:flex;justify-content:space-between"><span>${points[0].l||points[0].t}</span><span>${points[n-1].l||points[n-1].t}</span></div>`;
+  return `<div class="muted" style="margin-top:8px">Highest ${fmt(max)}</div><svg class="ln" viewBox="0 0 600 180" preserveAspectRatio="none" role="img" aria-label="${esc(points[0].t+' to '+points[n-1].t)}"><path d="M0 172H600" stroke="var(--line)" vector-effect="non-scaling-stroke"/><path d="${points.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.v).toFixed(1)).join('')}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>${points.map((p,i)=>`<rect x="${(X(i)-300/(n-1)).toFixed(1)}" y="0" width="${(600/(n-1)).toFixed(1)}" height="180" ${p.f?into(p.t,p.f,all):''} data-tip="${esc(p.t+'\n'+fmt(p.v))}"/>`).join('')}</svg><div class="muted" style="display:flex;justify-content:space-between"><span>${points[0].l||points[0].t}</span><span>${points[n-1].l||points[n-1].t}</span></div>`;
 }
 function donut(b){
   const parts=b.filter(x=>CATCOL[x.name]).map(x=>({n:x.name,v:x.won,c:CATCOL[x.name],f:{type:'Expense',cat:x.name}})),rest=b.filter(x=>!CATCOL[x.name]);
@@ -960,7 +945,7 @@ function reportData(){
 }
 const goDetail=id=>{drill=null;render();const e=$(id);if(e)e.scrollIntoView({block:'start',behavior:'smooth'})};
 const historyActions={
-  histAdd(){editing=null;histOpen=true;page='History';render();$('txForm').scrollIntoView()},
+  histAdd(){editing=null;histOpen=true;page='History';sub='';render();$('txForm').scrollIntoView()},
   histSalary(){txType='Income';historyActions.histAdd();$('iKind').value=INCOME[1]},
   histMore(){HF.n+=100;$('histList').innerHTML=histRows()},
   aTab(v){aTab=v;drill=null;render()},
@@ -1017,7 +1002,7 @@ async function restore(all){
   if(window.GKSCloud)await GKSCloud.safetyBackup();
   if(all){Object.keys(FOLDER).forEach(k=>{const ids=new Set(d[k].map(e=>e.id));forget(k,data[k].filter(e=>!ids.has(e.id)).map(e=>e.id))});data=d}
   else{Object.keys(FOLDER).forEach(k=>{const ids=new Set(data[k].map(e=>e.id)),names=new Set(data.goals.map(g=>g.name.toLowerCase()));data[k].push(...d[k].filter(e=>!ids.has(e.id)&&!(k==='goals'&&names.has(e.name.toLowerCase()))).map(e=>k==='goals'?{...e,emergency:false}:e))});data=normalise(data)}
-  offer=null;save();page='Dashboard';render(true);toast('Backup restored.');
+  offer=null;save();page='Dashboard';sub='';render(true);toast('Backup restored.');
 }
 const settingsActions={
   signIn:()=>GKSCloud.signIn(),
@@ -1034,16 +1019,153 @@ const settingsActions={
   resetSetup(){if(confirm('Remove the cloud project from this device? Your records stay here.'))GKSCloud.resetSetup()},
   async copyCode(){const c=$('code');c.select();try{await navigator.clipboard.writeText(c.value)}catch(e){document.execCommand('copy')}toast('Code copied.')}
 };
-const PAGES={Dashboard:dashboard,Assistant:()=>GKSAssistant.html(),Income:incomePage,Job:jobPage,Expenses:expensesPage,Transactions:txPage,History:historyPage,Analytics:analyticsPage,Transport:transportPage,Nepal:nepalPage,Savings:savingsPage,Accounts:accountsPage,Reports:reportsPage,Settings:settingsPage};
+/* ---------- balances ----------
+ A balance is what the user typed for an account on a day, plus the confirmed records after that day. Savings records do not
+ move money between accounts, so they never change a balance; a transfer record does. */
+function balances(){
+  const now=todayIso(),l=banks.map(b=>{const x=data.limits[b]||{};if(!isDate(x.balOn))return {b,set:false};
+    const after=e=>e.date>x.balOn&&e.date<=now,on=e=>e.bank===b&&after(e);
+    return {b,set:true,on:x.balOn,start:num(x.bal),now:num(x.bal)+sum(data.inc.filter(on),amountOf)+sum(data.pay.filter(on),amountOf)-sum(data.tx.filter(on),amountOf)-sum(data.remit.filter(on),sent)+sum(data.transfers.filter(t=>t.to===b&&after(t)),amountOf)-sum(data.transfers.filter(t=>t.from===b&&after(t)),amountOf)}}),known=l.filter(x=>x.set),first=known.map(x=>x.on).sort()[0];
+  // Records that belong to no account with a balance would make the total wrong, so they are shown instead of guessed.
+  const loose=first?[...data.inc,...data.pay,...data.tx,...data.remit,...data.kpass].filter(e=>e.date>first&&e.date<=now&&!known.some(x=>x.b===e.bank)).length:0;
+  return {list:l,known,total:sum(known,x=>x.now),loose};
+}
+function balancePanel(){
+  const B=balances();
+  return `<div class="panel"><b>Balances</b>${B.known.length?`<div class="big" style="margin:8px 0 0;font-size:28px">${money(B.total)}</div><p class="muted" style="margin:2px 0 8px">Your typed balances plus every record since.${B.loose?` ${B.loose} later record${B.loose>1?'s name':' names'} no account with a balance, or ${B.loose>1?'are':'is'} K-Pass money back, and ${B.loose>1?'are':'is'} not included.`:''}</p>`:'<p class="muted">Type what each account holds today. The app then keeps it up to date from your records.</p>'}
+  ${B.list.map((x,i)=>`<div class="acc"><span>${esc(x.b)}<div class="muted">${x.set?money(x.start)+' typed for '+x.on:'No balance entered'}</div></span><b>${x.set?money(x.now):'–'}</b></div>`).join('')}
+  <details class="more" id="balForm" ${B.known.length?'':'open'}><summary>Enter or correct a balance</summary><div style="height:8px"></div>${select('Account','balBank',banks)}<div class="twocol" style="margin:0">${field('Balance (₩)','balWon')}${field('At the end of','balOn',todayIso(),'date',`max="${todayIso()}"`)}</div>${wide('Save balance','saveBal')}<p class="muted">Copy it from your bank app. Records dated up to that day are already inside it.</p></details></div>`;
+}
+const ownTransfersPage=()=>head('Transfers','Between your own accounts. Never income or an expense.')+`<div class="panel">${btn('Record a transfer','record','Own account transfer')}<div style="height:6px"></div>${entries(inMonth(data.transfers,month),t=>entry(t.from+' → '+t.to,[t.date,t.desc,t.note],money(t.amount),'','transfers',t.id))}</div><div class="panel"><b>All transfers in ${year}</b>${row('Moved',money(sum(data.transfers.filter(t=>inYear(t.date)),amountOf)))}${row('Transfers',data.transfers.filter(t=>inYear(t.date)).length)}</div>`;
+
+/* ---------- dashboard ---------- */
+const DASH=[['insight','Insight'],['next','Next steps'],['accounts','Accounts'],['savings','Savings progress'],['chart','Spending chart'],['recent','Recent transactions'],['figures','All figures']];
+// One plain sentence from the records. The assistant can explain it further when asked.
+function insight(){
+  const c=calc(month),name=months[month];if(!inMonth(data.tx,month).length&&!c.saved&&!c.remitted)return {t:`Nothing is recorded for ${name} ${year} yet. Add your first expense and this space will tell you what stands out.`,q:'How do I start tracking my expenses?'};
+  const top=CATS.map(n=>[n,costIn(month,n),c.p.amt[n]]).sort((x,y)=>y[1]-x[1])[0],over=CATS.map(n=>[n,costIn(month,n)-c.p.amt[n]]).filter(x=>c.p.amt[x[0]]&&x[1]>0).sort((x,y)=>y[1]-x[1])[0],days=isNow(month)?today.getDate():0,all=new Date(year,month+1,0).getDate();
+  if(over)return {t:`${over[0]} is ${money(over[1])} over its budget in ${name}. It is the first place to slow down.`,q:`Why is ${over[0]} over budget in ${name} ${year}, and what can I do?`};
+  if(c.target&&c.saved>=c.target)return {t:`You reached your ${name} savings target of ${money(c.target)}.${c.safe>0?` ${money(c.safe)} is still safe to spend.`:''}`,q:`How are my savings going in ${name} ${year}?`};
+  if(days>4&&c.budget&&c.net/c.budget>days/all+.1)return {t:`${share(c.net,c.budget).toFixed(0)}% of the ${name} budget is used after ${days} of ${all} days. Spending is ahead of the calendar.`,q:`Am I spending too fast in ${name} ${year}?`};
+  return {t:top[1]>0?`${top[0]} is your biggest cost in ${name}: ${money(top[1])}, ${share(top[1],Math.max(1,c.net)).toFixed(0)}% of spending.`:`${money(c.saved)} saved and ${money(c.remitted)} sent home in ${name}.`,q:`What stands out in my money in ${name} ${year}?`};
+}
+function dashboard(){
+  const c=calc(month),B=balances(),off=k=>GKSUi.get('hide').includes(k),h=new Date().getHours(),name=GKSUi.get('name'),A=alerts(),plan=planTotal(c.p)>0,sec=(t,p,l='See all')=>`<div class="sec"><b>${t}</b><button class="lnk" data-page="${p}">${l}</button></div>`,all=months.map((_,i)=>calc(i)),tip=insight(),em=emergencyGoal();
+  const parts={
+    insight:()=>`<div class="panel tip-line">${GKSUi.icon('spark')}<div style="flex:1"><p>${esc(tip.t)}</p>${btn('Ask the assistant about this','askAi',tip.q,'soft small','margin-top:10px')}</div></div>`,
+    next:()=>A.length?`<div>${A.slice(0,3).join('')}${A.length>3?`<button class="lnk" data-page="Dashboard/Alerts">${A.length-3} more</button>`:''}</div><div style="height:6px"></div>`:'',
+    accounts:()=>`<div class="panel">${sec('Accounts','Accounts',B.known.length?'Manage':'Enter balances')}${B.list.slice(0,4).map(x=>`<div class="acc"><span>${esc(x.b)}</span><b>${x.set?money(x.now):'<span class="muted">Not entered</span>'}</b></div>`).join('')}</div>`,
+    savings:()=>`<div class="panel">${sec('Savings progress','Savings')}<div class="acc" style="border:0;padding-bottom:0"><span>${months[month]}</span><b>${money(c.saved)} <span class="muted">/ ${money(c.target)}</span></b></div>${bar(c.saved,c.target,GREEN)}<div class="acc" style="border:0;padding-bottom:0"><span>Emergency fund</span><b>${money(goalSaved(em))} <span class="muted">/ ${money(em.target)}</span></b></div>${bar(goalSaved(em),em.target,GREEN)}<p class="muted" style="margin:10px 0 0">All savings: ${money(totalSaved())}</p></div>`,
+    chart:()=>`<div class="panel">${sec('Spending by month','Reports')}${columns(all.map(x=>x.spent),all.map(x=>x.budget),AMBER,'spent')}</div>`,
+    recent:()=>{const l=monthEntries().sort((x,y)=>y.date.localeCompare(x.date)).slice(0,5);return `<div class="panel recent">${sec('Recent transactions','Transactions')}${l.map(x=>x.html).join('')||`<div class="empty">Nothing recorded in ${months[month]} yet.</div>`}</div>`},
+    figures:()=>`<details id="figures" class="more" ${GKSUi.get('figures')?'open':''}><summary>All figures for ${months[month]}</summary>${figures()}</details>`
+  },on=k=>off(k)?'':parts[k]();
+  return `<div class="hello-top"><div><h1>${h<5||h>=18?'Good evening':h<12?'Good morning':'Good afternoon'}${name?', '+esc(name):''}</h1><div class="muted">${dateText(todayIso())}</div></div><div class="when"><select class="field" id="dashMonth" aria-label="Month">${months.map((m,i)=>`<option value="${i}" ${i===month?'selected':''}>${m}</option>`).join('')}</select>${yearPick()}</div></div>
+  <div class="balance"><div class="balance-t"><span class="muted">${B.known.length?'Total available balance':past()?'Net for '+months[month]:'Left in '+months[month]+' after savings, Nepal and expenses'}</span><button type="button" class="ibtn" data-act="veil" aria-pressed="${GKSUi.get('veil')}" aria-label="Hide or show amounts">${GKSUi.icon('eye')}</button></div><div class="big">${money(B.known.length?B.total:c.left)}</div><div class="muted">${B.known.length?`From ${B.known.length} account${B.known.length>1?'s':''}: typed balances plus records since`:'<button class="lnk" data-page="Accounts">Enter your account balances</button> to see your total money here.'}</div>
+  <div class="quad"><div><span class="muted">Income</span><b id="heroIncome">${money(c.income)}</b></div><div><span class="muted">Expenses</span><b>${money(c.spent)}</b></div><div><span class="muted">Savings</span><b>${money(c.saved)}</b></div><div><span class="muted">${plan?'Budget left':'Budget'}</span><b ${c.budget-c.net<0?'style="color:var(--red)"':''}>${plan?money(c.budget-c.net):'None'}</b></div></div>
+  <p class="muted" style="margin:12px 0 0">GKS <span id="heroGks">${money(c.p.gks)}</span> · Job <span id="heroJob">${money(c.p.job)}</span>${c.remitted?' · Sent to Nepal '+money(c.remitted):''}</p></div>
+  <div class="twocol">${btn('Add expense','record','Expense')}${btn('Add income','record','Income','soft')}</div>
+  ${on('insight')}${on('next')}<div class="pair">${on('accounts')}${on('savings')}</div><div class="pair">${on('chart')}${on('recent')}</div>${on('figures')}
+  <details class="more"><summary>Choose what this page shows</summary>${DASH.map(([k,t])=>`<label class="sw"><span>${t}</span><input type="checkbox" data-dash="${k}" ${off(k)?'':'checked'}></label>`).join('')}</details>`;
+}
+const alertsPage=()=>{const l=alerts();return head('Notifications','For '+months[month]+' '+year)+(l.join('')||'<div class="panel empty">Nothing needs your attention.</div>')+go('Choose notifications','Settings/Alerts','soft')};
+
+/* ---------- parts of the pages ---------- */
+function spendPage(){
+  const c=calc(month),a=c.p.amt,plan=planTotal(c.p)>0,l=CATS.map(n=>[n,costIn(month,n)]).sort((x,y)=>y[1]-x[1]);
+  return head('Expenses',months[month]+' '+year)+`<div class="twocol cards">${card('Spent',money(c.spent),c.reimb?money(c.net)+' after K-Pass money back':'Everyday spending')}${card('Budget left',plan?money(c.budget-c.net):'None',plan?'of '+money(c.budget):'Set one in Budget planner')}</div><div class="twocol">${btn('Add expense','record','Expense')}${go('Budget planner','Transactions/Budget','soft')}</div>
+  <div class="panel"><b>By category</b>${l.map(([n,v])=>`<div style="margin-top:12px"><div class="sec" style="margin:0"><span style="font-size:13px">${esc(n)}</span><span style="font-size:13px" class="right"><b style="font-size:13px">${money(v)}</b>${plan?` <span class="muted">/ ${money(a[n])}</span>`:''}</span></div>${plan?bar(v,a[n],tone[status(v,a[n]).k]):bar(v,Math.max(1,l[0][1]),AMBER)}</div>`).join('')}</div>
+  <div class="panel"><b>Expenses in ${months[month]}</b>${entries(inMonth(data.tx,month),t=>entry(t.desc||t.item,[t.date,t.category,t.desc&&t.item,t.method,t.note],money(t.amount),'','tx',t.id))}</div>${go('Choose the expense items I use','Expenses/Library','soft')}`;
+}
+const goalsPage=()=>head('Savings goals','Give every won you save a purpose.')+data.goals.map(goalPanel).join('')+newGoalPanel();
+function emergencyPage(){
+  const g=emergencyGoal(),c=calc(month),l=data.savings.filter(s=>s.goal===g.id),cost=Math.max(0,...months.map((_,i)=>calc(i).net));
+  return head('Emergency fund','Money for surprises only.')+goalPanel(g)+`<div class="panel"><b>${months[month]}</b><div class="acc"><span>Put in this month</span><b>${money(c.reserve)} <span class="muted">/ ${money(c.p.amt.reserve)}</span></b></div>${cost?`<div class="acc"><span>Your most expensive month in ${year}<div class="muted">The fund covers ${(goalSaved(g)/cost).toFixed(1)} such months</div></span><b>${money(cost)}</b></div>`:''}<div class="twocol" style="margin:12px 0 0">${btn('Add savings','record','Savings')}${btn('Take money out','record','Savings withdrawal','soft')}</div></div><div class="panel"><b>History</b>${entries(l,s=>entry(s.type==='out'?'Taken out':'Put in',[s.date,s.desc,s.bank,s.note],money(signed(s)),'','savings',s.id))}</div>`;
+}
+const trips=x=>sum(x,t=>t.trips),tripText=x=>trips(x)+' trip'+(trips(x)===1?'':'s'),rides=()=>data.tx.filter(t=>t.category===TR);
+const shiftDay=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const rideRow=t=>entry(t.desc||t.item,[t.date,t.desc&&t.item,t.trips&&tripText([t]),t.method,t.note],money(t.amount),'','tx',t.id);
+const rideCosts=()=>head('Transport expenses',months[month]+' '+year)+`<div class="panel"><b>${money(calc(month).transport)}</b><div class="muted">${tripText(inMonth(rides(),month))}, actually paid</div>${btn('Record a trip','record',TR,'','width:100%;margin:12px 0 4px')}${entries(inMonth(rides(),month),rideRow)}</div>`;
+function travelPage(){
+  if(!day.startsWith(YM(month)))day=dateIn(month);const tr=rides(),from=Pay.monday(day),to=shiftDay(from,6),daily=tr.filter(t=>t.date===day),weekly=tr.filter(t=>t.date>=from&&t.date<=to),mine=inMonth(tr,month);
+  return head('Travel history','Trips by day and week.')+`<div class="panel">${field('Show day and week of','day',day,'date','min="1990-01-01" max="2099-12-31"')}<div class="twocol" style="margin:0">${card('Daily spending',money(sum(daily,amountOf)),tripText(daily))}${card('Weekly spending',money(sum(weekly,amountOf)),from.slice(5)+' to '+to.slice(5)+' · '+tripText(weekly))}${card('Monthly spending',money(sum(mine,amountOf)),tripText(mine))}${card('Paid with K-Pass',money(sum(mine.filter(t=>t.method===KPASS),amountOf)),'This month')}</div></div><div class="panel"><b>Trips in the week of ${from}</b>${entries(weekly,rideRow)}</div>`;
+}
+const yearTable=(heads,cells)=>`<div class="panel"><b>${year} by month</b><div>${table(['Month',...heads],months.map((m,i)=>[m.slice(0,3),...cells(i)]))}</div></div>`;
+const rideReport=()=>head('Transport reports',String(year))+`<div class="panel"><b>Paid each month</b>${columns(months.map((_,i)=>calc(i).transport),months.map((_,i)=>calc(i).p.amt[TR]),AMBER,'paid')}</div>`+yearTable(['Trips','Paid','K-Pass back','Net'],i=>{const c=calc(i);return [trips(inMonth(rides(),i)),money(c.transport),money(c.reimb),money(c.transport-c.reimb)]});
+const homeAll=()=>data.remit.slice().sort((a,b)=>b.date.localeCompare(a.date)),remitRow=x=>entry(x.person,[x.date,x.service,x.rate&&'₩1 = '+(x.rcur||'NPR')+' '+Number(x.rate.toFixed(5)),x.desc,x.note],money(x.krw),[x.rcur?curText(x.rcur,x.got):x.npr&&npr(x.npr),x.fee&&'fee '+money(x.fee)].filter(Boolean).join(' · '),'remit',x.id);
+const sendPage=()=>`<div class="title">Send money record</div><p class="muted">Record a transfer you made. This app never sends money itself.</p>`+txForm();
+const peoplePage=()=>{const R=Stats.recipients(allRows());return `<div class="title">Recipients</div><p class="muted">Everyone you have sent money to, all years.</p>`+(R.map(x=>`<div class="panel"><b>${esc(x.name)}</b>${row('Sent',money(x.sent))}${row('Fees',money(x.fees))}${row('Received',Object.entries(x.got).map(([c,v])=>curText(c,v)).join('<br>')||'–')}${row('Transfers',x.n)}${row('First and latest',x.first+'<br>'+x.last)}</div>`).join('')||`<div class="panel empty">No transfers recorded yet.<br>${go('Record one','Nepal/Send')}</div>`)};
+function ratesPage(){
+  const l=homeAll().filter(r=>r.krw&&(r.rate||r.npr||r.got)),of=r=>r.rate||(r.rcur?r.got:r.npr)/r.krw,n=l.filter(isNepal),best=n.slice().sort((a,b)=>of(b)-of(a))[0],now=lastRate('NPR');
+  return `<div class="title">Exchange rates</div><p class="muted">The rates of your own transfers. They are not today’s market rate.</p>`+(l.length?`<div class="twocol">${now?card('Latest NPR for ₩1',Number(now.per.toFixed(5)),now.date):''}${best?card('Best so far',Number(of(best).toFixed(5)),best.date+' · '+esc(best.service)):''}</div><div class="panel"><div>${table(['Date','For ₩1','Sent','Received','Service'],l.slice(0,60).map(r=>[r.date,(r.rcur||'NPR')+' '+Number(of(r).toFixed(5)),money(r.krw),r.rcur?curText(r.rcur,r.got):npr(r.npr),esc(r.service)]))}</div></div>`:'<div class="panel empty">No transfers recorded yet.</div>')+go('Convert an amount','Tools/Calculator','soft');
+}
+function feesPage(){
+  const by={};homeAll().forEach(r=>{const k=r.service||'Not recorded',x=by[k]=by[k]||{n:0,krw:0,fee:0};x.n++;x.krw+=r.krw;x.fee+=r.fee});const l=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);
+  return `<div class="title">Transfer fees</div><p class="muted">What each service cost you, all years.</p>`+(l.length?`<div class="panel"><div>${table(['Service','Transfers','Sent','Fees','Average fee','Fee share'],l.map(([k,x])=>[esc(k),x.n,money(x.krw),money(x.fee),money(x.fee/x.n),share(x.fee,x.krw).toFixed(2)+'%']))}</div><p class="muted" style="margin-bottom:0">A low fee can hide a poor exchange rate. Compare the money that arrived as well.</p></div>`:'<div class="panel empty">No transfers recorded yet.</div>');
+}
+const sentPage=()=>{const l=homeAll().filter(x=>inYear(x.date));return `<div class="head"><div><div class="title">Remittance history</div><div class="muted">${l.length} transfer${l.length===1?'':'s'} in ${year}</div></div><div class="when">${yearPick()}</div></div><div class="panel">${entries(l,remitRow)}</div>`};
+const sentReport=()=>head('Remittance reports',String(year))+`<div class="panel"><b>Sent by month</b>${columns(months.map((_,i)=>calc(i).remitted),months.map((_,i)=>planOf(i).amt.remit),BLUE,'sent')}</div>`+yearTable(['Transfers','Sent','Fees','NPR received'],i=>{const l=inMonth(data.remit.filter(isNepal),i);return [l.length,money(sum(l,r=>r.krw)),money(sum(l,r=>r.fee)),npr(sum(l,r=>r.npr))]});
+
+/* ---------- reports for a day, a week or a month ---------- */
+function spanReport(kind){
+  if(kind==='Month'){if(!day.startsWith(YM(month)))day=dateIn(month)}else if(!isDate(day))day=todayIso();
+  const from=kind==='Day'?day:kind==='Week'?Pay.monday(day):YM(month)+'-01',to=kind==='Day'?day:kind==='Week'?shiftDay(from,6):YM(month)+'-31',l=Stats.filter(allRows(),{from,to}),t=Stats.totals(l),b=Stats.breakdown(l),days=kind==='Week'?Array.from({length:7},(_,i)=>shiftDay(from,i)):[];
+  const top=kind==='Month'?head('Monthly report',months[month]+' '+year+', stored records only'):`<div class="head"><div><div class="title">${kind==='Day'?'Daily':'Weekly'} report</div><div class="muted">${kind==='Day'?dateText(day):from+' to '+to}</div></div><div class="when">${btn('‹','moveDay',kind==='Day'?-1:-7,'soft')}${btn('›','moveDay',kind==='Day'?1:7,'soft')}</div></div>${field('Date','day',day,'date','min="1990-01-01" max="2099-12-31"')}`;
+  return top+`<div class="twocol cards">${card('Income received',money(t.income))}${card('Expenses',money(t.expenses),t.reimb?'K-Pass back '+money(t.reimb):'')}${card('Saved',money(t.saved))}${card('Sent abroad',money(t.remit),t.fees?'incl. fees '+money(t.fees):'')}</div>
+  ${days.length?`<div class="panel"><b>Spending each day</b><div>${table(['Day','Spent'],days.map(d=>[dateText(d),money(Stats.totals(l.filter(r=>r.date===d)).expenses)]))}</div></div>`:''}
+  <div class="panel"><b>Expenses by category</b>${b.map(x=>`<div style="margin-top:12px"><div class="sec" style="margin:0"><span style="font-size:13px">${esc(x.name)}</span><b style="font-size:13px">${money(x.won)} <span class="muted">${x.share.toFixed(0)}%</span></b></div>${bar(x.won,b[0].won,AMBER)}</div>`).join('')||'<p class="muted">No expenses in this period.</p>'}</div>
+  <div class="panel"><b>Records</b>${l.slice().reverse().map(recLine).join('')||'<p class="muted">Nothing recorded in this period.</p>'}</div>`;
+}
+function incomeReport(){
+  const g=months.map((_,i)=>gotIn(YM(i))),k=x=>g.map(m=>total(m[x]));
+  return `<div class="head"><div><div class="title">Income analysis</div><div class="muted">Income that arrived in ${year}. Expected income is not included.</div></div><div class="when">${yearPick()}</div></div><div class="twocol cards">${card('Scholarship',money(total(k('gks'))))}${card('Salary',money(total(k('job'))))}${card('Other',money(total(k('other'))))}${card('All income',money(total(['gks','job','other'].map(x=>total(k(x))))))}</div>`+yearTable(['Scholarship','Salary','Other','Total'],i=>{const v=['gks','job','other'].map(x=>total(g[i][x]));return [...v,total(v)].map(money)})+arrivalsPanel();
+}
+const exportPage=()=>`<div class="title">Export reports</div><p class="muted">Files are made on this device.</p><div class="panel"><b>All transactions</b><p class="muted">Every record of every year, for Excel or Sheets.</p>${wide('Export transactions (CSV)','csv')}</div><div class="panel"><b>PDF and summaries</b><p class="muted">Choose a period in Full analytics, then download a PDF, the records or a summary.</p>${go('Open Full analytics','Analytics','soft')}</div><div class="panel"><b>Backup</b><p class="muted">A complete copy that can be restored.</p>${go('Backup and restore','Settings/Backup','soft')}</div>`;
+
+/* ---------- calculators ---------- */
+const toolsPage=()=>`<div class="title">Financial calculator</div><p class="muted">Nothing typed here is saved.</p>
+  <div class="panel"><b>Calculate</b><input class="field" id="cEx" inputmode="text" placeholder="e.g. 1,200,000 × 15%" aria-label="Calculation" autocomplete="off"><div class="stat" id="cExOut" style="margin-top:10px" aria-live="polite">–</div></div>
+  <div class="pair"><div class="panel"><b>Savings plan</b><div style="height:8px"></div>${field('I want to have (₩)','cGoal')}${field('I already have (₩)','cHave')}${field('I save each month (₩)','cEach')}<div id="cPlan" aria-live="polite"></div></div>
+  <div class="panel"><b>Send to Nepal</b><div style="height:8px"></div>${field('I pay (₩, fee included)','cPay')}${field('Fee (₩)','cFee')}${field('NPR for ₩1','cRate',(lastRate('NPR')||{per:''}).per?Number(lastRate('NPR').per.toFixed(5)):'')}<div id="cSend" aria-live="polite"></div></div></div>
+  <div class="panel"><b>Pay and tax</b><p class="muted">Wages, 주휴수당, overtime and deductions are worked out from your real schedule in the payroll calculator.</p>${go('Open payroll calculator','Job/Pay','soft')}</div>`;
+function calcAll(){
+  if(!$('cEx'))return;const t=$('cEx').value.trim(),v=t?GKSBrain.arithmetic(t.replace(/₩|원/g,'')):null;$('cExOut').textContent=v===null?t?'Check the calculation':'–':Number(v.toFixed(6)).toLocaleString('en-US');
+  const g=num($('cGoal').value),h=num($('cHave').value),e=num($('cEach').value),left=Math.max(0,g-h),n=e?Math.ceil(left/e):0;$('cPlan').innerHTML=!g?'':row('Still to save',money(left))+(!left?'<p class="muted">You already have it.</p>':e?row('Months needed',n)+row('Reached in',fullYm(Pay.shiftMonth(todayIso().slice(0,7),n))):[6,12,24].map(m=>row('In '+m+' months',money(Math.ceil(left/m))+' a month')).join(''));
+  const pay=num($('cPay').value),fee=num($('cFee').value),r=dec($('cRate').value);$('cSend').innerHTML=pay&&r?row('Changed',money(Math.max(0,pay-fee)))+row('Family receives about',npr(Math.max(0,pay-fee)*r)):'<p class="muted">The rate is from your last transfer. Type today’s rate for a better estimate.</p>';
+}
+
+/* ---------- settings ---------- */
+const setTop=(t,s)=>`<div class="title">${t}</div><p class="muted">${s}</p>`,sw=(t,attr,on,m='')=>`<label class="sw"><span>${t}${m?`<div class="muted">${m}</div>`:''}</span><input type="checkbox" ${attr} ${on?'checked':''}></label>`;
+const MUTES=[['salary','Salary to confirm'],['income','Scholarship to record'],['saving','Monthly savings target'],['nepal','Planned money for Nepal'],['budget','Budgets close to or over the limit'],['plan','Months without income or budgets']];
+const profilePage=()=>{const s=cloud()||{};return setTop('Profile','How the app greets you.')+`<div class="panel">${field('Your name','uiName',GKSUi.get('name'),'text','maxlength="40" autocomplete="given-name"')}${btn('Save','saveName')}<p class="muted" style="margin-bottom:0">Kept on this device only.</p></div><div class="panel"><b>Account</b>${row('Google account',esc(s.email||'Not signed in'))}${row('This device',esc(s.device||'–'))}<div style="height:10px"></div>${go('Data synchronization','Settings','soft')}</div>`};
+const lookPage=()=>setTop('Appearance','For every page of the app on this device.')+`<div class="panel"><b>Theme</b><div class="seg-3" role="group" aria-label="Theme">${[['system','As the device'],['light','Light'],['dark','Dark']].map(([k,t])=>`<button type="button" data-act="theme" data-v="${k}" aria-pressed="${GKSUi.get('theme')===k}">${t}</button>`).join('')}</div></div><div class="panel"><b>Dashboard</b>${DASH.map(([k,t])=>sw(t,`data-dash="${k}"`,!GKSUi.get('hide').includes(k))).join('')}</div>`;
+const mutePage=()=>setTop('Notifications','Shown under the bell and on the dashboard. The app sends no phone notifications.')+`<div class="panel">${MUTES.map(([k,t])=>sw(t,`data-mute="${k}"`,!GKSUi.get('mute').includes(k))).join('')}</div>`;
+const securityPage=()=>{const s=cloud()||{};return setTop('Security','Who can see your records.')+`<div class="panel"><b>Your data</b>${row('Cloud access','Only your Google account')}${row('Signed in as',esc(s.email||'Not signed in'))}${row('AI keys','On your server only, never in this app')}</div><div class="panel">${sw('Hide amounts on this device','data-veil="1"',GKSUi.get('veil'),'Blurs balances and totals until you show them again.')}</div><div class="panel"><b>This device</b><p class="muted">Use your phone’s own screen lock to protect the app.</p>${s.phase==='ready'?wide('Log out and remove records from this device','signOutErase','','soft'):'<p class="muted" style="margin:0">Sign in to back up your records before removing them from a device.</p>'}</div>`};
+const backupPage=()=>setTop('Backup and restore','An extra copy you keep yourself.')+`<div class="panel"><b>Backup file</b>${wide('Download full data backup (JSON)','backup')}${restoreBox()}</div>${(cloud()||{}).phase==='ready'?`<div class="panel"><b>Cloud copies</b><p class="muted">Weekly copies, deleted records and replaced versions.</p>${go('Open recovery','Settings','soft')}</div>`:''}`;
+const aboutPage=()=>setTop('About','GKS Money Manager 2027')+`<div class="panel">${row('Version','9.0')}${row('Records',countOf(data))}<p class="muted" style="margin-bottom:0">A personal record of money and work. It is not connected to a bank and never makes payments. Calculations are made on this device from your own records. Free software used is listed under On-device AI.</p></div>`;
+const PARTS={'Dashboard/Alerts':alertsPage,'Income/Allocation':allocationPage,'Expenses/Library':expensesPage,'Transactions/Budget':budgetPage,'Accounts/Transfers':ownTransfersPage,'Savings/Goals':goalsPage,'Savings/Emergency':emergencyPage,'Transport/Expenses':rideCosts,'Transport/Travel':travelPage,'Transport/Reports':rideReport,'Nepal/Send':sendPage,'Nepal/Recipients':peoplePage,'Nepal/Rates':ratesPage,'Nepal/Fees':feesPage,'Nepal/History':sentPage,'Nepal/Reports':sentReport,
+  'Reports/Month':()=>spanReport('Month'),'Reports/Week':()=>spanReport('Week'),'Reports/Day':()=>spanReport('Day'),'Reports/Income':incomeReport,'Reports/Export':exportPage,'Settings/Profile':profilePage,'Settings/AI':()=>GKSAssistant.settings('AI'),'Settings/Voice':()=>GKSAssistant.settings('Voice'),'Settings/Look':lookPage,'Settings/Alerts':mutePage,'Settings/Security':securityPage,'Settings/Backup':backupPage,'Settings/About':aboutPage};
+const uiActions={
+  veil(){GKSUi.set('veil',!GKSUi.get('veil'));render()},theme(v){GKSUi.set('theme',v);render()},saveName(){GKSUi.set('name',$('uiName').value.trim());toast('Saved.')},
+  askAi(q){show('Assistant');GKSAssistant.ask(q)},moveDay(n){day=shiftDay(day,Number(n));month=monthOf({date:day});year=Number(day.slice(0,4));render()},
+  saveBal(){const b=$('balBank').value,on=$('balOn').value,v=$('balWon').value.trim();if(!v)return alert('Enter the balance.');if(!isDate(on)||on>todayIso())return alert('Choose the day of this balance.');data.limits[b]={once:'',daily:'',date:'',...data.limits[b],bal:num(v),balOn:on};save();render();toast(b+' balance saved.')}
+};
+const PAGES={Dashboard:dashboard,Assistant:()=>GKSAssistant.html(),Income:incomePage,Job:jobPage,Expenses:spendPage,Transactions:txPage,History:historyPage,Analytics:analyticsPage,Transport:transportPage,Nepal:nepalPage,Savings:savingsPage,Accounts:accountsPage,Reports:reportsPage,Tools:toolsPage,Settings:settingsPage};
+// Opens a page, or one part of it ("Savings/Goals").
+function show(id){
+  let [p,x='']=String(id).split('/');if(!PAGES[p]){p='Dashboard';x=''}if(page==='Assistant'&&p!=='Assistant')GKSAssistant.leave();
+  page=p;sub=x;editing=null;histOpen=false;drill=null;offer=null;recovery=null;adding=false;termEdit='';if(p==='Job'&&JOBTABS[x])jobTab=x;if(p==='Analytics')aTab=ATABS[x]?x:'Overview';if(id==='Nepal/Send')txType='Family remittance';
+  GKSUi.close();render(true);if(p==='Assistant')GKSAssistant.open(x);
+}
 function render(top){
   books={};flat=null;const p=planOf(month);draft=null;shown=copy(p);syncChip();
-  $('nav').innerHTML=Object.keys(PAGES).map(n=>`<button class="${page===n?'active':''}" data-page="${n}">${n}</button>`).join('');
-  $('heroIncome').textContent=money(incomeOf(p));$('heroGks').textContent=money(p.gks);$('heroJob').textContent=money(p.job);
-  document.body.classList.toggle('ai-on',page==='Assistant');if(page==='Assistant'&&$('aiPage'))GKSAssistant.draw();else $('view').innerHTML=PAGES[page]();typeFields();smart();pctSum();logInfo();scheduleInfo();if(page==='History')historyReady();
-  const a=$('nav').querySelector('.active');$('nav').scrollLeft=a.offsetLeft-($('nav').clientWidth-a.offsetWidth)/2;
+  document.body.classList.toggle('ai-on',page==='Assistant');
+  const id=page==='Job'?'Job/'+jobTab:page==='Analytics'&&aTab!=='Overview'?'Analytics/'+aTab:sub?page+'/'+sub:page;GKSUi.mark(id);document.title=(GKSUi.titleOf(id)||page)+' · GKS Money Manager';
+  const n=alerts().length;$('bellN').textContent=n;$('bellN').classList.toggle('hide',!n);$('bell').setAttribute('aria-label','Notifications: '+n);
+  if(page==='Assistant'&&$('aiPage'))GKSAssistant.draw();else $('view').innerHTML=(PARTS[page+'/'+sub]||PAGES[page])();typeFields();smart();pctSum();logInfo();scheduleInfo();if(page==='History')historyReady();if(page==='Tools')calcAll();
   if(top)scrollTo(0,0);
 }
-function pctSum(){if($('pctTotal')){const t=sum([...document.querySelectorAll('.pct')],x=>dec(x.value));$('pctTotal').textContent=t.toFixed(2)+'%';$('pctTotal').style.color=t>100.05?'#a12a27':''}}
+function pctSum(){if($('pctTotal')){const t=sum([...document.querySelectorAll('.pct')],x=>dec(x.value));$('pctTotal').textContent=t.toFixed(2)+'%';$('pctTotal').style.color=t>100.05?'var(--red)':''}}
 
 /* ---------- actions ---------- */
 function checked(amountId,dateId){
@@ -1084,6 +1206,7 @@ function csvOut(list,name){
 const actions={
   ai:(v,id)=>GKSAssistant.act(v,id),
   ...settingsActions,
+  ...uiActions,
   ...jobActions,
   ...historyActions,
   month(v){month=Number(v);render()},
@@ -1091,10 +1214,10 @@ const actions={
   jump(){$('txForm').scrollIntoView()},
   edit(kind,id){
     const e=data[kind].find(x=>x.id===id);if(!e)return;
-    if(page==='Analytics')page='History';const inHistory=page==='History';if(inHistory)histOpen=true;
+    if(page==='Analytics'){page='History';sub=''}const inHistory=page==='History';if(inHistory)histOpen=true;
     editing={kind,id};if(!inHistory){month=monthOf(e);year=Number(e.date.slice(0,4))}const set=(k,v)=>{if($(k))$(k).value=v??''};
-    if(kind==='kpass'&&!inHistory){page='Transport';render();set('kEligible',e.eligible);set('kAmount',e.amount);set('kDate',e.date);set('kNote',e.note);return $('kAmount').scrollIntoView({block:'center'})}
-    if(!inHistory)page='Transactions';txType=kind==='tx'?'Expense':kind==='inc'?'Income':kind==='kpass'?'K-Pass reimbursement':kind==='remit'?'Family remittance':kind==='transfers'?'Own account transfer':e.type==='out'?'Savings withdrawal':'Savings';
+    if(kind==='kpass'&&!inHistory){page='Transport';sub='';render();set('kEligible',e.eligible);set('kAmount',e.amount);set('kDate',e.date);set('kNote',e.note);return $('kAmount').scrollIntoView({block:'center'})}
+    if(!inHistory){page='Transactions';sub=''}txType=kind==='tx'?'Expense':kind==='inc'?'Income':kind==='kpass'?'K-Pass reimbursement':kind==='remit'?'Family remittance':kind==='transfers'?'Own account transfer':e.type==='out'?'Savings withdrawal':'Savings';
     render();set('txDate',e.date);set('txAmount',kind==='remit'?e.krw:e.amount);set('txNote',e.note);set('txDesc',e.desc);if(e.cur){$('curBox').open=true;set('txCur',e.cur);set('txOrig',e.orig);set('txFx',Number(((e.krw||e.amount)/e.orig).toFixed(6)))}
     const pick=(k,v)=>{const s=$(k);if(!s)return;if(v&&![...s.options].some(o=>o.value===v))s.add(new Option(v,v));s.value=v||''}; // keeps values that are not in today's lists
     if(kind==='tx'){pick('txCat',e.category);fillItems();pick('txItem',e.item);itemChanged();set('txTrips',e.trips);if(!e.method)$('txMethod').add(new Option('Not recorded',''));pick('txMethod',e.method);pick('txBank',e.bank);$('txEssential').checked=!!e.essential}
@@ -1105,7 +1228,7 @@ const actions={
     txInfo();$('txForm').scrollIntoView();
   },
   cancelEdit(){editing=null;histOpen=false;render()},
-  record(v){editing=null;page='Transactions';txType=v===TR?'Expense':v;render();if(v===TR){$('txCat').value=TR;fillItems();txInfo()}$('txForm').scrollIntoView()},
+  record(v){editing=null;page='Transactions';sub='';txType=v===TR?'Expense':v;render();if(v===TR){$('txCat').value=TR;fillItems();txInfo()}$('txForm').scrollIntoView()},
   cat(v){catOpen=catOpen===v?'':v;document.querySelectorAll('.sub').forEach(s=>s.classList.toggle('hide',s.dataset.cat!==catOpen))},
   saveIncome(){
     const inc=readIncome();let cut=false;
@@ -1128,7 +1251,7 @@ const actions={
     const p=build(readIncome(),draft.amt,draft.custom);target().forEach(i=>setPlan(YM(i),{...copy(p),...typedInc(i,p)}));save();render();toast('Income and budgets saved.');
   },
   copyPlan(){const from=lastPlan(),p=copy(planAt(from));target().forEach(i=>setPlan(YM(i),copy(p)));save();render();toast('Copied from '+ymName(from)+'.')},
-  gotGks(ym){editing=null;year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1;page='Transactions';txType='Income';render();$('txAmount').value=planAt(ym).gks;txInfo();$('txForm').scrollIntoView();toast('Check the amount and the date, then save.')},
+  gotGks(ym){editing=null;year=Number(ym.slice(0,4));month=Number(ym.slice(5))-1;page='Transactions';sub='';txType='Income';render();$('txAmount').value=planAt(ym).gks;txInfo();$('txForm').scrollIntoView();toast('Check the amount and the date, then save.')},
   quickInc(){
     const amount=num($('qAmount').value),date=$('qDate').value,ym=$('qFor').value,bank=$('qBank').value;if(!amount)return alert('Enter the amount that arrived.');if(!isDate(date))return alert('Choose the date it arrived.');
     if(date>todayIso()&&!confirm(dateText(date)+' has not come yet. Has this money really arrived?'))return;
@@ -1185,17 +1308,18 @@ const actions={
   updateGoal(id){const g=data.goals.find(x=>x.id===id);if(!g)return;g.target=num($('goalT'+id).value);g.start=num($('goalS'+id).value);save();render();toast('Goal updated.')},
   updateOpening(){data.opening=num($('opening').value);save();render();toast('General savings updated.')},
   addGoal(){const name=$('newGoal').value.trim(),t=num($('newTarget').value);if(!name||!t)return alert('Enter a goal and target.');data.goals.push({id:newId(),name,target:t,start:0,emergency:false,order:Math.max(0,...data.goals.map(g=>g.order))+1});save();render()},
-  saveLimits(){banks.slice(0,4).forEach((b,i)=>data.limits[b]={once:$('lim'+i).value,daily:$('lday'+i).value,date:$('ldate'+i).value});save();toast('Bank limit details saved.')},
+  saveLimits(){banks.slice(0,4).forEach((b,i)=>data.limits[b]={...data.limits[b],once:$('lim'+i).value,daily:$('lday'+i).value,date:$('ldate'+i).value});save();toast('Bank limit details saved.')},
   backup(){download('GKS_money_manager_backup.json',JSON.stringify(data,null,2),'application/json')},
   csv:()=>csvOut(allRows(),'GKS_transactions.csv')
 };
 document.addEventListener('click',ev=>{
-  const p=ev.target.closest('[data-page]');if(p){if(page==='Assistant')GKSAssistant.leave();page=p.dataset.page;editing=null;histOpen=false;drill=null;offer=null;recovery=null;adding=false;termEdit='';render(true);return}
+  const p=ev.target.closest('[data-page]');if(p)return show(p.dataset.page);
   const b=ev.target.closest('[data-act]');if(b)Promise.resolve(actions[b.dataset.act](b.dataset.v,b.dataset.id)).catch(e=>alert(e.message||String(e)));
 });
 // The value under the pointer or the keyboard focus
 const showTip=(e,x,y)=>{const t=$('tip'),el=e.target.closest&&e.target.closest('[data-tip]');t.classList.toggle('hide',!el);if(!el)return;t.textContent=el.dataset.tip;t.style.left=Math.max(6,Math.min(innerWidth-t.offsetWidth-6,x+12))+'px';t.style.top=Math.max(6,y-t.offsetHeight-12)+'px'};
 document.addEventListener('pointermove',e=>showTip(e,e.clientX,e.clientY));addEventListener('scroll',()=>$('tip').classList.add('hide'),true);
+document.addEventListener('toggle',e=>{if(e.target.id==='figures'&&e.target.open!==GKSUi.get('figures'))GKSUi.set('figures',e.target.open)},true);
 document.addEventListener('focusin',e=>{const b=e.target.getBoundingClientRect();showTip(e,b.left,b.top)});
 let nprTyped=false,typedAt=0;
 document.addEventListener('input',ev=>{
@@ -1215,6 +1339,7 @@ document.addEventListener('input',ev=>{
   if(id==='txDate'&&isDate(e.value)&&$('txMonth'))$('txMonth').value=monthOf({date:e.value});
   if(['txOrig','txFx','txAmount'].includes(id)&&$('txCur').value!=='KRW'){const o=dec($('txOrig').value),x=dec($('txFx').value),k=num($('txAmount').value);if(id==='txAmount'){if(o&&k)$('txFx').value=Number((k/o).toFixed(6))}else if(o&&x)$('txAmount').value=Math.round(o*x)}
   if(['txAmount','txDate','rFee','txOrig','txFx'].includes(id))txInfo();
+  if(/^c[A-Z]/.test(id))calcAll();
   if(id==='histSearch'){HF.q=e.value;HF.n=40;$('histList').innerHTML=histRows()}
   if(id==='searchExpense'){const q=e.value.trim().toLowerCase();
     document.querySelectorAll('.expense-row').forEach(r=>r.classList.toggle('hide',!r.dataset.search.includes(q)));
@@ -1222,6 +1347,10 @@ document.addEventListener('input',ev=>{
 });
 document.addEventListener('change',async ev=>{
   const e=ev.target,id=e.id;
+  const flip=(k,x)=>GKSUi.set(k,e.checked?GKSUi.get(k).filter(y=>y!==x):[...GKSUi.get(k),x]);
+  if(e.dataset.dash){flip('hide',e.dataset.dash);if(page!=='Dashboard')return}
+  if(e.dataset.mute){flip('mute',e.dataset.mute);return render()}
+  if(e.dataset.veil)return GKSUi.set('veil',e.checked);
   if(id==='dashMonth'){month=Number(e.value);render()}
   if(id==='dashYear'){year=Number(e.value);planWeek='';render()}
   if(id==='rCur')curLabel();
@@ -1249,7 +1378,7 @@ function download(name,content,type){
   if(window.AndroidApp)return AndroidApp.saveFile(name,content,type.split(';')[0]);
   const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
-window.appBack=()=>{editing=null;offer=null;if(page==='Assistant'&&GKSAssistant.back())return true;if(page==='Dashboard')return false;page='Dashboard';render(true);return true};
+window.appBack=()=>{if(GKSUi.close())return true;editing=null;offer=null;if(page==='Assistant'&&GKSAssistant.back())return true;if(page==='Dashboard'&&!sub)return false;page='Dashboard';sub='';render(true);return true};
 /* ---------- cloud documents ----------
  cloud.js sees the data as one small document per record, month, goal, bank or category. */
 function toDocs(d){
@@ -1300,6 +1429,7 @@ const inMonthOf=(ym,f)=>{const was=[year,month];year=Number(ym.slice(0,4));month
 const lastRate=c=>{const r=data.remit.filter(x=>(x.rcur||'NPR')===c&&x.krw&&(x.rcur?x.got:x.npr)).sort((a,b)=>b.date.localeCompare(a.date))[0];if(r)return {per:r.rate||(r.rcur?r.got:r.npr)/r.krw,date:r.date,from:'your last recorded transfer'};
   const e=[...data.tx,...data.inc].filter(x=>x.cur===c&&x.orig&&x.amount).sort((a,b)=>b.date.localeCompare(a.date))[0];return e?{per:e.orig/e.amount,date:e.date,from:'your last record in '+c}:null};
 const assistant={
+  balances:()=>balances(),rows:()=>allRows(),signedIn:()=>(cloud()||{}).phase==='ready',project:()=>(cloud()||{}).project,
   today:todayIso,data:()=>data,lists:()=>({cats:CATS,income:INCOME,service:(data.remit.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]||{}).service||''}),people:()=>[...new Set(data.remit.map(r=>r.person.trim()))],
   ctx(rates={}){const job=()=>data.jobs.find(j=>!j.end||j.end>=todayIso())||data.jobs[data.jobs.length-1];return {data,rows:allRows(),today:todayIso(),job,
     calc:ym=>inMonthOf(ym,m=>({...calc(m),cost:c=>costIn(m,c)})),income:ym=>inMonthOf(ym,m=>incomeOf(planOf(m))),recommend,savedTotal:totalSaved,goals:()=>data.goals.map(g=>({name:g.name,target:g.target,saved:goalSaved(g)})),
@@ -1322,7 +1452,7 @@ const assistant={
   },
   saved(){save()},remove(kind,id){if(!['tx','inc','savings','remit'].includes(kind)||!data[kind].some(e=>e.id===id))return false;data[kind]=data[kind].filter(e=>e.id!==id);forget(kind,[id]);save();return true},
   edit(kind,id){actions.edit(kind,id)},budget(ym,amt){const p=planAt(ym);setPlan(ym,{gks:p.gks,job:p.job,other:p.other,amt:Object.fromEntries(Object.keys(REC).map(k=>[k,num(amt[k])])),custom:Object.keys(REC)});save()},
-  open(p){page=PAGES[p]?p:'Dashboard';render(true)},redraw(){if(page==='Assistant')refresh()}
+  open(p){show(p)},redraw(){if(page==='Assistant')refresh()}
 };
 window.GKSApp={
   ai:assistant,
@@ -1342,7 +1472,7 @@ window.GKSApp={
   renameRecords(map){const o=toDocs(data);for(const [from,to] of Object.entries(map)){o[to]={...o[from],id:to.split('/')[1]};delete o[from]}data=fromDocs(o,data.notice);keep()},
   // Always the 2027 report, whatever year is open on the screen, plus the totals of every year.
   report(){const shown=year;year=2027;books={};try{const m=months.map((n,i)=>{const c=calc(i);return {month:n,income:c.income,saved:c.saved,remitted:c.remitted,spent:c.spent,kpass:c.reimb,remaining:c.left}});const t=k=>sum(m,x=>x[k]);return {months:m,totals:{income:t('income'),saved:t('saved'),remitted:t('remitted'),spent:t('spent'),kpass:t('kpass'),remaining:t('remaining')},savedOverall:totalSaved(),years:Object.fromEntries([...Stats.group(allRows(),Stats.yearOf)].map(([y,l])=>[y,Stats.totals(l)])),payroll:data.jobs.map(j=>{const all=jobMonths(j).map(x=>payOf(j.id,x)),w=new Map();all.forEach(r=>r.weeks.forEach(x=>w.set(x.from,x)));return {workplace:j.name,months:all.map(r=>({month:r.ym,...Pay.snapshot(r),weeks:null,scheduled:r.scheduled,actualPaid:r.actualPaid,rest:r.rest})),weeks:[...w.values()].filter(x=>x.gross).map(x=>({from:x.from,scheduled:x.scheduled,paid:x.paid,regular:x.regular,overtime:x.overtime,night:x.night,holidayHours:x.holiday.minutes/60,holidayPay:x.holiday.amount,holidayStatus:x.holiday.status,allowance:x.allowance,gross:x.gross}))}})}}finally{year=shown;books={}}},
-  erase(){data=normalise(fresh());localStorage.removeItem(STORE);['-before-v3','-before-cloud','-unreadable'].forEach(x=>localStorage.removeItem(STORE+x));wasReset=true;page='Dashboard';render(true);GKSAssistant.erase()},
+  erase(){data=normalise(fresh());localStorage.removeItem(STORE);['-before-v3','-before-cloud','-unreadable'].forEach(x=>localStorage.removeItem(STORE+x));wasReset=true;page='Dashboard';sub='';render(true);GKSAssistant.erase()},
   toast,alert:m=>alert(m),
   cloudChanged(){syncChip();const s=cloud(),k=JSON.stringify({...s,lastSync:0,lastBackup:0});if(page==='Settings'&&k!==lastStatus&&!offer){refresh()}lastStatus=k}
 };
@@ -1350,6 +1480,7 @@ window.GKSApp={
 const tab=newId();localStorage.setItem(STORE+'-tab',tab);
 addEventListener('storage',e=>{if(e.key===STORE+'-tab'&&e.newValue!==tab&&!$('cover')){window.GKSCloud=null;document.body.insertAdjacentHTML('beforeend','<div id="cover"><div><b style="font-size:19px">Open in another tab</b><p>To keep your records safe, only one tab works at a time.</p><button class="btn" onclick="location.reload()">Use this tab</button></div></div>')}});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{});document.head.insertAdjacentHTML('beforeend','<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icon.png">')}
+GKSUi.shell();GKSUi.on(k=>{if(k==='theme'&&page==='Assistant')GKSAssistant.draw()});
 render();
 })();
 </script>
