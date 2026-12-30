@@ -22,7 +22,7 @@ const jobs = {
     try {
       let from = await sizeOf(part); if (from > size) { await (await folder()).removeEntry(part); from = 0; }
       if (from < size) { const r = await fetch(url, { headers: from ? { Range: 'bytes=' + from + '-' } : {}, signal: c.signal, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => { throw Error(c.signal.aborted ? 'stopped' : 'The download site could not be reached.'); }); if (!r.ok) throw Error('The download site answered with error ' + r.status + '.'); if (from && r.status !== 206) from = 0; await store(part, from, r.body, size, say, c.signal); }
-      const f = await (await file(part)).getFile(); if (f.size !== size || !await GGUF(f)) { await (await folder()).removeEntry(part); throw Error('The downloaded file is not complete. Please try again.'); }
+      const f = await (await file(part)).getFile(); if (f.size < size && await GGUF(f)) throw Error('The download was interrupted. Start it again to go on from here.'); if (f.size !== size || !await GGUF(f)) { await (await folder()).removeEntry(part); throw Error('The downloaded file is not complete. Please try again.'); }
       const h = await file(part); if (h.move) await h.move(name); else { await store(name, 0, f.stream(), size, () => {}); await (await folder()).removeEntry(part); }
       if (navigator.storage.persist) navigator.storage.persist().catch(() => {}); return true;
     } finally { halt.delete(name); }

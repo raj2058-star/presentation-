@@ -154,4 +154,26 @@ class MainActivityTest {
         val problem = runCatching { tools.fetch("https://127.0.0.1:1/x", null, "0".repeat(64), 12, target) }.exceptionOrNull()
         assertTrue(problem!!.message!!.contains("damaged") && !target.exists() && !java.io.File(folder, "m.gguf.part").exists())
     }
+
+    /** Uses the internet, so it runs only when asked for: GKS_DOWNLOADS=1 ./gradlew testDebugUnitTest */
+    @Test
+    fun realDownloadsArriveCompleteAndCanBeContinued() {
+        org.junit.Assume.assumeTrue(System.getenv("GKS_DOWNLOADS") == "1")
+        val folder = java.nio.file.Files.createTempDirectory("real").toFile()
+        val model = java.io.File(folder, "m.gguf")
+        var stopAt = 20_000_000L
+        val tools = kr.gks.moneymanager.ai.Downloads({ java.io.File(folder, "m.gguf.part").length() > stopAt }) { _, _ -> }
+        fun get() = tools.model("ai/smollm2", System.getenv("GKS_MODEL_SHA"), 105_454_144, model)
+        assertEquals("stopped", runCatching { get() }.exceptionOrNull()!!.message)
+        assertTrue(java.io.File(folder, "m.gguf.part").length() in stopAt..90_000_000L)
+        stopAt = Long.MAX_VALUE
+        get()
+        assertEquals(105_454_144, model.length())
+        val pack = kr.gks.moneymanager.ai.Voice.packs.getValue("voice-ne")
+        val archive = java.io.File(folder, "v.tar.bz2")
+        tools.fetch(pack.address, null, pack.sha, pack.size, archive)
+        tools.unpack(archive, java.io.File(folder, pack.id), pack.keep)
+        for (needed in pack.needs) assertTrue(needed, java.io.File(folder, pack.id + "/" + needed).exists())
+        folder.deleteRecursively()
+    }
 }
