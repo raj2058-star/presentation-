@@ -29,6 +29,7 @@ function xlsx(bytes) {
 }
 let reader = null, readerFor = '';
 async function ocr(image, langs, say) {
+  needRecent();
   if (readerFor !== langs) { if (reader) await reader.terminate(); reader = null;
     const simd = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
     reader = await Tesseract.createWorker(langs.split('+'), 1, { workerPath: here + 'worker.min.js', corePath: here + (simd ? 'tesseract-core-simd-lstm.wasm.js' : 'tesseract-core-lstm.wasm.js'), langPath: here.replace(/\/$/, ''), workerBlobURL: false, gzip: true, cacheMethod: 'none', logger: m => { if (m.status === 'recognizing text') say(m.progress); } }); readerFor = langs; }
@@ -39,8 +40,14 @@ async function picture(bytes, type) {
   const b = await createImageBitmap(new Blob([bytes], { type })), big = Math.max(b.width, b.height), k = big > 3200 ? 3200 / big : big < 1200 ? Math.min(3, 1800 / big) : 1, c = document.createElement('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); b.close(); return c;
 }
+// PDF and picture reading need a browser from 2022 or newer, which allows WebAssembly under this page's strict safety rule.
+const recent = (() => { try { return !!new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])); } catch { return false; } })();
+const needRecent = () => { if (!recent) throw Error('This device is too old for reading PDFs and pictures. On Android, update “Android System WebView” and Chrome in the Play Store, then try again. Word, Excel, CSV and text files work.'); };
+const old = !Promise.withResolvers || !Uint8Array.fromBase64 || !Map.prototype.getOrInsertComputed; // Asked once, before the missing functions are added.
 async function pdf(bytes, langs, say) {
-  const P = await import(here + 'pdf.min.mjs'); P.GlobalWorkerOptions.workerSrc = here + 'pdf.worker.min.mjs';
+  needRecent();
+  if (old) await import(here + 'older.js'); // Adds what older browsers lack.
+  const P = await import(here + 'pdf.min.mjs'); P.GlobalWorkerOptions.workerSrc = here + (old ? 'pdf.worker.older.mjs' : 'pdf.worker.min.mjs');
   let d, task; try { task = P.getDocument({ data: bytes, cMapUrl: here + 'cmaps/', cMapPacked: true, standardFontDataUrl: here + 'fonts/', wasmUrl: here + 'wasm/', isEvalSupported: false, enableXfa: false }); d = await task.promise; } catch (e) { throw Error(e.name === 'PasswordException' ? 'This PDF is locked with a password. Save a copy without the password first.' : 'This PDF could not be read.'); }
   const n = Math.min(d.numPages, LIMIT), out = []; let sure = 100, read = false;
   for (let i = 1; i <= n; i++) {

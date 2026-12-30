@@ -11,9 +11,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.os.SystemClock
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -174,6 +176,19 @@ class MainActivity : Activity() {
 
     /** Links can never replace the bundled page, which has access to the user's records. */
     private inner class BundledPageOnly : WebViewClient() {
+        private val opened = SystemClock.elapsedRealtime()
+
+        /**
+         * Android can stop the page to free memory, for example while a large AI model is open.
+         * Without this the whole app would close. The records are on the device, so it opens again.
+         */
+        override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (view !== web || SystemClock.elapsedRealtime() - opened < 5_000) return false
+            toast("The page was closed to free memory and opened again.")
+            recreate()
+            return true
+        }
+
         override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?) =
             request?.url?.toString()?.startsWith("file:///android_asset/") != true &&
                 !(request?.isForMainFrame == false && request.url?.host == FILE_READER)

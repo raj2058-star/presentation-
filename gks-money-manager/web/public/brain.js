@@ -312,7 +312,7 @@ function arithmetic(s) {
 }
 
 /* ---------- finding passages in the library ---------- */
-const STOP = new Set('a an the is are was were do does did i me my you your it its of in on at to for from by with and or not be been can could should would will what which who how why when where this that these those have has had about tell explain help understand please mean means meaning so if as we they them there here than then some any more most much many get 이 그 저 것 수 는 은 를 을 에 의 가 도 로 뭐야 무엇 설명 해줘 알려줘 के हो को मा र छ हुन्छ भनेको कसरी'.split(' '));
+const STOP = new Set('a an the is are was were do does did i me my you your it its of in on at to for from by with and or not be been can could should would will what which who how why when where this that these those have has had about tell explain help understand please mean means meaning so if as we they them there here than then some any more most much many get good better best important 이 그 저 것 수 는 은 를 을 에 의 가 도 로 뭐야 무엇 설명 해줘 알려줘 के हो को मा र छ हुन्छ भनेको कसरी'.split(' '));
 function words(t) {
   const out = []; for (const w of clean(t).match(/[a-z][a-z0-9&'-]*|\d+|[가-힣]+|[ऀ-ॿ]+/g) || []) {
     if (STOP.has(w)) continue;

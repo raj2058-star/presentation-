@@ -28,7 +28,7 @@ One app for Android phones, Android tablets and the browser, kept in sync throug
 cd web && npm install && npm run build         # after changing web/src
 npm test                                       # conflict, pay and analytics rules, job and history screens
 npm run build:test && npm run build:v5         # test pages, including version 5 from the git history
-npm run test:cloud                             # security rules, several devices, version 5 beside version 6
+npm run test:cloud                             # security rules, several devices, older versions beside newer ones
 ```
 The Android build needs NDK 28.2.13676358 and CMake 3.22.1 or newer, and downloads llama.cpp and sherpa-onnx in fixed, checked versions.
 `MODEL=/path/model.gguf node test/assistant.test.js` also runs a real AI model in the browser test.

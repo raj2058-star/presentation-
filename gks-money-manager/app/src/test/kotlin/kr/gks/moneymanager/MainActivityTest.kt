@@ -155,6 +155,19 @@ class MainActivityTest {
         assertTrue(problem!!.message!!.contains("damaged") && !target.exists() && !java.io.File(folder, "m.gguf.part").exists())
     }
 
+    @Test
+    fun opensAgainWhenAndroidStopsThePageButNotForever() {
+        val client = shadowOf(web).webViewClient
+        val detail = object : android.webkit.RenderProcessGoneDetail() {
+            override fun didCrash() = false
+            override fun rendererPriorityAtExit() = 0
+        }
+        assertTrue(!client.onRenderProcessGone(web, detail))
+        org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofSeconds(10))
+        assertTrue(client.onRenderProcessGone(web, detail))
+        assertTrue(ShadowToast.getTextOfLatestToast().contains("opened again"))
+    }
+
     /** Uses the internet, so it runs only when asked for: GKS_DOWNLOADS=1 ./gradlew testDebugUnitTest */
     @Test
     fun realDownloadsArriveCompleteAndCanBeContinued() {
