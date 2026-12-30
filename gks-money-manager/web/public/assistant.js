@@ -57,7 +57,7 @@ async function useModel(id) {
 }
 async function start() {
   if (loaded) return; loaded = true; set = { ...DEF, ...(await get('settings')) }; msgs = (await get('chat')) || []; if (window.speechSynthesis) { const f = () => { webVoices = speechSynthesis.getVoices().filter(v => v.localService); }; f(); speechSynthesis.onvoiceschanged = () => { f(); if (tab === 'Set-up') draw(); }; } if (!native) { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.active.postMessage('assistant')).catch(() => {}); }
-  draw(); if (native || set.model || set.server) { await refreshInfo(); draw(); await useModel(set.model || (list().find(has) || {}).id); }
+  draw(); if (native || set.model || set.server) { await refreshInfo(); draw(); await useModel((list().find(m => m.id === set.model && has(m)) || list().find(has) || {}).id); }
 }
 // Some browsers built on Chromium stop the whole page at this question, so it is asked only when the user wants to speak.
 async function webListen() { asked = true; const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (R && R.available) for (const l of Object.keys(LANGS)) try { hearing[l] = await R.available({ langs: [CODE[l]], processLocally: true }); } catch (e) { } }
